@@ -6,6 +6,16 @@ LoopFlow 已發布版本的變更記在這裡。
 
 ---
 
+## [2.2.6] - 2026-12-03
+
+請安裝這版。流程與 2.2.5 相同，另外：
+
+- Package Manager 的說明改為：LoopFlow for Rhino: A semi-automated design and documentation workflow from SD through DD to CD.
+- 指令與工具列不變
+- 不要覆寫 `v2.2.5`。裝完請完全關閉 Rhino 再開
+
+---
+
 ## [2.2.5] - 2026-11-23
 
 請安裝這版。流程與 2.2.3 相同，另外：

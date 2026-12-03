@@ -10,7 +10,7 @@ from typing import Mapping, Optional
 
 from . import results
 
-PACKAGE_VERSION = "2.2.5"
+PACKAGE_VERSION = "2.2.6"
 
 SCHEMA_VERSIONS = {
     "loopflow.project": 1,

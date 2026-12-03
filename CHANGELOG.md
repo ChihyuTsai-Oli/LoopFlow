@@ -6,6 +6,16 @@ All notable changes to LoopFlow will be documented here.
 
 ---
 
+## [2.2.6] - 2026-12-03
+
+Install this version. Same workflow as 2.2.5, plus:
+
+- The Package Manager description now reads: LoopFlow for Rhino: A semi-automated design and documentation workflow from SD through DD to CD.
+- Commands and the toolbar are unchanged
+- Do not overwrite `v2.2.5`. Quit Rhino completely after install
+
+---
+
 ## [2.2.5] - 2026-11-23
 
 Install this version. Same workflow as 2.2.3, plus:

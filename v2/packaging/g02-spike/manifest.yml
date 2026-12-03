@@ -1,10 +1,10 @@
 ---
 name: loopflow
-version: 2.2.5
+version: 2.2.6
 authors:
 - Chihyu Tsai
 description: >
-  LoopFlow for Rhino: Half-automatic 2D/3D Sync. Accelerate your workflow from SD through DD to CD.
+  LoopFlow for Rhino: A semi-automated design and documentation workflow from SD through DD to CD.
 url: https://github.com/ChihyuTsai-Oli/LoopFlow
 icon: icon.png
 keywords:
