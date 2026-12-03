@@ -8,7 +8,9 @@ An open-source workflow automation tool developed by **蔡智聿 (Chihyu Tsai)**
 
 > **Embrace the loop. Let it flow.**
 
-LoopFlow 2 is a Rhino 8/9-based, semi-automated design and documentation workflow built to carry a project from schematic design (SD), through design development (DD), to construction documentation (CD). It is not another BIM system, and it does not require fixed templates or a parametric workflow. You remain in control of every step while LoopFlow handles data updates, drawing synchronization, and other repetitive work.
+LoopFlow 2 is a Rhino 8/9-based, semi-automated design and documentation workflow built to carry a project from schematic design (SD), through design development (DD), to construction documentation (CD).
+
+It is not another BIM system, but a workflow built on conventional CAD practices that selectively incorporates BIM concepts of data relationships and synchronization. LoopFlow does not require fixed templates or a parametric modeling workflow. You remain in control of every step while LoopFlow assists with data updates, drawing synchronization, and other repetitive work.
 
 The main workflow stays inside Rhino, allowing model data, drawings, and Layout documentation to evolve continuously with the design. LoopFlow has been used on multiple real-world design projects. Its goal is to preserve Rhino's design freedom while reducing repetitive cleanup after design changes.
 

@@ -8,7 +8,9 @@ An open-source workflow automation tool developed by **蔡智聿 (Chihyu Tsai)**
 
 > **Embrace the loop. Let it flow.**
 
-LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（Design Development）至 CD（Construction Documentation）的半自動化設計與文件工作流。它不是另一個 BIM 系統，也不要求使用固定範本或參數化流程；你仍然掌控每個步驟，LoopFlow 負責資料更新、圖紙同步與其他重複工作。
+LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（Design Development）至 CD（Construction Documentation）的半自動化設計與文件工作流。
+
+它不是另一個 BIM 系統，而是以既有 CAD 作業模式為基礎，在部分工作環節導入 BIM 的資料關聯與連動概念。LoopFlow 不要求使用固定範本或參數化建模流程；你仍然掌控每個步驟，由 LoopFlow 協助處理資料更新、圖紙同步與其他重複工作。
 
 主要流程都在 Rhino 中完成，讓模型資料、圖面與 Layout 文件能隨著設計發展持續演進。LoopFlow 已在多個實際設計專案中使用，目標是保留 Rhino 的設計自由，同時減少設計變更後的重複整理。
 
