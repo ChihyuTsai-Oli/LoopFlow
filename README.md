@@ -14,7 +14,7 @@ It is not another BIM system, but a workflow built on conventional CAD practices
 
 The main workflow stays inside Rhino, allowing model data, drawings, and Layout documentation to evolve continuously with the design. LoopFlow has been used on multiple real-world design projects. Its goal is to preserve Rhino's design freedom while reducing repetitive cleanup after design changes.
 
-For the concept and use cases, see the [ATLAS introduction](https://chihyu-tsai.com/loopflow/lf/).
+[Explore the design concept and use cases on ATLAS](https://chihyu-tsai.com/loopflow/lf/).
 
 ## Features
 
