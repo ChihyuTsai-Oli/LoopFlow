@@ -6,6 +6,12 @@ All notable changes to LoopFlow will be documented here.
 
 ---
 
+## [2.3.0] - 2026-12-13
+
+This GitHub tag organizes the source and public documentation: the current file list no longer includes the older source and packaging script, and the command guide is shorter for first-time users. Rhino commands and the toolbar are unchanged. The current Package Manager package remains 2.2.6.
+
+---
+
 ## [2.2.6] - 2026-12-03
 
 Install this version. Same workflow as 2.2.5, plus:

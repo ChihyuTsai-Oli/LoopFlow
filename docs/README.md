@@ -1,6 +1,6 @@
 # LoopFlow 2 Documentation
 
-This page is the **documentation entry** opened by the Rhino command `LFDocument`. It is not the project homepage. For the product overview, installation, and what changed from 1.0, see the [project homepage](../README.md).
+This page is the **documentation entry** opened by the Rhino command `LFDocument`. For the product overview and installation, see the [project homepage](../README.md).
 
 | Document | Open |
 |---|---|
@@ -10,13 +10,13 @@ This page is the **documentation entry** opened by the Rhino command `LFDocument
 | Tag Blocks | [Open](./TAG_BLOCKS.md) |
 | Tutorials | [YouTube](https://www.youtube.com/@Chihyu-Oli/playlists) |
 
-Videos are not all updated for LoopFlow 2 yet. Install 2.2.6 from Package Manager. Do not mix with 1.0.
+Videos are not all updated for LoopFlow 2 yet. Install 2.2.6 from Package Manager.
 
 ---
 
 # LoopFlow 2 使用說明
 
-此頁是 Rhino 指令 `LFDocument` 開啟的**文件入口**，不是專案首頁。產品介紹、安裝與 1.0 差異見 [專案主頁](../README_zh-TW.md)。
+此頁是 Rhino 指令 `LFDocument` 開啟的**文件入口**。產品介紹與安裝見 [專案主頁](../README_zh-TW.md)。
 
 | 文件 | 開啟 |
 |---|---|
@@ -26,4 +26,4 @@ Videos are not all updated for LoopFlow 2 yet. Install 2.2.6 from Package Manage
 | Tag Blocks | [開啟](./TAG_BLOCKS_TW.md) |
 | 教學影片 | [YouTube](https://www.youtube.com/@Chihyu-Oli/playlists) |
 
-教學影片尚未全部更新為 LoopFlow 2。請用 Package Manager 安裝 2.2.6，不要與 1.0 混用。
+教學影片尚未全部更新為 LoopFlow 2。請用 Package Manager 安裝 2.2.6。

@@ -60,10 +60,6 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 
 支援雙語介面：English / 正體中文
 
-## 與 1.0 的差異
-
-LoopFlow 2 是重構版。指令、Tag Block 等不能和 1.0 共用。
-
 ## 支援與回報
 
 - [Discussions](https://github.com/ChihyuTsai-Oli/LoopFlow/discussions)：提問與分享使用經驗

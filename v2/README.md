@@ -1,6 +1,6 @@
 # LoopFlow 2.0（出圖）
 
-此資料夾是**已發布**的 LoopFlow 2.0 出圖產品：原始碼、測試與實作文件。對外以 Package Manager `.yak` 從 `main` 安裝。`v1/` 與 `v1.0.0` 是 1.x 唯讀參考。數量計算在公開 repo `LoopFlow_QTY`，不在這裡。
+此資料夾是 LoopFlow 2 出圖產品的原始碼、測試與實作文件。正式套件仍以 Package Manager 安裝；數量計算在獨立 repo `LoopFlow_QTY`。
 
 ```text
 v2/
@@ -8,7 +8,7 @@ v2/
   src/              # 2.0 原始碼（骨架、foundation、Rhino platform、Dictionary、Nexus、Registry、Viewer、Tagger、Infuser、Health、Sheet、View、Drawing／Extract、Catalog、Worksession、Document）
   packaging/        # G02 安裝套件來源；g02-spike 登錄全部正式指令並附 LoopFlow.rui
   tests/            # 自動測試
-  fixtures/         # 可提交、不含私人資料的測試資料與 legacy 證據
+  fixtures/         # 可提交、不含私人資料的測試資料
   tools/            # 文件產生器、契約檢查器與開發輔助工具
 ```
 

@@ -90,7 +90,6 @@ The first 9 columns (including the layer path) are the Type basics. The last 6 (
 | `CH` | Ceiling Height, underside of ceiling objects | Elevation from the **underside of the ceiling**; lights and ceiling finishes |
 | `BC` | Block insertion point | Reads the **Block instance insertion point**. **Blocks only** — switches, panels, equipment inserted as blocks. If non-block geometry uses `BC`, write and validate **block**; LoopFlow will not silently switch to another basis |
 
-> The 1.x value `TH/BH` (top and bottom together) is **not** legal in LoopFlow 2. It exists only as a migration reference.
 
 ## 4　Layer naming
 
@@ -213,7 +212,7 @@ The export is **review only**. It never replaces the official Dictionary. LoopFl
 |---|---|---|
 | Dictionary will not load | Title, headers, or column count do not match the 15-column definition, or one row mixes Chinese and English headers | Restore the official 15-column structure; keep one dialect for the whole row; do not add, drop, or rename columns |
 | Duplicate `_03_Type ID` | A new row reused an old ID | Give it an unused ID |
-| Bad elevation basis | A value other than `BH` / `TH` / `CH` / `BC` (e.g. 1.x `TH/BH`) | Use one of the four legal values |
+| Bad elevation basis | A value other than `BH` / `TH` / `CH` / `BC` | Use one of the four legal values |
 | `BC` fails on write | `BC` used on non-block geometry | Insert as a block, or change that Type to `BH` / `TH` / `CH` |
 | Measurement rule error | `Q_04_Unit` and `Q_05_Measurement Rule` disagree on dimension | Fix against the table in section 5 |
 | Official Dictionary will not open | File renamed, not beside the `.3dm`, or only the `.3dm` was copied without `_LoopFlow_Config/` | Put the Dictionary back beside the `.3dm`, then re-pick it in [04 Nexus](./COMMANDS.md#04-nexus-project-console) sync |

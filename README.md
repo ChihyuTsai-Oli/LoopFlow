@@ -60,10 +60,6 @@ Each step can pause, rerun, or continue later. You do not have to finish the cha
 
 Bilingual interface: English / Traditional Chinese
 
-## What changed from 1.0
-
-LoopFlow 2 is a rebuild. Commands, Tag Blocks, and the rest cannot be shared with 1.0.
-
 ## Support
 
 - [Discussions](https://github.com/ChihyuTsai-Oli/LoopFlow/discussions): ask questions and share your experience
