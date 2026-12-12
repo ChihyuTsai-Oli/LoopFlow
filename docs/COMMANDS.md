@@ -8,18 +8,22 @@ Save your Rhino `.3dm` before you begin. You can enter these command names in th
 
 ## Dictionary and model
 
+<a id="01-open-official-dictionary"></a>
 ### `LFOpenDictionary` — Open the official Dictionary
 
 Open the project's Excel Dictionary to review or edit layer and type information. This is the source used when syncing the model.
 
+<a id="02-open-exported-dictionary"></a>
 ### `LFOpenDictExport` — Open the exported Dictionary
 
 Open a Dictionary exported from the current model and compare it with the official one. The exported copy is for review, not for use as the official Dictionary.
 
+<a id="03-export-dictionary"></a>
 ### `LFExportTypeLayers` — Export layer data
 
 Export current Rhino layer information to Excel to see differences from the official Dictionary. You can then update the official Dictionary by hand.
 
+<a id="04-nexus-project-console"></a>
 ### `LFNexus` — Project console
 
 Bring Dictionary data into the Rhino model and prepare the storey, space, and object data used in drawings. The console has six actions:
@@ -28,7 +32,7 @@ Bring Dictionary data into the Rhino model and prepare the storey, space, and ob
 2. Sync Type Layers from the Dictionary
 3. Register storey frames
 4. Register space frames
-5. Write model data
+5. <a id="5-write-model-metadata"></a>Write model data
 6. Validate model data
 
 Usually, register the frames before writing and validating object data. Validation checks the model without changing it.
@@ -57,10 +61,12 @@ Copy a Rhino section into independently editable linework for another drawing wh
 
 ## Layouts and drawing list
 
+<a id="a4-duplicate-layout"></a>
 ### `LFDuplicateLayout` — Duplicate Layouts
 
 Copy one or more Layouts to create new pages with the same arrangement. Number the copies and bind their Tags afterward.
 
+<a id="07-sheet-numbering"></a>
 ### `LFTaggerLayoutID` — Number and name sheets
 
 Use the Layout page names to assign drawing numbers and titles and create sheet data used by other drawing tools. Run it again after adding, removing, or reordering pages.
@@ -71,20 +77,24 @@ Use numbered Layouts to place drawing numbers and titles on a drawing-list page.
 
 ## Tag data
 
+<a id="09-laser-projection"></a>
 ### `LFTaggerLaser` — Bind by drawing position
 
 Click a position on the drawing to find the corresponding 3D model object and bind it to a Tag. Use it with a registered section View.
 
+<a id="10-direct-grab"></a>
 ### `LFTaggerGrab` — Bind by selecting a source
 
 Select an object, section curve, or furniture block directly as the Tag source. Use it when you can clearly select the source.
 
+<a id="11-index-to-view"></a>
 ### `LFTaggerIndex` — Bind an index to a View
 
 Bind a section or elevation index Tag to a Detail so the index points to the intended drawing.
 
 Laser, Grab, and Index are different ways to bind Tags. Choose the one that fits the Tag and source.
 
+<a id="1213-infuse-data"></a>
 ### `LFInfuserPart` — Update Tags on this page
 
 Fill the display fields of Tags on the current Layout with published model and sheet data.
@@ -93,6 +103,7 @@ Fill the display fields of Tags on the current Layout with published model and s
 
 Fill Tag display fields across every Layout in the file. It does the same work as Part over a larger scope.
 
+<a id="14-health-check-tag-o"></a>
 ### `LFTagO` — Check Tag status
 
 Color bound Tags to show whether they are current, stale, or disconnected. It checks and colors them without repairing them automatically.
