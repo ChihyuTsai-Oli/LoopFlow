@@ -14,6 +14,8 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 
 主要流程都在 Rhino 中完成，讓模型資料、圖面與 Layout 文件能隨著設計發展持續演進。LoopFlow 已在多個實際設計專案中使用，目標是保留 Rhino 的設計自由，同時減少設計變更後的重複整理。
 
+設計理念與應用情境：[ATLAS 介紹](https://chihyu-tsai.com/loopflow/lf/)。
+
 ## 主要功能
 
 - 在 Rhino 裡照個人慣用方式建模；材質與工項用 Excel 字典定義，再寫進模型
