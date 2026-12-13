@@ -45,4 +45,4 @@ Grab、Laser、Index 的用途與選取方式見 [指令逐項說明](./COMMANDS
 
 ---
 
-[使用說明入口](./README.md) · [使用總覽](./USER_GUIDE_TW.md) · [Excel 字典](./Dictionary_GUIDE_TW.md) · [指令說明](./COMMANDS_TW.md) · Tag Block 說明
+[使用說明](./README.md) · [使用說明總覽](./USER_GUIDE_TW.md) · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · [指令逐項說明](./COMMANDS_TW.md) · Tag Block 說明

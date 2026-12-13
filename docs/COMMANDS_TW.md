@@ -1,6 +1,6 @@
 # LoopFlow 2 指令逐項說明
 
-這份說明幫你快速了解每個指令的用途。整體出圖流程見 [使用說明總覽](./USER_GUIDE_TW.md)；字典欄位見 [字典使用說明](./Dictionary_GUIDE_TW.md)；Tag 畫面欄位見 [Tag Block 說明](./TAG_BLOCKS_TW.md)。
+這份說明幫你快速了解每個指令的用途。整體出圖流程見 [使用說明總覽](./USER_GUIDE_TW.md)；字典欄位見 [Excel 字典使用說明](./Dictionary_GUIDE_TW.md)；Tag 畫面欄位見 [Tag Block 說明](./TAG_BLOCKS_TW.md)。
 
 開始前先儲存 Rhino `.3dm`。指令名稱可直接輸入 Rhino 命令列。
 
@@ -128,4 +128,4 @@ Laser、Grab、Index 是不同的綁定方式，依 Tag 與來源選用。
 
 ---
 
-[使用說明入口](./README.md) · [使用總覽](./USER_GUIDE_TW.md) · [Excel 字典](./Dictionary_GUIDE_TW.md) · 指令說明 · [Tag Block 說明](./TAG_BLOCKS_TW.md)
+[使用說明](./README.md) · [使用說明總覽](./USER_GUIDE_TW.md) · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · 指令逐項說明 · [Tag Block 說明](./TAG_BLOCKS_TW.md)

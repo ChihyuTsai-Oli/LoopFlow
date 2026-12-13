@@ -67,4 +67,4 @@
 
 ---
 
-[使用說明入口](./README.md) · [使用總覽](./USER_GUIDE_TW.md) · Excel 字典 · [指令說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md)
+[使用說明](./README.md) · [使用說明總覽](./USER_GUIDE_TW.md) · Excel 字典使用說明 · [指令逐項說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md)

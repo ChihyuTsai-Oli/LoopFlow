@@ -1,4 +1,4 @@
-# LoopFlow 2 overview
+# LoopFlow 2 Overview
 
 LoopFlow keeps Rhino model data connected to 2D drawings. You choose when to run each step. When the model changes, update its data and continue working with the existing drawings.
 
@@ -17,12 +17,6 @@ Data flows from the **3D model to the 2D drawing**. You still arrange sheet numb
 
 Save the `.3dm` first. Its folder is the project folder; keep the Excel Dictionary beside it. When changing computers, move the whole project folder so the model, Dictionary, and LoopFlow settings stay together.
 
-## Where to go next
-
-- What each command is for: [command reference](./COMMANDS.md)
-- How to fill or review Excel: [Dictionary guide](./Dictionary_GUIDE.md)
-- How to choose Tags and read automatic or manual fields: [Tag Block reference](./TAG_BLOCKS.md)
-
 ---
 
-[Documentation index](./README.md) · Overview · [Excel Dictionary](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Blocks](./TAG_BLOCKS.md)
+[Documentation](./README.md) · Overview · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md)

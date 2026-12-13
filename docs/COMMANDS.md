@@ -1,6 +1,6 @@
-# LoopFlow 2 commands
+# LoopFlow 2 Commands
 
-This guide explains what each command is for. For the overall drawing workflow, see the [user guide](./USER_GUIDE.md). For Dictionary fields, see the [Dictionary guide](./Dictionary_GUIDE.md). For Tag display fields, see the [Tag Block guide](./TAG_BLOCKS.md).
+This guide explains what each command is for. For the overall drawing workflow, see the [Overview](./USER_GUIDE.md). For Dictionary fields, see the [Excel Dictionary Guide](./Dictionary_GUIDE.md). For Tag display fields, see the [Tag Block Reference](./TAG_BLOCKS.md).
 
 Save your Rhino `.3dm` before you begin. You can enter these command names in the Rhino command line.
 
@@ -128,4 +128,4 @@ Switch the LoopFlow command interface between English and Traditional Chinese. Y
 
 ---
 
-[Documentation index](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary](./Dictionary_GUIDE.md) · Commands · [Tag Blocks](./TAG_BLOCKS.md)
+[Documentation](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · Commands · [Tag Block Reference](./TAG_BLOCKS.md)

@@ -1,6 +1,6 @@
-# LoopFlow 2 — Excel Dictionary guide
+# LoopFlow 2 — Excel Dictionary Guide
 
-The Dictionary defines finishes and work items. **Each row is one Type** mapped to a Rhino layer. Place objects on that layer so LoopFlow can write the corresponding Type data. This page covers filling and reviewing the Dictionary; see the [overview](./USER_GUIDE.md) for the workflow.
+The Dictionary defines finishes and work items. **Each row is one Type** mapped to a Rhino layer. Place objects on that layer so LoopFlow can write the corresponding Type data. This page covers filling and reviewing the Dictionary; see the [Overview](./USER_GUIDE.md) for the workflow.
 
 ## Choose a Dictionary
 
@@ -67,4 +67,4 @@ Run `LFExportTypeLayers` to export the model's current layers, then open the rev
 
 ---
 
-[Documentation index](./README.md) · [Overview](./USER_GUIDE.md) · Excel Dictionary · [Commands](./COMMANDS.md) · [Tag Blocks](./TAG_BLOCKS.md)
+[Documentation](./README.md) · [Overview](./USER_GUIDE.md) · Excel Dictionary Guide · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md)

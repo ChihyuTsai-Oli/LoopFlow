@@ -25,7 +25,7 @@ The main workflow stays inside Rhino, allowing model data, drawings, and Layout 
 - When two computers or several people draw from the same folder, LoopFlow can watch the 3D files for updates.
 - Every step and every action is started by you. You can stop at any time. It is not a black box and will not run the whole chain by itself.
 
-For complete command and workflow instructions, see the [LoopFlow 2 documentation](./docs/README.md).
+For complete command and workflow instructions, see the [LoopFlow 2 Documentation](./docs/README.md).
 
 ## Quick start
 

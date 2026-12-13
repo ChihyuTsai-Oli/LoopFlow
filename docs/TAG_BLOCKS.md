@@ -1,6 +1,6 @@
-# LoopFlow 2 Tag Block reference
+# LoopFlow 2 Tag Block Reference
 
-Use this page to choose a block from `Tag_Blocks.3dm` and see which on-drawing fields update automatically and which you fill yourself. For command purposes, see the [command reference](./COMMANDS.md).
+Use this page to choose a block from `Tag_Blocks.3dm` and see which on-drawing fields update automatically and which you fill yourself. For command purposes, see [Commands](./COMMANDS.md).
 
 ## Choose a block
 
@@ -15,7 +15,7 @@ Use this page to choose a block from `Tag_Blocks.3dm` and see which on-drawing f
 | Six-direction elevation plaque on this page | `TAG_ELEV_0` | Sheet numbering writes this-page number; fill direction fields manually |
 | Title frame | Project frame such as `Sample_Frame` | Sheet numbering writes the number and title |
 
-For what Grab, Laser, and Index do, see the [command reference](./COMMANDS.md).
+For what Grab, Laser, and Index do, see [Commands](./COMMANDS.md).
 
 ## Automatic and manual fields
 
@@ -45,4 +45,4 @@ After duplicating a Layout, the copy's Tag source bindings and manual fields are
 
 ---
 
-[Documentation index](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · Tag Blocks
+[Documentation](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · Tag Block Reference

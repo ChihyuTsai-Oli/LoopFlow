@@ -17,12 +17,6 @@ LoopFlow 讓 Rhino 模型資料與 2D 圖面保持對應。你決定何時執行
 
 先儲存 `.3dm`。它所在的資料夾就是專案資料夾，Excel 字典也放在同一層。換電腦時，請搬移整個專案資料夾，讓模型、字典與 LoopFlow 設定一起帶走。
 
-## 接著看哪一頁
-
-- 想知道指令用途： [指令逐項說明](./COMMANDS_TW.md)
-- 要填寫或核對 Excel： [字典使用說明](./Dictionary_GUIDE_TW.md)
-- 要選 Tag 或分辨自動、手動欄位： [Tag Block 說明](./TAG_BLOCKS_TW.md)
-
 ---
 
-[使用說明入口](./README.md) · 使用總覽 · [Excel 字典](./Dictionary_GUIDE_TW.md) · [指令說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md)
+[使用說明](./README.md) · 使用說明總覽 · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · [指令逐項說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md)
