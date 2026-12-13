@@ -2,7 +2,7 @@
 
 LoopFlow keeps Rhino model data connected to 2D drawings. You choose when to run each step. When the model changes, update its data and continue working with the existing drawings.
 
-![LoopFlow 2 overview](./images/guide/LoopFlow_v2_overview.svg)
+![LoopFlow 2 overview](./images/guide/LoopFlow_v2_overview.webp)
 
 ## Workflow
 

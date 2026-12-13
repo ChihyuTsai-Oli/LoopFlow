@@ -4,7 +4,7 @@ This guide explains what each command is for. For the overall drawing workflow, 
 
 Save your Rhino `.3dm` before you begin. You can enter these command names in the Rhino command line.
 
-![LoopFlow 2 command reference](./images/guide/LoopFlow_v2_command_reference.svg)
+![LoopFlow 2 command reference](./images/guide/LoopFlow_v2_command.webp)
 
 ## Dictionary and model
 

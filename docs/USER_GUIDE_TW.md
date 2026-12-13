@@ -2,7 +2,7 @@
 
 LoopFlow 讓 Rhino 模型資料與 2D 圖面保持對應。你決定何時執行每一步；模型變動後，可以更新資料並延續既有圖面。
 
-![LoopFlow 2 總覽](./images/guide/LoopFlow_v2_overview.svg)
+![LoopFlow 2 總覽](./images/guide/LoopFlow_v2_overview.webp)
 
 ## 工作流程
 

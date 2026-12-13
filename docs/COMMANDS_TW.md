@@ -4,7 +4,7 @@
 
 開始前先儲存 Rhino `.3dm`。指令名稱可直接輸入 Rhino 命令列。
 
-![LoopFlow 2 指令對照](./images/guide/LoopFlow_v2_command_reference.svg)
+![LoopFlow 2 指令對照](./images/guide/LoopFlow_v2_command.webp)
 
 ## 字典與模型
 
