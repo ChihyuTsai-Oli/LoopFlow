@@ -42,3 +42,7 @@ Enter `x` or `X` in the lock field of a **Height, Finish, Item, or Index Tag** t
 | Red `?` | Source is disconnected; bind it again, then infuse data |
 
 After duplicating a Layout, the copy's Tag source bindings and manual fields are cleared except on `TAG_DW`. Rebind Tags and number the new sheet. Existing lock states and `TAG_DW` contents are kept.
+
+---
+
+[Documentation index](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · Tag Blocks

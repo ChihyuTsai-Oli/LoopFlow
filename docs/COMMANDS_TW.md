@@ -125,3 +125,7 @@ Laser、Grab、Index 是不同的綁定方式，依 Tag 與來源選用。
 ### `LFLanguage`　切換介面語言
 
 切換 LoopFlow 指令介面的 English／正體中文。也可在工具列的 Document 按鈕按右鍵開啟。
+
+---
+
+[使用說明入口](./README.md) · [使用總覽](./USER_GUIDE_TW.md) · [Excel 字典](./Dictionary_GUIDE_TW.md) · 指令說明 · [Tag Block 說明](./TAG_BLOCKS_TW.md)

@@ -125,3 +125,7 @@ Open LoopFlow's public documentation entry and official templates folder.
 ### `LFLanguage` — Switch interface language
 
 Switch the LoopFlow command interface between English and Traditional Chinese. You can also right-click the Document toolbar button.
+
+---
+
+[Documentation index](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary](./Dictionary_GUIDE.md) · Commands · [Tag Blocks](./TAG_BLOCKS.md)

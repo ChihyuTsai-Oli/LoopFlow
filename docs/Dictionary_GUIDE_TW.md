@@ -64,3 +64,7 @@
 | 橙 | 兩邊都有，但內容不同 |
 | 紅 | 字典有，模型沒有 |
 | 藍 | 模型有，字典沒有；加入字典時需給新的 Type ID |
+
+---
+
+[使用說明入口](./README.md) · [使用總覽](./USER_GUIDE_TW.md) · Excel 字典 · [指令說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md)

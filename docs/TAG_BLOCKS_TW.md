@@ -42,3 +42,7 @@ Grab、Laser、Index 的用途與選取方式見 [指令逐項說明](./COMMANDS
 | 紅色 `?` | 來源已斷連，需要重新綁定，再注入資料 |
 
 複製 Layout 後，除 `TAG_DW` 外，複本的 Tag 來源綁定與手動欄位會清空；新頁需要重新綁定並編排圖號。原有鎖定狀態會保留，`TAG_DW` 的內容也會保留。
+
+---
+
+[使用說明入口](./README.md) · [使用總覽](./USER_GUIDE_TW.md) · [Excel 字典](./Dictionary_GUIDE_TW.md) · [指令說明](./COMMANDS_TW.md) · Tag Block 說明

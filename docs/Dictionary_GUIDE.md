@@ -64,3 +64,7 @@ Run `LFExportTypeLayers` to export the model's current layers, then open the rev
 | Orange | Both exist, but their content differs |
 | Red | In the Dictionary, missing from the model |
 | Blue | In the model, missing from the Dictionary; give it a new Type ID when adding it |
+
+---
+
+[Documentation index](./README.md) · [Overview](./USER_GUIDE.md) · Excel Dictionary · [Commands](./COMMANDS.md) · [Tag Blocks](./TAG_BLOCKS.md)

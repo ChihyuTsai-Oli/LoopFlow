@@ -22,3 +22,7 @@ Save the `.3dm` first. Its folder is the project folder; keep the Excel Dictiona
 - What each command is for: [command reference](./COMMANDS.md)
 - How to fill or review Excel: [Dictionary guide](./Dictionary_GUIDE.md)
 - How to choose Tags and read automatic or manual fields: [Tag Block reference](./TAG_BLOCKS.md)
+
+---
+
+[Documentation index](./README.md) · Overview · [Excel Dictionary](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Blocks](./TAG_BLOCKS.md)

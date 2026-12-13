@@ -27,3 +27,9 @@ Videos are not all updated for LoopFlow 2 yet. Install 2.2.6 from Package Manage
 | 教學影片 | [YouTube](https://www.youtube.com/@Chihyu-Oli/playlists) |
 
 教學影片尚未全部更新為 LoopFlow 2。請用 Package Manager 安裝 2.2.6。
+
+---
+
+English: Documentation index · [Overview](./USER_GUIDE.md) · [Excel Dictionary](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Blocks](./TAG_BLOCKS.md)
+
+繁體中文：使用說明入口 · [使用總覽](./USER_GUIDE_TW.md) · [Excel 字典](./Dictionary_GUIDE_TW.md) · [指令說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md)
