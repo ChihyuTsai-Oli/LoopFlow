@@ -128,4 +128,4 @@ Switch the LoopFlow command interface between English and Traditional Chinese. Y
 
 ---
 
-[Documentation](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · Commands · [Tag Block Reference](./TAG_BLOCKS.md)
+[LoopFlow Navigation](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · Commands · [Tag Block Reference](./TAG_BLOCKS.md)

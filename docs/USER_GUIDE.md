@@ -19,4 +19,4 @@ Save the `.3dm` first. Its folder is the project folder; keep the Excel Dictiona
 
 ---
 
-[Documentation](./README.md) · Overview · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md)
+[LoopFlow Navigation](./README.md) · Overview · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md)

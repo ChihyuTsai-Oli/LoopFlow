@@ -128,4 +128,4 @@ Laser、Grab、Index 是不同的綁定方式，依 Tag 與來源選用。
 
 ---
 
-[使用說明](./README.md) · [使用說明總覽](./USER_GUIDE_TW.md) · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · 指令逐項說明 · [Tag Block 說明](./TAG_BLOCKS_TW.md)
+[LoopFlow 導覽](./README.md) · [使用說明總覽](./USER_GUIDE_TW.md) · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · 指令逐項說明 · [Tag Block 說明](./TAG_BLOCKS_TW.md)

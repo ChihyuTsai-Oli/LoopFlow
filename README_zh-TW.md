@@ -25,7 +25,7 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 - 同資料夾雙機或多人出圖時，可監看 3D 檔更新
 - 每一步、每個動作都需要自己執行，隨時可以停下，不是黑盒模式，不會一次自動執行完畢
 
-完整指令與操作方式請參考 [LoopFlow 2 使用說明](./docs/README.md)。
+完整指令與操作方式請參考 [LoopFlow 導覽](./docs/README.md)。
 
 ## 快速開始
 
