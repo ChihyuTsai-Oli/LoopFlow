@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 WIP = Path(__file__).resolve().parents[1]
-SOURCE = WIP / "docs" / "介面語系" / "3_claude" / "介面語系_final.md"
+SOURCE = WIP / "docs" / "介面語系" / "介面語系_final.md"
 OUTPUT = WIP / "src" / "loopflow" / "foundation" / "i18n_catalog.json"
 
 

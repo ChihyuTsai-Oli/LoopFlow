@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """G01：檢查目前開啟的 .3dm 是否為乾淨 2.0 範例資料。只讀、不寫入。
 
-不是產品指令，也不做 1.x 轉 2.0。責任見 `v2/docs/開發任務與路徑.md` LF-G01。
+不是產品指令，也不做 1.x 轉 2.0。用法見 `v2/docs/rhino指令.md`「開發輔助」。
 """
 from __future__ import annotations
 

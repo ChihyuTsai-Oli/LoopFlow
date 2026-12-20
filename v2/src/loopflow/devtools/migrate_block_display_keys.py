@@ -2,7 +2,7 @@
 """D08 開發輔助：全檔圖塊把舊顯示欄抄到 lf_* 後刪掉舊 key。
 
 不是產品指令。已有的 lf_* 不覆蓋。鎖定欄若寫 x／X 會抄到 lf_00_lock_state
-後刪舊名字；提示文字只刪不抄。責任見 `v2/docs/D08_Tag圖塊欄位.md`。
+後刪舊名字；提示文字只刪不抄。責任見 `v2/docs/Tag圖塊維護.md`。
 """
 from __future__ import annotations
 
