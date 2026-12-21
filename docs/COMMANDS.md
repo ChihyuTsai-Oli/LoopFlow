@@ -75,6 +75,8 @@ Use the Layout page names to assign drawing numbers and titles and create sheet 
 
 Use numbered Layouts to place drawing numbers and titles on a drawing-list page. You can also export the list as text.
 
+If the file contains several lists, choose one by page name and list ID. Assigning anchors, generating text, exporting and clearing apply only to that list. One list can span multiple pages. Run the command again to switch lists.
+
 ## Tag data
 
 <a id="09-laser-projection"></a>

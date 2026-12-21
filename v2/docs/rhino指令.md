@@ -149,7 +149,9 @@
 
 ### 圖目錄
 
-- 開 Eto 面板。
+- 檔案有多份目錄時，先在「選取圖目錄」依頁名與目錄編號選一份，取消不寫入。只有一份時直接開面板。同一份目錄可以跨頁。
+- 面板標題顯示目錄編號前八碼。指定圖號點與圖名點、生成、匯出、清除都只處理選定的目錄。要換另一份，請重開指令。
+- 用 Duplicate Layout 複製目錄頁後，先跑 Layout ID。原目錄和複本請分別選取、生成，匯出 TXT 時使用不同檔名。
 - 選獨立 Point 作為圖號（紅 `LoopFlow::Drawing_Number`）與圖名（綠 `LoopFlow::Drawing_Name`）定位點；選 Sheet 為頁序／圖號／圖名／頁名四欄，Shift 連選、Ctrl 加選或取消，反白即選取。
 - 圖號／圖名來自 Sheet metadata。
 - 「生成 圖號/圖名」預覽後寫 `lf_catalog_sheet_id` 並在 `LoopFlow::Drawing_Text`（`#CDB38B`）產生文字，左下角對齊定位點。
