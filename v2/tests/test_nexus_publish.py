@@ -6,6 +6,7 @@ import sys
 import json
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 WIP = Path(__file__).resolve().parents[1]
@@ -286,6 +287,39 @@ class PublishHandoffTests(unittest.TestCase):
                 self.assertEqual(last_good.read_bytes(), good)
             finally:
                 release_lock(folder / "Project_Registry.lock", pid=4242, host="test-host")
+
+    def test_old_lock_from_other_computer_is_released_only_after_confirmation(self):
+        catalog = _catalog(_row())
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx07-") as raw:
+            session = _session(raw)
+            _add_space(session)
+            _add_wall(session)
+            _apply(session, catalog)
+            folder = _registry_folder(raw)
+            folder.mkdir(parents=True)
+            lock = folder / "Project_Registry.lock"
+            old = datetime.now(timezone.utc) - timedelta(seconds=300)
+            held = acquire_lock(lock, pid=4242, host="other-pc-for-test", now=old, pid_alive=lambda pid: True)
+            self.assertTrue(held.ok, held.message)
+            declined = publish_from_session(
+                session,
+                catalog=catalog,
+                show_message=lambda _msg: None,
+                confirm_foreign_lock=lambda owner: False,
+            )
+            self.assertFalse(declined.ok)
+            self.assertEqual(declined.blocking, ("registry_locked_foreign",))
+            self.assertTrue(lock.exists())
+            asked = []
+            accepted = publish_from_session(
+                session,
+                catalog=catalog,
+                show_message=lambda _msg: None,
+                confirm_foreign_lock=lambda owner: asked.append(owner["host"]) or True,
+            )
+            self.assertTrue(accepted.ok, accepted.message)
+            self.assertEqual(asked, ["other-pc-for-test"])
+            self.assertFalse(lock.exists())
 
     def test_structure_object_is_not_in_registry_objects(self):
         catalog = _catalog(_row())

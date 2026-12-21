@@ -17,6 +17,19 @@ from loopflow.features.model_data.identity_map import IdentityMapError, KEY as I
 COMMAND_ID = "LF_Publish_Exchange"
 
 
+def _ask_release_foreign_lock(owner: dict) -> bool:
+    """另一台電腦留下的舊 lock：問使用者是否解除。無 Rhino 時回 False。"""
+    from loopflow.platform.rhino.prompts import ask_yes_no
+
+    return ask_yes_no(
+        t("registry.054")
+        % (
+            (owner or {}).get("host") or "?",
+            (owner or {}).get("acquired_at") or "?",
+        )
+    )
+
+
 def publish_from_session(
     session: RhinoSession,
     *,
@@ -26,6 +39,7 @@ def publish_from_session(
     guarded: bool = True,
     command_id: str = COMMAND_ID,
     show_message: Optional[Callable[[str], None]] = None,
+    confirm_foreign_lock: Optional[Callable[[dict], bool]] = None,
 ) -> results.Result:
     """全案 Verify 通過才發布。局部選取不得宣告可發布。"""
 
@@ -92,6 +106,7 @@ def publish_from_session(
             payload,
             document_path=current.document_path() if hasattr(current, "document_path") else None,
             command_id=command_id,
+            confirm_foreign_lock=confirm_foreign_lock if callable(confirm_foreign_lock) else _ask_release_foreign_lock,
         )
         details = dict(written.details or {})
         details["publish_ready"] = bool(written.ok)
@@ -145,6 +160,7 @@ def run_publish_exchange(
     selected_only: bool = False,
     show_message: Optional[Callable[[str], None]] = None,
     command_id: str = COMMAND_ID,
+    confirm_foreign_lock: Optional[Callable[[dict], bool]] = None,
 ) -> results.Result:
     """獨立發布指令：先開案檢查，再走既有發布。"""
     from loopflow.features.project.console import run_open_check
@@ -160,5 +176,6 @@ def run_publish_exchange(
         guarded=False,
         command_id=command_id,
         show_message=show_message,
+        confirm_foreign_lock=confirm_foreign_lock,
     )
 

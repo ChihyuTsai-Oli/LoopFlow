@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Registry exclusive lock。含 PID、主機與時間；活著的持有者不可搶。"""
+"""Registry exclusive lock。含 PID、主機與時間。
+
+規則見資料契約「發布鎖」：同機持有者仍在執行或無法查證時保留；確認已結束才解除；
+另一台電腦的 lock 由使用者確認後解除，解除前再核對持有者。
+"""
 from __future__ import annotations
 
 import json
@@ -67,34 +71,74 @@ def _read_lock(path: Path) -> Optional[dict]:
     return data
 
 
-def _is_stale(
-    path: Path,
+HOLDER_RUNNING = "running"
+HOLDER_ENDED = "ended"
+HOLDER_UNKNOWN = "unknown"
+HOLDER_FOREIGN_RECENT = "foreign_recent"
+HOLDER_FOREIGN = "foreign"
+
+
+def _same_owner(left: Optional[dict], right: Optional[dict]) -> bool:
+    if not isinstance(left, dict) or not isinstance(right, dict):
+        return False
+    keys = ("pid", "host", "acquired_at", "command_id")
+    return all(str(left.get(key)) == str(right.get(key)) for key in keys)
+
+
+def _owner_text(data: Optional[dict]) -> str:
+    if not isinstance(data, dict):
+        return "?"
+    return "%s, PID %s, %s" % (
+        data.get("host") or "?",
+        data.get("pid") if data.get("pid") is not None else "?",
+        data.get("acquired_at") or "?",
+    )
+
+
+def _owner_changed(target: Path, current: Optional[dict], command_id: str) -> results.Result:
+    return results.blocked(
+        "acquire_registry_lock",
+        t("registry.053") % _owner_text(current),
+        blocking=("registry_lock_owner_changed",),
+        command_id=command_id,
+        details={"lock": str(target), "owner": current},
+    )
+
+
+def classify_holder(
     data: Optional[dict],
     *,
     now: datetime,
     host: str,
-    pid_alive: Callable[[int], bool],
+    pid_alive: Callable[[int], Optional[bool]],
     stale_seconds: float,
-) -> bool:
-    if data is None:
-        try:
-            age = now.timestamp() - path.stat().st_mtime
-        except OSError:
-            return True
-        return age >= stale_seconds
+) -> str:
+    """判斷既有 lock 的持有者（決定 A）。
+
+    同機：查程序，確認已結束才可解除；查不到就保留。
+    另一台：未滿 stale_seconds 視為仍在發布；之後須由使用者確認。
+    stale_seconds 只觸發重新檢查，不單獨作為解除的理由。
+    """
+    if not isinstance(data, dict):
+        return HOLDER_UNKNOWN
+    lock_host = str(data.get("host") or "").strip()
     acquired = _parse_time(data.get("acquired_at"))
-    if acquired is None:
-        return True
-    if now - acquired >= timedelta(seconds=stale_seconds):
-        return True
-    lock_host = str(data.get("host") or "")
     try:
         lock_pid = int(data.get("pid"))
     except (TypeError, ValueError):
-        return True
-    if lock_host == host and not pid_alive(lock_pid):
-        return True
-    return False
+        lock_pid = None
+    if not lock_host or acquired is None or lock_pid is None:
+        return HOLDER_UNKNOWN
+    if lock_host.lower() == str(host or "").strip().lower():
+        alive = pid_alive(lock_pid)
+        if alive is True:
+            return HOLDER_RUNNING
+        if alive is False:
+            return HOLDER_ENDED
+        return HOLDER_UNKNOWN
+    if now - acquired < timedelta(seconds=stale_seconds):
+        return HOLDER_FOREIGN_RECENT
+    return HOLDER_FOREIGN
 
 
 def acquire_lock(
@@ -104,10 +148,16 @@ def acquire_lock(
     pid: Optional[int] = None,
     host: Optional[str] = None,
     now: Optional[datetime] = None,
-    pid_alive: Optional[Callable[[int], bool]] = None,
+    pid_alive: Optional[Callable[[int], Optional[bool]]] = None,
     stale_seconds: float = STALE_LOCK_SECONDS,
+    release_owner: Optional[dict] = None,
 ) -> results.Result:
-    """以 O_EXCL 建立 lock。同機死 PID 或逾時視為 stale。"""
+    """以 O_EXCL 建立 lock。
+
+    既有 lock 依 classify_holder 處理：同機已結束才自動解除；另一台電腦的舊 lock
+    回 registry_locked_foreign，由呼叫端問過使用者後帶 release_owner 再呼叫。
+    解除前再讀一次 lock，持有者換人就停止。
+    """
     target = Path(path)
     owner_pid = os.getpid() if pid is None else int(pid)
     owner_host = socket.gethostname() if host is None else str(host)
@@ -151,21 +201,42 @@ def acquire_lock(
     if created is not None:
         return created
     existing = _read_lock(target)
-    if not _is_stale(
-        target,
+    state = classify_holder(
         existing,
         now=clock,
         host=owner_host,
         pid_alive=alive,
         stale_seconds=stale_seconds,
-    ):
+    )
+    details = {"lock": str(target), "owner": existing, "holder": state}
+    if release_owner is not None and not _same_owner(existing, release_owner):
+        return _owner_changed(target, existing, command_id)
+    if state == HOLDER_FOREIGN and release_owner is not None:
+        pass
+    elif state == HOLDER_FOREIGN:
         return results.blocked(
             "acquire_registry_lock",
-            t("registry.004"),
+            t("registry.051") % _owner_text(existing),
+            blocking=("registry_locked_foreign",),
+            command_id=command_id,
+            details=details,
+        )
+    elif state != HOLDER_ENDED:
+        message = t("registry.004")
+        if state == HOLDER_UNKNOWN:
+            message = t("registry.050") % target.name
+        elif state == HOLDER_FOREIGN_RECENT:
+            message = t("registry.052") % _owner_text(existing)
+        return results.blocked(
+            "acquire_registry_lock",
+            message,
             blocking=("registry_locked",),
             command_id=command_id,
-            details={"lock": str(target), "owner": existing},
+            details=details,
         )
+    again = _read_lock(target)
+    if not _same_owner(again, existing):
+        return _owner_changed(target, again, command_id)
     try:
         target.unlink()
     except OSError as exc:

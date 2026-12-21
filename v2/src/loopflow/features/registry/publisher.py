@@ -86,10 +86,11 @@ def publish_registry(
     replace: Optional[Callable[[Path, Path], None]] = None,
     pid: Optional[int] = None,
     host: Optional[str] = None,
-    pid_alive: Optional[Callable[[int], bool]] = None,
+    pid_alive: Optional[Callable[[int], Optional[bool]]] = None,
     now=None,
     sleep: Optional[Callable[[float], None]] = None,
     replace_waits: Optional[Sequence[float]] = None,
+    confirm_foreign_lock: Optional[Callable[[dict], bool]] = None,
 ) -> results.Result:
     """寫入 <3dm 資料夾>/_LoopFlow_Config/loopflow/<專案名稱>/ 的正式 Registry。失敗不刪正式檔，保留 last-good。"""
     if not isinstance(payload, Mapping):
@@ -133,6 +134,22 @@ def publish_registry(
         now=now,
         pid_alive=pid_alive,
     )
+    if (
+        not locked.ok
+        and "registry_locked_foreign" in (locked.blocking or ())
+        and callable(confirm_foreign_lock)
+    ):
+        owner = dict((locked.details or {}).get("owner") or {})
+        if confirm_foreign_lock(dict(owner)):
+            locked = acquire_lock(
+                lock_path,
+                command_id=command_id,
+                pid=pid,
+                host=host,
+                now=now,
+                pid_alive=pid_alive,
+                release_owner=owner,
+            )
     if not locked.ok:
         return locked
 

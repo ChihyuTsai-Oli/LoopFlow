@@ -204,27 +204,155 @@ class PublishTests(unittest.TestCase):
             finally:
                 release_lock(info["lock"], pid=4242, host="test-host")
 
-    def test_stale_lock_can_be_taken(self):
+    def _hold(self, info, *, pid=9999, host="test-host", age=120):
+        info["folder"].mkdir(parents=True, exist_ok=True)
+        held = acquire_lock(
+            info["lock"],
+            pid=pid,
+            host=host,
+            now=datetime.now(timezone.utc) - timedelta(seconds=age),
+            pid_alive=lambda _pid: True,
+        )
+        self.assertTrue(held.ok, held.message)
+        return info["lock"].read_bytes()
+
+    def test_old_lock_of_running_holder_on_same_host_is_kept(self):
+        """fc-34：30 秒只觸發重新檢查；同機持有者仍在執行就不可解除。"""
         with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
             info = _paths(Path(raw))
-            info["folder"].mkdir(parents=True)
-            stale_time = datetime.now(timezone.utc) - timedelta(seconds=120)
-            acquire_lock(
-                info["lock"],
-                pid=9999,
-                host="test-host",
-                now=stale_time,
-                pid_alive=lambda pid: True,
-            )
+            before = self._hold(info)
             result = _publish(
                 info,
                 pid=1000,
                 host="test-host",
-                now=datetime.now(timezone.utc),
                 pid_alive=lambda pid: True,
+            )
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_locked",))
+            self.assertEqual(info["lock"].read_bytes(), before)
+            self.assertFalse(info["registry"].exists())
+
+    def test_lock_of_ended_holder_on_same_host_is_taken(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self._hold(info, age=1)
+            result = _publish(
+                info,
+                pid=1000,
+                host="test-host",
+                pid_alive=lambda pid: False if pid == 9999 else True,
             )
             self.assertTrue(result.ok, result.message)
             self.assertFalse(info["lock"].exists())
+
+    def test_unverifiable_holder_on_same_host_keeps_lock(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            before = self._hold(info)
+            result = _publish(
+                info,
+                pid=1000,
+                host="test-host",
+                pid_alive=lambda pid: None,
+            )
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_locked",))
+            self.assertIn("Project_Registry.lock", result.message)
+            self.assertEqual(info["lock"].read_bytes(), before)
+
+    def test_unreadable_lock_is_kept(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            info["folder"].mkdir(parents=True)
+            info["lock"].write_text("{broken", encoding="utf-8")
+            old = datetime.now(timezone.utc).timestamp() - 600
+            os.utime(str(info["lock"]), (old, old))
+            result = _publish(info, pid=1000, host="test-host", pid_alive=lambda pid: False)
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_locked",))
+            self.assertEqual(info["lock"].read_text(encoding="utf-8"), "{broken")
+
+    def test_old_lock_from_other_host_needs_confirmation(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            before = self._hold(info, host="other-pc")
+            result = _publish(info, pid=1000, host="test-host", pid_alive=lambda pid: False)
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_locked_foreign",))
+            self.assertEqual(result.details["owner"]["host"], "other-pc")
+            self.assertEqual(info["lock"].read_bytes(), before)
+
+    def test_recent_lock_from_other_host_is_kept_without_asking(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            before = self._hold(info, host="other-pc", age=1)
+            asked = []
+            result = _publish(
+                info,
+                pid=1000,
+                host="test-host",
+                pid_alive=lambda pid: False,
+                confirm_foreign_lock=lambda owner: asked.append(owner) or True,
+            )
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_locked",))
+            self.assertEqual(asked, [])
+            self.assertEqual(info["lock"].read_bytes(), before)
+
+    def test_confirmed_lock_from_other_host_is_released(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self._hold(info, host="other-pc")
+            asked = []
+            result = _publish(
+                info,
+                pid=1000,
+                host="test-host",
+                pid_alive=lambda pid: True,
+                confirm_foreign_lock=lambda owner: asked.append(owner) or True,
+            )
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual([item["host"] for item in asked], ["other-pc"])
+            self.assertFalse(info["lock"].exists())
+
+    def test_declined_lock_from_other_host_is_kept(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            before = self._hold(info, host="other-pc")
+            result = _publish(
+                info,
+                pid=1000,
+                host="test-host",
+                pid_alive=lambda pid: True,
+                confirm_foreign_lock=lambda owner: False,
+            )
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_locked_foreign",))
+            self.assertEqual(info["lock"].read_bytes(), before)
+            self.assertFalse(info["registry"].exists())
+
+    def test_owner_change_during_confirmation_stops(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self._hold(info, host="other-pc")
+
+            def _someone_else_takes_over(_owner):
+                info["lock"].unlink()
+                self._hold(info, pid=7777, host="third-pc", age=0)
+                return True
+
+            result = _publish(
+                info,
+                pid=1000,
+                host="test-host",
+                pid_alive=lambda pid: True,
+                confirm_foreign_lock=_someone_else_takes_over,
+            )
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_lock_owner_changed",))
+            owner = json.loads(info["lock"].read_text(encoding="utf-8"))
+            self.assertEqual((owner["pid"], owner["host"]), (7777, "third-pc"))
+            self.assertFalse(info["registry"].exists())
 
     def test_interrupt_after_pending_keeps_official(self):
         with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:

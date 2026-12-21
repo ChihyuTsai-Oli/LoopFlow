@@ -478,6 +478,11 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.047` | objects[%s] 的 type_id 不在本 revision 的 types[]。 | objects[%s].type_id is not in this revision's types[]. |
 | `registry.048` | objects[%s] 的 space_id 必須是 UUID 或 EXT。 | objects[%s].space_id must be a UUID or EXT. |
 | `registry.049` | spaces[%s] 的 space_id 必須是 UUID 或 EXT。 | spaces[%s].space_id must be a UUID or EXT. |
+| `registry.050` | 無法確認 Registry 鎖的持有者是否仍在執行，已保留鎖，未發布。請確認本機與其他電腦都沒有 Rhino 正在發布，再刪除 %s 後重新發布。 | Could not confirm whether the holder of the Registry lock is still running, so the lock was kept and nothing was published. Make sure no Rhino on this or any other computer is publishing, then delete %s and publish again. |
+| `registry.051` | Registry 被另一台電腦鎖定（%s），未發布。確定那台電腦已沒有在發布後，再發布一次並選擇解除。 | The Registry is locked by another computer (%s). Nothing was published. Once you are sure that computer is no longer publishing, publish again and choose to release the lock. |
+| `registry.052` | 另一台電腦正在發布（%s），未發布。請等它完成、雲端同步結束後再發布。 | Another computer is publishing (%s). Nothing was published. Wait for it to finish and for cloud sync to complete, then publish again. |
+| `registry.053` | Registry 鎖在確認期間已換人（%s），未解除，未發布。 | The Registry lock changed hands while you were confirming (%s). It was not released and nothing was published. |
+| `registry.054` | Registry 被另一台電腦鎖定：%s，取得時間 %s（UTC）。只有確定那台電腦已沒有在發布時才解除。要解除並繼續發布嗎？ | The Registry is locked by another computer: %s, acquired at %s (UTC). Release it only if you are sure that computer is no longer publishing. Release the lock and continue publishing? |
 
 ## Duplicate Layout
 
