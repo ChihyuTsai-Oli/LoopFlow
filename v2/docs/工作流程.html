@@ -205,7 +205,7 @@ td:first-child{color:var(--tx);font-weight:550;white-space:nowrap}
 <p><strong>前置</strong>：全案檢核通過。<code>LF_Publish_Exchange</code> 先做開案檢查，組 payload 後呼叫 C03；C03 才寫檔。局部選取不得發布。</p>
 <p><strong>動作</strong>：取得 exclusive lock（PID、主機、時間）、重新讀取現況並遞增 <code>registry_revision</code>、寫 pending、驗證完整 payload，再 atomic replace 正式 Registry。成功後把該次 <code>registry_revision</code> 寫進正式範圍物件的 <code>_14_資料版次</code>。尚未發布的新物件維持 <code>0</code>。</p>
 <p><strong>輸出</strong>：新的不可人工編輯 Registry revision，只包含 canonical schema 與明確 extension。</p>
-<p><strong>失敗</strong>：彈窗與選單 6 檢核同一份不符清單，並一次選取那些物件。保留 last-good；顯示失敗階段，不先刪正式 JSON。若提示正式檔被佔用，等雲端同步結束後再發。</p>
+<p><strong>失敗</strong>：彈窗與選單 6 檢核同一份不符清單，並一次選取那些物件。正式 JSON 與 last-good 都不動，顯示失敗階段。若提示正式檔被佔用，等雲端同步結束後再發。</p>
 <h2 id="7-建立-Section-並註冊-View">7. 建立 Section 並註冊 View</h2>
 <p>使用 Rhino 8 內建 Clipping／Section 指令建立剖面、立面或平面。獨立指令 <code>LF_Anchor_Frame</code>（按鈕可顯示「註冊 View」）把 Section、固定 2D↔3D transform 登記為 <code>view_id</code>。不進 Nexus 選單。</p>
 <p><strong>動作</strong>（在 <strong>2D 模型空間</strong>，不要在 Layout）：</p>

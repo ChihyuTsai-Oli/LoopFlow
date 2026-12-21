@@ -1479,21 +1479,17 @@
     "zh-TW": "正式 Registry 無法讀取，已停止，未覆寫。%s",
     "en": "The primary Registry could not be read. Operation stopped; it was not overwritten. %s"
   },
-  "registry.021": {
-    "zh-TW": "無法更新 last-good，已停止，未覆寫正式檔。%s",
-    "en": "Could not update last-good. Operation stopped; the primary Registry was not overwritten. %s"
-  },
   "registry.022": {
-    "zh-TW": "新內容已寫入 last-good，等同步後再發一次。",
-    "en": "The new data was written to last-good. Publish again after syncing finishes."
+    "zh-TW": "正式檔與備份都沒有變動；這次的新內容留在 %s，等同步結束後再發一次即可。",
+    "en": "Neither the primary file nor the backup was changed. The new data was left in %s; publish again after syncing finishes."
   },
   "registry.023": {
     "zh-TW": "atomic replace 失敗，正式檔未刪。%s",
     "en": "Atomic replace failed. The primary file was not deleted. %s"
   },
   "registry.024": {
-    "zh-TW": "已發布 Registry revision %s，但 last-good 未寫入。",
-    "en": "Published Registry revision %s, but last-good was not written."
+    "zh-TW": "已發布 Registry revision %s（正式檔已更新），但備份 last-good 沒有更新。",
+    "en": "Published Registry revision %s (the primary file was updated), but the last-good backup was not updated."
   },
   "registry.025": {
     "zh-TW": "Registry payload 通過驗證",

@@ -449,10 +449,9 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.018` | pending 寫入後無法重讀：%s | Could not re-read the pending file after writing it: %s |
 | `registry.019` | 發布中斷：%s | Publishing interrupted: %s |
 | `registry.020` | 正式 Registry 無法讀取，已停止，未覆寫。%s | The primary Registry could not be read. Operation stopped; it was not overwritten. %s |
-| `registry.021` | 無法更新 last-good，已停止，未覆寫正式檔。%s | Could not update last-good. Operation stopped; the primary Registry was not overwritten. %s |
-| `registry.022` | 新內容已寫入 last-good，等同步後再發一次。 | The new data was written to last-good. Publish again after syncing finishes. |
+| `registry.022` | 正式檔與備份都沒有變動；這次的新內容留在 %s，等同步結束後再發一次即可。 | Neither the primary file nor the backup was changed. The new data was left in %s; publish again after syncing finishes. |
 | `registry.023` | atomic replace 失敗，正式檔未刪。%s | Atomic replace failed. The primary file was not deleted. %s |
-| `registry.024` | 已發布 Registry revision %s，但 last-good 未寫入。 | Published Registry revision %s, but last-good was not written. |
+| `registry.024` | 已發布 Registry revision %s（正式檔已更新），但備份 last-good 沒有更新。 | Published Registry revision %s (the primary file was updated), but the last-good backup was not updated. |
 | `registry.025` | Registry payload 通過驗證 | Registry payload passed validation. |
 | `registry.026` | schema_version 必須是整數。 | schema_version must be an integer. |
 | `registry.027` | project_id 必須是合法專案名稱（與圖層前綴相同，不可含路徑字元）。 | project_id must be a valid project name matching the layer prefix and cannot contain path characters. |

@@ -154,6 +154,7 @@ def publish_registry(
         return locked
 
     published = False
+    keep_pending = False
     try:
         current = None
         if official.exists():
@@ -199,13 +200,17 @@ def publish_registry(
         if callable(after_pending):
             after_pending(pending)
 
+        # 先留住前一版內容；正式檔替換成功後才寫入備份，失敗時備份不動。
+        previous_bytes = None
         if official.exists():
-            copied = atomic_io.copy_file(official, last_good)
-            if not copied.ok:
+            try:
+                previous_bytes = official.read_bytes()
+            except OSError as exc:
                 return results.failed(
-                    "replace_registry",
-                    t("registry.021") % copied.message,
+                    "read_registry",
+                    t("registry.020") % exc,
                     command_id=command_id,
+                    details={"filename": official.name},
                 )
 
         try:
@@ -218,16 +223,14 @@ def publish_registry(
             )
         except OSError as exc:
             if _is_sharing_violation(exc):
-                copied = atomic_io.copy_file(pending, last_good)
-                extra = ""
-                if copied.ok:
-                    extra = " " + t("registry.022")
+                keep_pending = True
                 return results.failed(
                     "replace_registry",
-                    t("registry.012") + extra,
+                    t("registry.012") + " " + t("registry.022") % pending.name,
                     command_id=command_id,
                     details={
                         "filename": official.name,
+                        "pending": str(pending),
                         "os_error": str(exc),
                     },
                 )
@@ -238,8 +241,12 @@ def publish_registry(
             )
         published = True
 
-        if not last_good.exists():
+        copied = None
+        if previous_bytes is not None:
+            copied = atomic_io.write_bytes_atomic(last_good, previous_bytes)
+        elif not last_good.exists():
             copied = atomic_io.copy_file(official, last_good)
+        if copied is not None:
             if not copied.ok:
                 return results.ok_with_warnings(
                     "publish_registry",
@@ -271,7 +278,7 @@ def publish_registry(
             details={"exception": str(exc)},
         )
     finally:
-        if not published and pending.exists():
+        if not published and not keep_pending and pending.exists():
             try:
                 pending.unlink()
             except OSError:

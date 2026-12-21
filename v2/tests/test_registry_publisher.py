@@ -429,12 +429,22 @@ class PublishTests(unittest.TestCase):
                 2,
             )
 
-    def test_sharing_violation_keeps_official_and_saves_last_good(self):
+    def _two_revisions(self, info):
+        """正式檔版次 2、備份版次 1。"""
+        self.assertTrue(_publish(info).ok)
+        self.assertTrue(_publish(info).ok)
+        self.assertEqual(self._rev(info["registry"]), 2)
+        self.assertEqual(self._rev(info["last_good"]), 1)
+
+    @staticmethod
+    def _rev(path):
+        return read_json(path).details["payload"]["registry_revision"]
+
+    def test_sharing_violation_keeps_official_and_last_good(self):
+        """fc-06：佔用失敗時正式檔與備份都不動，新內容留在 pending。"""
         with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
             info = _paths(Path(raw))
-            first = _publish(info)
-            self.assertTrue(first.ok, first.message)
-            before = info["registry"].read_bytes()
+            self._two_revisions(info)
 
             def _fail(_src, _dest):
                 err = OSError(32, "file in use")
@@ -450,13 +460,48 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(result.stage, "replace_registry")
             self.assertIn("雲端同步", result.message)
             self.assertIn("不要刪", result.message)
-            self.assertEqual(info["registry"].read_bytes(), before)
-            self.assertEqual(
-                read_json(info["last_good"]).details["payload"]["registry_revision"],
-                2,
-            )
-            self.assertFalse(info["pending"].exists())
+            self.assertIn("pending", result.message)
+            self.assertNotIn("已寫入 last-good", result.message)
+            self.assertEqual(self._rev(info["registry"]), 2)
+            self.assertEqual(self._rev(info["last_good"]), 1)
+            self.assertEqual(self._rev(info["pending"]), 3)
             self.assertFalse(info["lock"].exists())
+
+    def test_other_replace_failure_keeps_official_and_last_good(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self._two_revisions(info)
+
+            def _fail(_src, _dest):
+                raise OSError("disk full")
+
+            result = _publish(info, replace=_fail)
+            self.assertFalse(result.ok)
+            self.assertEqual(result.stage, "replace_registry")
+            self.assertEqual(self._rev(info["registry"]), 2)
+            self.assertEqual(self._rev(info["last_good"]), 1)
+            self.assertFalse(info["lock"].exists())
+
+    def test_third_publish_moves_backup_to_previous_revision(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self._two_revisions(info)
+            result = _publish(info)
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(self._rev(info["registry"]), 3)
+            self.assertEqual(self._rev(info["last_good"]), 2)
+
+    def test_backup_write_failure_warns_after_publish(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self._two_revisions(info)
+            info["last_good"].unlink()
+            info["last_good"].mkdir()
+            result = _publish(info)
+            self.assertTrue(result.ok, result.message)
+            self.assertIn("last_good_copy_failed", result.warnings)
+            self.assertIn("3", result.message)
+            self.assertEqual(self._rev(info["registry"]), 3)
 
     def test_lock_contains_pid_host_and_time(self):
         with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
