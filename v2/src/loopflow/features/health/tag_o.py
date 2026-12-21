@@ -40,6 +40,7 @@ from loopflow.features.tagger.keys import (
     HEALTH_STATE_STALE,
     INDEX_TEMPLATE_IDS,
     LAST_SYNCED_REVISION_KEY,
+    LAST_SYNCED_PROJECT_KEY,
     SOURCE_BLOCK_NAME_KEY,
     SOURCE_OBJECT_ID_KEY,
     TARGET_LAYOUT_KEY,
@@ -189,14 +190,19 @@ def _revision_int(value) -> Optional[int]:
         return None
 
 
-def _is_stale(last_synced, registry_revision) -> bool:
+def _is_stale(last_synced, registry_revision, last_project=None, registry_project=None) -> bool:
+    """決定 E：Registry 讀不到時不判（保留原值）；版次不同、專案不同或舊 Tag 沒記專案都算過期。"""
     current = _revision_int(registry_revision)
     if current is None:
         return False
     synced = _revision_int(last_synced)
     if synced is None:
         return True
-    return synced < current
+    if registry_project is not None:
+        recorded = text(last_project)
+        if recorded is None or recorded != str(registry_project):
+            return True
+    return synced != current
 
 
 def _empty_counts() -> Dict[str, int]:
@@ -300,6 +306,7 @@ def _inspect_block(
     cache: dict,
     registry_revision,
     has_registry: bool = True,
+    registry_project=None,
 ) -> Optional[dict]:
     if not session.is_block_instance(object_id):
         return None
@@ -368,6 +375,8 @@ def _inspect_block(
         and _is_stale(
             session.get_object_user_text(object_id, LAST_SYNCED_REVISION_KEY),
             registry_revision,
+            session.get_object_user_text(object_id, LAST_SYNCED_PROJECT_KEY),
+            registry_project,
         )
     ):
         status = STATUS_STALE
@@ -447,6 +456,7 @@ def inspect_pages(
             cache,
             revision,
             payload is not None,
+            (payload or {}).get("project_id") if isinstance(payload, Mapping) else None,
         )
         if row is None:
             continue

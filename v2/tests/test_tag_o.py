@@ -54,6 +54,7 @@ from loopflow.features.tagger.keys import (
     TARGET_VIEW_ID_KEY,
 )
 from loopflow.features.view.keys import SCHEMA_ID_KEY, VIEW_ID_KEY, VIEW_SCHEMA_ID
+from loopflow.features.tagger.keys import LAST_SYNCED_PROJECT_KEY
 from loopflow.platform.rhino.memory import MemorySession
 
 from test_infuser_part import (
@@ -129,8 +130,11 @@ def _run(session, **kwargs):
     return run_tag_o(session, **kwargs)
 
 
-def _stamp(session, tag_id, revision=2):
+def _stamp(session, tag_id, revision=2, project=PROJECT_ID):
+    """模擬已灌入過的 Tag：記下版次與專案名稱。"""
     session.set_object_user_text(tag_id, LAST_SYNCED_REVISION_KEY, str(revision))
+    if project is not None:
+        session.set_object_user_text(tag_id, LAST_SYNCED_PROJECT_KEY, project)
 
 
 def _add_view(session, page=PAGE, view_id=VIEW_ID):
@@ -256,6 +260,30 @@ class HealthTests(unittest.TestCase):
         state = session.get_view_state("tag")
         self.assertEqual(state.color, COLOR_BROKEN_RGB)
         self.assertFalse(state.color_by_layer)
+
+    def test_higher_tag_revision_is_stale(self):
+        """fc-20：Tag 版次 9、Registry 版次 1 時顯示過期（版次不同就算過期）。"""
+        session = _session()
+        _add_block(session, "tag", "TAG_HEIGHT_GRAB", user_text=_filled_height())
+        _stamp(session, "tag", revision=9)
+        self.assertEqual(_run(session, registry=_payload(revision=1)).details["counts"]["stale"], 1)
+
+    def test_other_project_same_revision_is_stale(self):
+        session = _session()
+        _add_block(session, "tag", "TAG_HEIGHT_GRAB", user_text=_filled_height())
+        _stamp(session, "tag", project="別的專案")
+        self.assertEqual(_run(session).details["counts"]["stale"], 1)
+
+    def test_old_tag_without_project_needs_reinfuse(self):
+        from loopflow.features.infuser.part import run_infuser_part
+
+        session = _session()
+        _add_block(session, "tag", "TAG_HEIGHT_GRAB", user_text=_filled_height())
+        _stamp(session, "tag", project=None)
+        self.assertEqual(_run(session).details["counts"]["stale"], 1)
+        self.assertTrue(run_infuser_part(session, catalog=_catalog(), registry=_payload()).ok)
+        self.assertEqual(session.get_object_user_text("tag", LAST_SYNCED_PROJECT_KEY), PROJECT_ID)
+        self.assertEqual(_run(session).details["counts"]["healthy"], 1)
 
     def test_rebind_is_stale_until_infused(self):
         """fc-08：高程 000 改綁到 320 後，未灌入前 TAG-O 顯示過期；灌入後為 320 且正常。"""

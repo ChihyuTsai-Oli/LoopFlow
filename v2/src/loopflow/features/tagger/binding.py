@@ -11,6 +11,7 @@ from loopflow.features.tagger.keys import (
     HEALTH_STATE_KEY,
     HEALTH_STATE_STALE,
     LAST_SYNCED_REVISION_KEY,
+    LAST_SYNCED_PROJECT_KEY,
     SOURCE_BLOCK_NAME_KEY,
     SOURCE_OBJECT_ID_KEY,
     TAG_ID_KEY,
@@ -72,6 +73,7 @@ def _mark_rebound(session: RhinoSession, tag_id: str, before: tuple, keys) -> No
     if _binding_values(session, tag_id, keys) == before:
         return
     session.set_object_user_text(tag_id, LAST_SYNCED_REVISION_KEY, "")
+    session.set_object_user_text(tag_id, LAST_SYNCED_PROJECT_KEY, "")
     session.set_object_user_text(tag_id, HEALTH_STATE_KEY, HEALTH_STATE_STALE)
 
 

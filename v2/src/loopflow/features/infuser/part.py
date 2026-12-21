@@ -39,6 +39,7 @@ from loopflow.features.tagger.keys import (
     HOST_SHEET_ID_KEY,
     INDEX_TEMPLATE_IDS,
     LAST_SYNCED_REVISION_KEY,
+    LAST_SYNCED_PROJECT_KEY,
     SOURCE_BLOCK_NAME_KEY,
     SOURCE_OBJECT_ID_KEY,
     TARGET_LAYOUT_KEY,
@@ -248,11 +249,14 @@ def _stamp(
     tag_id: str,
     host_sheet_id: Optional[str],
     revision,
+    project_id: Optional[str] = None,
 ) -> None:
     if host_sheet_id:
         session.set_object_user_text(tag_id, HOST_SHEET_ID_KEY, host_sheet_id)
     if revision not in (None, ""):
         session.set_object_user_text(tag_id, LAST_SYNCED_REVISION_KEY, str(revision))
+        if project_id:
+            session.set_object_user_text(tag_id, LAST_SYNCED_PROJECT_KEY, str(project_id))
 
 
 def _index_sheet_fields(session: RhinoSession, sheet_id: str) -> Optional[Dict[str, str]]:
@@ -720,7 +724,7 @@ def infuse_page(
     objects, dupes = _object_index(payload)
     types_by_id = _types_by_id(payload)
     host_sheet_id = _host_sheet_id(session, catalog, page_name)
-    cache = {}
+    cache = {"sync_project": (payload or {}).get("project_id") if isinstance(payload, Mapping) else None}
     counts = {
         "updated": 0,
         "skipped_locked": 0,
@@ -833,13 +837,13 @@ def _infuse_tag(
         missing = _missing_object_fields(family)
         if source_id is None:
             _write_fields(session, tag_id, missing)
-            _stamp(session, tag_id, host_sheet_id, revision)
+            _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
             queue_appearance(cache, tag_id, keys, MODE_CLEAR)
             return "missing_source"
         source_key = _as_uuid(source_id) or _norm_id(source_id)
         if source_key in dupes:
             _write_fields(session, tag_id, missing)
-            _stamp(session, tag_id, host_sheet_id, revision)
+            _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
             return "ambiguous"
         row, from_live = _lookup_object_row(
             session, source_id, objects, types_by_id, cache
@@ -853,14 +857,14 @@ def _infuse_tag(
                 tag_id,
                 {key: infuser_keys.BROKEN_DISPLAY for key in keys},
             )
-            _stamp(session, tag_id, host_sheet_id, revision)
+            _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
             queue_appearance(cache, tag_id, keys, MODE_BROKEN)
             return "orphaned"
         if from_live:
             cache["used_live_object"] = True
         fields = _height_fields(row) if family == "height" else _finish_fields(row)
         _write_fields(session, tag_id, fields)
-        _stamp(session, tag_id, host_sheet_id, revision)
+        _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
         queue_appearance(cache, tag_id, keys, MODE_CLEAR)
         return "updated"
     if family == "item":
@@ -872,7 +876,7 @@ def _infuse_tag(
                 else infuser_keys.MISSING_DISPLAY
             )
             _write_fields(session, tag_id, {key: mark for key in keys})
-            _stamp(session, tag_id, host_sheet_id, revision)
+            _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
             if source_status == "orphaned":
                 queue_appearance(cache, tag_id, keys, MODE_BROKEN)
             else:
@@ -888,13 +892,13 @@ def _infuse_tag(
                 tag_id,
                 {key: infuser_keys.MISSING_DISPLAY for key in keys},
             )
-            _stamp(session, tag_id, host_sheet_id, revision)
+            _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
             reason = (parsed.blocking or ("missing_source",))[0]
             return reason if reason in ("missing_source", "invalid_block_name") else "missing_source"
         _write_fields(session, tag_id, parsed.details["fields"])
         if source_name:
             session.set_object_user_text(tag_id, SOURCE_BLOCK_NAME_KEY, source_name)
-        _stamp(session, tag_id, host_sheet_id, revision)
+        _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
         queue_appearance(cache, tag_id, keys, MODE_CLEAR)
         return "updated"
     if template.template_id in INDEX_TEMPLATE_IDS or family == "index":
@@ -909,7 +913,7 @@ def _infuse_tag(
                     tag_id,
                     {key: infuser_keys.MISSING_DISPLAY for key in keys},
                 )
-                _stamp(session, tag_id, host_sheet_id, revision)
+                _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
                 queue_appearance(cache, tag_id, keys, MODE_CLEAR)
                 return "missing_source"
             if reason == "ambiguous_sheet":
@@ -918,18 +922,18 @@ def _infuse_tag(
                     tag_id,
                     {key: infuser_keys.MISSING_DISPLAY for key in keys},
                 )
-                _stamp(session, tag_id, host_sheet_id, revision)
+                _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
                 return "ambiguous"
             _write_fields(
                 session,
                 tag_id,
                 {key: infuser_keys.BROKEN_DISPLAY for key in keys},
             )
-            _stamp(session, tag_id, host_sheet_id, revision)
+            _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
             queue_appearance(cache, tag_id, keys, MODE_BROKEN)
             return "missing_target"
         _write_fields(session, tag_id, resolved.details["fields"])
-        _stamp(session, tag_id, host_sheet_id, revision)
+        _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
         queue_appearance(cache, tag_id, keys, MODE_CLEAR)
         return "updated"
     return "unknown_template"

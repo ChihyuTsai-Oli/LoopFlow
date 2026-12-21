@@ -69,6 +69,7 @@ ALLOWED_LF_PREFIXES = (
     "lf_target_layout",
     "lf_host_sheet_id",
     "lf_last_synced_revision",
+    "lf_last_synced_project",
     "lf_health_state",
     "lf_sheet_id",
     "lf_drawing_no",

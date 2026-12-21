@@ -21,6 +21,7 @@ from loopflow.features.tagger.binding import canonical_uuid, new_id, text
 from loopflow.features.tagger.keys import (
     HOST_SHEET_ID_KEY,
     LAST_SYNCED_REVISION_KEY,
+    LAST_SYNCED_PROJECT_KEY,
     SOURCE_BLOCK_NAME_KEY,
     SOURCE_OBJECT_ID_KEY,
     TAG_ID_KEY,
@@ -49,6 +50,7 @@ BINDING_CLEAR_KEYS = (
     TARGET_LAYOUT_KEY,
     HOST_SHEET_ID_KEY,
     LAST_SYNCED_REVISION_KEY,
+    LAST_SYNCED_PROJECT_KEY,
 )
 ShowMessage = Callable[[str], None]
 PickPages = Callable[[RhinoSession, Sequence[str]], Optional[Sequence[str]]]

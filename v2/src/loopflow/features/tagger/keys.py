@@ -15,6 +15,8 @@ TARGET_SHEET_ID_KEY = "lf_target_sheet_id"
 TARGET_LAYOUT_KEY = "lf_target_layout"
 HOST_SHEET_ID_KEY = "lf_host_sheet_id"
 LAST_SYNCED_REVISION_KEY = "lf_last_synced_revision"
+# fc-20：最近一次灌入時 Registry 的專案名稱，與版次一起判斷是否過期。
+LAST_SYNCED_PROJECT_KEY = "lf_last_synced_project"
 HEALTH_STATE_KEY = "lf_health_state"
 HEALTH_STATE_STALE = "stale"
 HEALTH_STATE_BROKEN = "broken"
