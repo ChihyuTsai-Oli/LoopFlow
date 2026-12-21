@@ -259,6 +259,43 @@ class PlacementTests(unittest.TestCase):
         self.assertTrue(applied.ok, applied.message)
         self.assertEqual(session.get_object_user_text("sill", ELEVATION_VALUE_KEY), "150")
 
+    def test_same_name_highlights_frame_and_uses_space_id(self):
+        from unittest.mock import patch
+
+        session = _session()
+        _add_space(session, "s1", [(0, 0), (5, 0), (5, 8), (0, 8)], SPACE_A, "廊道")
+        _add_space(session, "s2", [(5, 0), (10, 0), (10, 8), (5, 8)], SPACE_B, "廊道")
+        _add_model(session, "wall", bbox=((3, 2, 0), (7, 3, 3)))
+
+        def choose(items, on_select, **kwargs):
+            self.assertEqual(len({row["label"] for row in items}), 2)
+            for row in items:
+                self.assertIn("廊道", row["label"])
+                on_select(row)
+                self.assertTrue(session.get_view_state(row["object_id"]).selected)
+            return next(row for row in items if row["space_id"] == SPACE_B)
+
+        with patch("loopflow.platform.rhino.prompts.ask_layout_detail_choice", side_effect=choose) as picker:
+            result = apply_placement(session, catalog=_catalog(_row()))
+            picker.assert_called_once()
+        self.assertTrue(result.ok, result.message)
+        self.assertEqual(session.get_object_user_text("wall", SPACE_ID_KEY), SPACE_B)
+        self.assertEqual(session.get_object_user_text("wall", SPACE_DISPLAY_KEY), "廊道")
+        self.assertFalse(session.get_view_state("s2").selected)
+        self.assertEqual(scan_placement(session, catalog=_catalog(_row())).details["items"][0]["space_id"], SPACE_B)
+
+    def test_same_name_cancel_does_not_pick_a_floor(self):
+        session = _session()
+        for oid, sid, level in (("a", SPACE_A, LEVEL_1), ("b", SPACE_B, LEVEL_2)):
+            _add_space(session, oid, [(0, 0), (10, 0), (10, 8), (0, 8)], sid, "衛浴", level)
+        _add_model(session, "wall", bbox=((2, 2, 0), (3, 3, 3)))
+        asked = []
+        result = apply_placement(session, catalog=_catalog(_row()), ask_space=lambda _, names: asked.append(names))
+        self.assertEqual(len(asked), 1)
+        self.assertEqual(len(set(asked[0])), 2)
+        self.assertIn("wall", result.details["remaining"])
+        self.assertIsNone(session.get_object_user_text("wall", SPACE_ID_KEY))
+
     def test_ambiguous_prompt_zooms_and_writes_chosen_space(self):
         session = _session()
         _add_space(session, "s1", [[0, 0], [10, 0], [10, 8], [0, 8]], SPACE_A, "客廳", LEVEL_1)

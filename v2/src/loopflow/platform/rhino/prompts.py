@@ -843,8 +843,11 @@ def ask_layout_detail_choice(
     items: Sequence[dict],
     on_select=None,
     title: Optional[str] = None,
+    *,
+    search_hint: Optional[str] = None,
+    empty_hint: Optional[str] = None,
 ) -> Optional[dict]:
-    """可搜尋的 Layout Detail 清單；選取變更時可 zoom。取消回傳 None。"""
+    """可搜尋的選取清單，預設用於 Layout Detail。取消回傳 None。"""
     if title is None:
         title = t("prompts.004")
     if not items:
@@ -876,7 +879,7 @@ def ask_layout_detail_choice(
             layout.Spacing = _dialog_spacing(drawing)
 
             self.search_box = forms.TextBox()
-            self.search_box.PlaceholderText = t("prompts.012")
+            self.search_box.PlaceholderText = search_hint or t("prompts.012")
             self.search_box.TextChanged += self._on_search_changed
             layout.AddRow(self.search_box)
 
@@ -928,7 +931,7 @@ def ask_layout_detail_choice(
         def _on_ok(self, sender, e) -> None:
             idx = self.listbox.SelectedIndex
             if idx < 0 or idx >= len(self.filtered_data):
-                show_message(t("prompts.022"), title)
+                show_message(empty_hint or t("prompts.022"), title)
                 return
             self.selected_item = self.filtered_data[idx]
             self.Close(True)

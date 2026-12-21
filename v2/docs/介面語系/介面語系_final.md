@@ -343,12 +343,12 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.013` | Apply 後仍會發生 object_id 碰撞，已停止，不靜默換號。 | Applying this mapping would still create duplicate object_id values. Operation stopped; IDs were not reassigned automatically. |
 | `nexus_metadata.014` | 有 %s 件物件無法寫入。請核對圖層與字典後重跑 Nexus 5。 | Cannot update %s objects. Check the layers and dictionary, then rerun Nexus 5. |
 | `nexus_metadata.015` | 剩餘 %s 項。 | %s items remaining. |
-| `nexus_metadata.016` | 此物件同時落在多個空間。請選擇所屬空間： | This object falls inside more than one space. Choose which space it belongs to: |
+| `nexus_metadata.016` | 物件跨越多個空間。請選擇所屬空間。 | This object spans multiple spaces. Choose its space. |
 | `nexus_metadata.017` | 已 Apply Space／高程。不可發布。 | Space and elevation data applied. Publishing is unavailable. |
 | `nexus_metadata.018` | Space／高程 Scan 完成，%s 個物件、%s 個 EXT。不可發布。 | Space/elevation scan completed: %s objects and %s EXT. Publishing is unavailable. |
 | `nexus_metadata.019` | 使用者取消 Space／高程 Scan。 | Space/elevation scan cancelled. |
 | `nexus_metadata.020` | 使用者取消 Space／高程 Apply。 | Applying Space/elevation data was cancelled. |
-| `nexus_metadata.021` | 沒有可寫入的 Space／高程。 | No Space/elevation data to write. |
+| `nexus_metadata.021` | 空間或高程尚未寫入。請核對物件後重跑 Nexus 5。 | Space or elevation is missing. Check the object and rerun Nexus 5. |
 | `nexus_metadata.022` | 已登記 %s 個 Space Boundary。未改模型物件空間欄。 | Registered %s Space Boundaries. Model object Space fields were not changed. |
 | `nexus_metadata.023` | 使用者取消高程框。 | Level-boundary selection cancelled. |
 | `nexus_metadata.024` | 高程框請選 FFL 或 FL。 | Choose FFL or FL for the level boundary. |
@@ -414,6 +414,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.084` | 編號與已發布紀錄不符，應為 %s | Published ID should be %s |
 | `nexus_metadata.085` | 新物件沿用已發布或退役的編號 | New object reuses a published or retired ID |
 | `nexus_metadata.086` | 請檢查相關 Tag，再執行 Nexus 6。 | Check the affected Tags, then run Nexus 6. |
+| `nexus_metadata.087` | 搜尋空間名稱或編號 | Search by space name or ID |
+| `nexus_metadata.088` | 尚未選取空間。請點選對應的空間框。 | No space selected. Choose the matching space boundary. |
 
 ## Nexus
 

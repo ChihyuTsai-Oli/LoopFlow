@@ -1096,8 +1096,8 @@
     "en": "%s items remaining."
   },
   "nexus_metadata.016": {
-    "zh-TW": "此物件同時落在多個空間。請選擇所屬空間：",
-    "en": "This object falls inside more than one space. Choose which space it belongs to:"
+    "zh-TW": "物件跨越多個空間。請選擇所屬空間。",
+    "en": "This object spans multiple spaces. Choose its space."
   },
   "nexus_metadata.017": {
     "zh-TW": "已 Apply Space／高程。不可發布。",
@@ -1116,8 +1116,8 @@
     "en": "Applying Space/elevation data was cancelled."
   },
   "nexus_metadata.021": {
-    "zh-TW": "沒有可寫入的 Space／高程。",
-    "en": "No Space/elevation data to write."
+    "zh-TW": "空間或高程尚未寫入。請核對物件後重跑 Nexus 5。",
+    "en": "Space or elevation is missing. Check the object and rerun Nexus 5."
   },
   "nexus_metadata.022": {
     "zh-TW": "已登記 %s 個 Space Boundary。未改模型物件空間欄。",
@@ -1378,6 +1378,14 @@
   "nexus_metadata.086": {
     "zh-TW": "請檢查相關 Tag，再執行 Nexus 6。",
     "en": "Check the affected Tags, then run Nexus 6."
+  },
+  "nexus_metadata.087": {
+    "zh-TW": "搜尋空間名稱或編號",
+    "en": "Search by space name or ID"
+  },
+  "nexus_metadata.088": {
+    "zh-TW": "尚未選取空間。請點選對應的空間框。",
+    "en": "No space selected. Choose the matching space boundary."
   },
   "nexus.001": {
     "zh-TW": "開案檢查完成。可執行 Type Layers、高程／空間框、寫入／檢核 Metadata。匯出字典與發布請用獨立指令。",

@@ -182,6 +182,7 @@ def _frame_for_space(space: Optional[dict], frames_by_id: Mapping[str, object]):
 
 def _space_ref(space: dict) -> dict:
     return {
+        "object_id": space["object_id"],
         "space_id": space["space_id"],
         "space_display": space["space_display"],
         "level_id": space.get("level_id") or "",
@@ -360,38 +361,28 @@ def _zoom_object(session: RhinoSession, object_id: str) -> None:
         zoomer(object_id)
 
 
-def _ask_space_name(
-    object_id: str,
-    names: Sequence[str],
-    ask_space: Optional[AskSpace],
-) -> Optional[str]:
-    if ask_space is not None:
-        return ask_space(object_id, names)
-    from loopflow.platform.rhino.prompts import ask_popup_choice
+def _choose_space(session, object_id, candidates, ask_space):
+    from loopflow.platform.rhino.prompts import ask_layout_detail_choice
 
-    return ask_popup_choice(t("nexus_metadata.016"), names)
+    displays = [item["space_display"] for item in candidates]
+    rows = []
+    for index, item in enumerate(candidates, 1):
+        label = item["space_display"]
+        if displays.count(label) > 1:
+            label = "%s [%s · %s]" % (label, index, item["space_id"][:8])
+        rows.append(dict(item, label=label))
 
+    def preview(row):
+        session.select_objects((object_id, row["object_id"]))
+        _zoom_object(session, row["object_id"])
 
-def _pick_candidate(candidates: Sequence[dict], typed: Optional[str]) -> Optional[dict]:
-    name = (typed or "").strip()
-    if not name:
-        return None
-    matched = [item for item in candidates if (item.get("space_display") or "") == name]
-    if len(matched) != 1:
-        return None
-    return matched[0]
-
-
-def _unique_displays(candidates: Sequence[dict]) -> Tuple[str, ...]:
-    names = []
-    seen = set()
-    for item in candidates:
-        display = item.get("space_display") or ""
-        if display in seen:
-            return ()
-        seen.add(display)
-        names.append(display)
-    return tuple(names)
+    if ask_space:
+        picked = ask_space(object_id, tuple(row["label"] for row in rows))
+        return next((row for row in rows if row["label"] == picked), None)
+    return ask_layout_detail_choice(
+        rows, on_select=preview, title=t("nexus_metadata.016"),
+        search_hint=t("nexus_metadata.087"), empty_hint=t("nexus_metadata.088"),
+    )
 
 
 def apply_placement(
@@ -438,15 +429,9 @@ def apply_placement(
             hard = [issue for issue in issues if issue not in ("migration_th_bh",)]
             if "ambiguous_space" in hard:
                 candidates = item.get("candidate_spaces") or ()
-                names = _unique_displays(candidates)
-                chosen = None
-                if names:
-                    _select_only(current, rhino_id)
-                    _zoom_object(current, rhino_id)
-                    chosen = _pick_candidate(
-                        candidates,
-                        _ask_space_name(rhino_id, names, ask_space),
-                    )
+                _select_only(current, rhino_id)
+                _zoom_object(current, rhino_id)
+                chosen = _choose_space(current, rhino_id, candidates, ask_space)
                 if chosen is None:
                     remaining.append(rhino_id)
                     continue
