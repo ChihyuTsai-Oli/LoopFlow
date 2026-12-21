@@ -6,6 +6,8 @@ from typing import Callable, List, Mapping, Optional, Sequence, Tuple
 
 from loopflow.features.model_data.identity import (
     _load_catalog,
+    conflict_message,
+    identity_plan,
     expected_data_revision,
     iter_scan_targets,
     scan_identity,
@@ -209,8 +211,11 @@ def compare_apply_usertext(
     placement_by_id = {item["rhino_id"]: item for item in placement.details.get("items") or ()}
     try:
         baseline = load_identity_map(session)
-    except IdentityMapError as exc:
-        return results.blocked("verify_model", str(exc), blocking=("invalid_identity_map",), command_id=command_id)
+    except IdentityMapError:
+        return results.blocked("verify_model", t("nexus_metadata.082"),
+                               blocking=("invalid_identity_map",), command_id=command_id)
+    _, conflicts = identity_plan(tuple(identity_by_id.values()), baseline)
+    conflict_ids = tuple(row["rhino_id"] for row in conflicts)
     pairs = baseline["pairs"] if baseline else {}
     used = set(baseline["used_uuids"]) if baseline else set()
     mismatches = []
@@ -223,9 +228,9 @@ def compare_apply_usertext(
         actual_b = read_text(session, object_id, OBJECT_ID_KEY)
         expected_b = pairs.get(str(object_id))
         if expected_b and actual_b != expected_b:
-            notes.append("UUID 與已發布身分不符：應為 %s" % expected_b)
+            notes.append(t("nexus_metadata.084") % expected_b)
         elif baseline and not expected_b and actual_b in used:
-            notes.append("新物件沿用已發布或已退役的 UUID")
+            notes.append(t("nexus_metadata.085"))
         for issue in place.get("issues") or ():
             if issue == "migration_th_bh":
                 continue
@@ -253,6 +258,8 @@ def compare_apply_usertext(
         "mismatch_count": len(mismatches),
         "mismatch_object_ids": mismatch_ids,
         "mismatches": tuple(mismatches),
+        "conflict_ids": conflict_ids,
+        "conflicts": conflicts,
         "identity": identity.details,
         "placement": placement.details,
         "verified_revision": revision,
@@ -314,7 +321,11 @@ def format_verify_popup(result: results.Result, *, cannot_publish: bool = False)
     extra = len(mismatches) - MAX_POPUP_LINES
     if extra > 0:
         lines.append(t("nexus_metadata.071") % extra)
-    lines.append(t("nexus_metadata.046"))
+    if details.get("conflicts"):
+        lines.append(conflict_message(details["conflicts"]))
+        lines.append(t("nexus_metadata.081"))
+    else:
+        lines.append(t("nexus_metadata.046"))
     return "\n".join(lines)
 
 

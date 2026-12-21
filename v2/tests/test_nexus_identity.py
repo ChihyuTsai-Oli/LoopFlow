@@ -160,7 +160,7 @@ class IdentityScanApplyTests(unittest.TestCase):
         self.assertTrue(rolled.ok, rolled.message)
         self.assertEqual(session.get_object_user_text("b", OBJECT_ID_KEY), OLD_ID)
 
-    def test_duplicate_rewrites_type_without_changing_uuid(self):
+    def test_duplicate_skips_entire_group_without_changing_type(self):
         session = _session()
         floor_layer = "03_Floor_地坪::Finish.地坪"
         session.ensure_layer(to_full_path(floor_layer))
@@ -174,12 +174,14 @@ class IdentityScanApplyTests(unittest.TestCase):
         result = apply_identity(session, catalog=catalog)
 
         self.assertEqual(result.status, "ok_with_warnings")
-        self.assertEqual(session.get_object_user_text("wall", TYPE_ID_KEY), "WL-01")
+        self.assertEqual(session.get_object_user_text("wall", TYPE_ID_KEY), "FL-02")
         self.assertEqual(session.get_object_user_text("floor", TYPE_ID_KEY), "FL-02")
         self.assertEqual(session.get_object_user_text("wall", OBJECT_ID_KEY), OLD_ID)
         self.assertEqual(session.get_object_user_text("floor", OBJECT_ID_KEY), OLD_ID)
         self.assertIn("floor", result.details["remaining"])
-        self.assertIn("floor", result.details["metadata_updated"])
+        self.assertEqual(set(result.details["conflict_ids"]), {"wall", "floor"})
+        self.assertFalse(result.details["applied"])
+        self.assertFalse(result.details["metadata_updated"])
 
     def test_invalid_id_and_uppercase_need_mapping(self):
         session = _session()
@@ -190,7 +192,8 @@ class IdentityScanApplyTests(unittest.TestCase):
         scanned = scan_identity(session, catalog=_catalog(_row()))
         self.assertIn("invalid_object_id", scanned.details["blocking"])
         blocked = apply_identity(session, catalog=_catalog(_row()))
-        self.assertEqual(blocked.status, "blocked")
+        self.assertEqual(set(blocked.details["conflict_ids"]), {"not-uuid", "upper"})
+        self.assertFalse(blocked.details["applied"])
         self.assertEqual(session.get_object_user_text("not-uuid", OBJECT_ID_KEY), "WL-01")
         mapped = apply_identity(
             session,

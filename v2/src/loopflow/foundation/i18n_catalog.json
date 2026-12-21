@@ -1088,8 +1088,8 @@
     "en": "Applying this mapping would still create duplicate object_id values. Operation stopped; IDs were not reassigned automatically."
   },
   "nexus_metadata.014": {
-    "zh-TW": "沒有可寫入的物件。剩餘 %s 項需 mapping 或修正 Type。",
-    "en": "There are no objects ready to update. The remaining %s items need an ID mapping or Type correction."
+    "zh-TW": "有 %s 件物件無法寫入。請核對圖層與字典後重跑 Nexus 5。",
+    "en": "Cannot update %s objects. Check the layers and dictionary, then rerun Nexus 5."
   },
   "nexus_metadata.015": {
     "zh-TW": "剩餘 %s 項。",
@@ -1338,6 +1338,46 @@
   "nexus_metadata.076": {
     "zh-TW": "（空）",
     "en": "(empty)"
+  },
+  "nexus_metadata.077": {
+    "zh-TW": "找不到原物件",
+    "en": "Original object no longer present"
+  },
+  "nexus_metadata.078": {
+    "zh-TW": "以下物件身分不明，引用舊編號的 Grab／Laser Tag 可能斷連。",
+    "en": "These objects have uncertain identities. Grab/Laser Tags using the old IDs may lose their links."
+  },
+  "nexus_metadata.079": {
+    "zh-TW": "要為列出的每件物件另發新編號嗎？選「否」會跳過這些物件。",
+    "en": "Assign a new ID to each listed object? Choose No to skip them."
+  },
+  "nexus_metadata.080": {
+    "zh-TW": "已寫入 %s 件，跳過 %s 件，其中身分衝突 %s 件。",
+    "en": "Updated %s objects and skipped %s, including %s identity conflicts."
+  },
+  "nexus_metadata.081": {
+    "zh-TW": "身分衝突未解決，不能發布。請執行 Nexus 5 確認換號，再檢查相關 Tag。",
+    "en": "Unresolved identity conflicts prevent publishing. Run Nexus 5 to confirm new IDs, then check the affected Tags."
+  },
+  "nexus_metadata.082": {
+    "zh-TW": "無法讀取已發布的身分對照。請還原最近一次正常的 Registry 後重試。",
+    "en": "The published identity map is unreadable. Restore the last working Registry and try again."
+  },
+  "nexus_metadata.083": {
+    "zh-TW": "指定的編號與已發布紀錄衝突。請重新執行 Nexus 5。",
+    "en": "The assigned ID conflicts with the published record. Run Nexus 5 again."
+  },
+  "nexus_metadata.084": {
+    "zh-TW": "編號與已發布紀錄不符，應為 %s",
+    "en": "Published ID should be %s"
+  },
+  "nexus_metadata.085": {
+    "zh-TW": "新物件沿用已發布或退役的編號",
+    "en": "New object reuses a published or retired ID"
+  },
+  "nexus_metadata.086": {
+    "zh-TW": "請檢查相關 Tag，再執行 Nexus 6。",
+    "en": "Check the affected Tags, then run Nexus 6."
   },
   "nexus.001": {
     "zh-TW": "開案檢查完成。可執行 Type Layers、高程／空間框、寫入／檢核 Metadata。匯出字典與發布請用獨立指令。",

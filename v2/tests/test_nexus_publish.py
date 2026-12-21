@@ -165,9 +165,26 @@ class PublishHandoffTests(unittest.TestCase):
             session.delete_object("wall")
             session.add_object("replacement", layer=FULL)
             session.set_object_user_text("replacement", OBJECT_ID_KEY, old_b)
+            session.set_bbox("replacement", (2, 2, 0), (3, 3, 270))
+            session.set_bbox("copy", (4, 2, 0), (5, 3, 270))
+            session.add_object("new", layer=FULL)
+            session.set_bbox("new", (5, 2, 0), (6, 3, 270))
             blocked = apply_identity(session, catalog=catalog, guarded=False)
-            self.assertEqual(blocked.blocking, ("identity_map_conflict",))
+            self.assertEqual(blocked.details["conflict_ids"], ("replacement",))
+            self.assertIn("new", blocked.details["applied"])
+            self.assertTrue(session.get_object_user_text("new", OBJECT_ID_KEY))
             self.assertEqual(session.get_object_user_text("replacement", OBJECT_ID_KEY), old_b)
+
+            checked = compare_apply_usertext(session, catalog=catalog)
+            self.assertIn("replacement", checked.details["conflict_ids"])
+            self.assertFalse(publish_from_session(session, catalog=catalog, show_message=lambda _: None).ok)
+            repaired = apply_identity(session, catalog=catalog, confirm_conflicts=lambda rows: True)
+            self.assertFalse(repaired.details["conflict_ids"])
+            self.assertNotEqual(session.get_object_user_text("replacement", OBJECT_ID_KEY), old_b)
+            self.assertTrue(apply_placement(session, catalog=catalog).ok)
+            published = publish_from_session(session, catalog=catalog, show_message=lambda _: None,
+                                             confirm_changes=lambda _: True)
+            self.assertTrue(published.ok, published.message)
 
     def test_invalid_published_map_blocks_repair_and_registry_validation(self):
         catalog = _catalog(_row())

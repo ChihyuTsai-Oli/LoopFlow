@@ -468,5 +468,41 @@ class ConsoleMenuTests(unittest.TestCase):
             self.assertIsNone(session.get_object_user_text("beam", "Q_01_寬度W"))
 
 
+            duplicate_id = session.get_object_user_text("beam", OBJECT_ID_KEY)
+            session.add_object("copy", layer=full)
+            session.set_bbox("copy", (2, 2, 0), (3, 3, 210))
+            session.set_object_user_text("copy", OBJECT_ID_KEY, duplicate_id)
+            session.add_object("other", layer=full)
+            session.set_bbox("other", (2, 2, 0), (3, 3, 210))
+            messages = []
+            def reject(rows):
+                self.assertEqual({row["rhino_id"] for row in rows}, {"beam", "copy"})
+                self.assertFalse(session.get_object_user_text("other", OBJECT_ID_KEY))
+                return False
+
+            def run(mode, confirm=None):
+                return open_console(session, step="scan_apply_verify", identity_action=mode,
+                                    confirm_conflicts=confirm, show_message=messages.append)
+
+            partial = run("apply", reject)
+            self.assertEqual(partial.details["applied"], ("other",))
+            self.assertIsNone(session.get_object_user_text("copy", SPACE_ID_KEY))
+            self.assertEqual(session.get_object_user_text("other", SPACE_ID_KEY), space_id)
+            self.assertIn("Tag", messages[-1])
+            self.assertTrue(session.get_view_state("copy").selected)
+            checked = run("verify")
+            self.assertEqual(set(checked.details["conflict_ids"]), {"beam", "copy"})
+            self.assertTrue(session.get_view_state("beam").selected)
+            self.assertIn(duplicate_id, messages[-1])
+            self.assertIn("Tag", messages[-1])
+            self.assertEqual(session.get_object_user_text("copy", OBJECT_ID_KEY), duplicate_id)
+            resolved = run("apply", lambda rows: True)
+            self.assertFalse(resolved.details["conflict_ids"])
+            ids = {session.get_object_user_text(oid, OBJECT_ID_KEY) for oid in ("beam", "copy")}
+            self.assertEqual(len(ids), 2)
+            self.assertNotIn(duplicate_id, ids)
+            self.assertEqual(run("verify").details["mismatch_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

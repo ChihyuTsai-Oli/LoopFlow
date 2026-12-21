@@ -37,6 +37,8 @@ Bring Dictionary data into the Rhino model and prepare the storey, space, and ob
 
 Usually, register the frames before writing and validating object data. Validation checks the model without changing it.
 
+Option 5 lists objects with uncertain IDs. Choose No to skip them and update the other objects. After assigning new IDs, check existing Grab/Laser Tags and run option 6. Resolve all ID conflicts before publishing.
+
 ### `LFPublishExchange` — Publish exchange data
 
 Publish validated model data for use in 2D drawings. Publish again after model data changes so Tags can use the latest information.

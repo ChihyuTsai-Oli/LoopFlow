@@ -341,7 +341,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.011` | 已還原 %s 個 object_id。 | Restored %s object_id values. |
 | `nexus_metadata.012` | mapping 的新 ID 必須是小寫 UUID v4。 | The mapping's new ID must be a lowercase UUID v4. |
 | `nexus_metadata.013` | Apply 後仍會發生 object_id 碰撞，已停止，不靜默換號。 | Applying this mapping would still create duplicate object_id values. Operation stopped; IDs were not reassigned automatically. |
-| `nexus_metadata.014` | 沒有可寫入的物件。剩餘 %s 項需 mapping 或修正 Type。 | There are no objects ready to update. The remaining %s items need an ID mapping or Type correction. |
+| `nexus_metadata.014` | 有 %s 件物件無法寫入。請核對圖層與字典後重跑 Nexus 5。 | Cannot update %s objects. Check the layers and dictionary, then rerun Nexus 5. |
 | `nexus_metadata.015` | 剩餘 %s 項。 | %s items remaining. |
 | `nexus_metadata.016` | 此物件同時落在多個空間。請選擇所屬空間： | This object falls inside more than one space. Choose which space it belongs to: |
 | `nexus_metadata.017` | 已 Apply Space／高程。不可發布。 | Space and elevation data applied. Publishing is unavailable. |
@@ -404,6 +404,16 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.074` | %s 現值「%s」不應存在 | %s currently has "%s", which should not be there |
 | `nexus_metadata.075` | %s「%s」應為「%s」 | %s is "%s"; expected "%s" |
 | `nexus_metadata.076` | （空） | (empty) |
+| `nexus_metadata.077` | 找不到原物件 | Original object no longer present |
+| `nexus_metadata.078` | 以下物件身分不明，引用舊編號的 Grab／Laser Tag 可能斷連。 | These objects have uncertain identities. Grab/Laser Tags using the old IDs may lose their links. |
+| `nexus_metadata.079` | 要為列出的每件物件另發新編號嗎？選「否」會跳過這些物件。 | Assign a new ID to each listed object? Choose No to skip them. |
+| `nexus_metadata.080` | 已寫入 %s 件，跳過 %s 件，其中身分衝突 %s 件。 | Updated %s objects and skipped %s, including %s identity conflicts. |
+| `nexus_metadata.081` | 身分衝突未解決，不能發布。請執行 Nexus 5 確認換號，再檢查相關 Tag。 | Unresolved identity conflicts prevent publishing. Run Nexus 5 to confirm new IDs, then check the affected Tags. |
+| `nexus_metadata.082` | 無法讀取已發布的身分對照。請還原最近一次正常的 Registry 後重試。 | The published identity map is unreadable. Restore the last working Registry and try again. |
+| `nexus_metadata.083` | 指定的編號與已發布紀錄衝突。請重新執行 Nexus 5。 | The assigned ID conflicts with the published record. Run Nexus 5 again. |
+| `nexus_metadata.084` | 編號與已發布紀錄不符，應為 %s | Published ID should be %s |
+| `nexus_metadata.085` | 新物件沿用已發布或退役的編號 | New object reuses a published or retired ID |
+| `nexus_metadata.086` | 請檢查相關 Tag，再執行 Nexus 6。 | Check the affected Tags, then run Nexus 6. |
 
 ## Nexus
 

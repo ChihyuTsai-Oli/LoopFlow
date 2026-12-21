@@ -69,7 +69,12 @@ def identity_map_from_payload(payload, project_id: str) -> Optional[dict]:
     if KEY not in extension:
         return None
     mapping = validate_map(extension[KEY])
-    object_ids = {item.get("object_id") for item in payload.get("objects", ()) if isinstance(item, dict)}
+    objects = payload.get("objects")
+    if not isinstance(objects, list) or any(
+        not isinstance(item, dict) or not isinstance(item.get("object_id"), str) for item in objects
+    ):
+        raise IdentityMapError("正式 Registry 物件清單無效。")
+    object_ids = {item["object_id"] for item in objects}
     if set(mapping["pairs"].values()) != object_ids:
         raise IdentityMapError("正式 Registry 物件與身分對照不一致。")
     return mapping

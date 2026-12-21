@@ -87,6 +87,12 @@ def compose_scan_apply_message(mode: str, identity, placement) -> str:
     ext = len((placement.details or {}).get("ext") or ())
     if mode == "scan":
         return t("nexus.009") % (count, ext)
+    if details.get("conflicts"):
+        return identity.message
+    if details.get("confirmed_ids") or details.get("remaining"):
+        return t("nexus_metadata.080") % (
+            len(details.get("applied", ())), len(details.get("remaining", ())), 0
+        ) + " " + t("nexus_metadata.086")
     written = []
     if details.get("applied"):
         written.append(t("nexus.033"))
@@ -251,6 +257,7 @@ def open_console(
     isolate: bool = True,
     show_message=None,
     ask_space=None,
+    confirm_conflicts=None,
     ask_dictionary=None,
 ) -> results.Result:
     """開案檢查並列出 Console 步驟。step 指定時才執行該步。"""
@@ -384,10 +391,22 @@ def open_console(
                         command_id=command_id,
                         details={"publish_ready": False},
                     )
-                identity = apply_identity(current, mappings=mappings, **kwargs)
+                def confirm(rows):
+                    from loopflow.features.model_data.identity import conflict_message
+                    from loopflow.platform.rhino.prompts import ask_yes_no
+
+                    if not selected_only:
+                        select_only(current, tuple(row["rhino_id"] for row in rows))
+                    if confirm_conflicts:
+                        return confirm_conflicts(rows)
+                    return ask_yes_no(conflict_message(rows) + "\n" + t("nexus_metadata.079"))
+
+                identity = apply_identity(current, mappings=mappings, confirm_conflicts=confirm, **kwargs)
                 if not identity.ok:
                     return identity
-                placement = apply_placement(current, ask_space=ask_space, **kwargs)
+                placement = apply_placement(
+                    current, ask_space=ask_space, exclude_ids=identity.details["conflict_ids"], **kwargs
+                )
                 return _merge(
                     "apply_identity",
                     "apply",
@@ -447,6 +466,12 @@ def open_console(
             from loopflow.platform.rhino.prompts import show_message as live_popup
 
             live_popup(popup)
+    if outcome.stage == "apply_identity" and outcome.ok:
+        from loopflow.platform.rhino.prompts import show_message as live_popup
+
+        if outcome.details.get("conflict_ids"):
+            select_only(session, outcome.details["conflict_ids"])
+        (show_message or live_popup)(outcome.message)
     mismatch_ids = (outcome.details or {}).get("mismatch_object_ids")
     if mismatch_ids:
         select_only(session, mismatch_ids)

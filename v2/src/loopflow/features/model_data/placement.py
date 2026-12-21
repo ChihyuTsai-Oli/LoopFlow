@@ -403,6 +403,7 @@ def apply_placement(
     guarded: bool = True,
     command_id: str = COMMAND_ID,
     ask_space: Optional[AskSpace] = None,
+    exclude_ids: Sequence[str] = (),
 ) -> results.Result:
     """寫入 lf_space_* 與高程。不寫尺寸。ambiguous／BC 非 Block 不寫該欄。"""
 
@@ -431,6 +432,8 @@ def apply_placement(
         remaining = []
         for item in scanned.details["items"]:
             rhino_id = item["rhino_id"]
+            if rhino_id in exclude_ids:
+                continue
             issues = item["issues"]
             hard = [issue for issue in issues if issue not in ("migration_th_bh",)]
             if "ambiguous_space" in hard:
@@ -470,7 +473,7 @@ def apply_placement(
             "publish_ready": False,
             "applied": tuple(applied),
             "remaining": tuple(dict.fromkeys(remaining)),
-            "ext": scanned.details.get("ext", ()),
+            "ext": tuple(row for row in scanned.details.get("ext", ()) if row["rhino_id"] not in exclude_ids),
         }
         if remaining and not applied:
             return results.blocked(

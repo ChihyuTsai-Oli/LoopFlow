@@ -68,6 +68,8 @@ def expected_data_revision(
     if not loaded.ok:
         return "0"
     payload = loaded.details.get("payload") or {}
+    if not isinstance(payload, dict):
+        return "0"
     try:
         return str(int(payload.get("registry_revision") or 0))
     except (TypeError, ValueError):
@@ -190,11 +192,6 @@ def _build_items(session: RhinoSession, catalog: TypeCatalog, targets: Sequence[
         record, type_issue = _resolve_type(session, object_id, catalog)
         current = read_text(session, object_id, OBJECT_ID_KEY)
         issues = _item_issues(current, grouped, type_issue)
-        keeper = bool(
-            current
-            and UUID_V4_RE.match(current)
-            and grouped.get(current, [object_id])[0] == object_id
-        )
         items.append(
             {
                 "rhino_id": object_id,
@@ -206,7 +203,6 @@ def _build_items(session: RhinoSession, catalog: TypeCatalog, targets: Sequence[
                 "type_category": None if record is None else record.type_category,
                 "type_sequence": None if record is None else record.type_sequence,
                 "issues": issues,
-                "keeper": keeper,
             }
         )
     return tuple(items)
@@ -279,27 +275,55 @@ def scan_identity(
     return run_guarded(session, action, command_id=command_id)
 
 
-def _planned_id(
-    item: dict,
-    mappings: Mapping[str, str],
-    assigned: Dict[str, str],
-) -> Optional[str]:
-    rhino_id = item["rhino_id"]
-    if rhino_id in mappings:
-        return mappings[rhino_id]
-    issues = item["issues"]
-    current = item["object_id"]
-    if "unknown_type" in issues or "unmapped_layer" in issues:
-        return None
-    if "duplicate_object_id" in issues and not item["keeper"]:
-        return None
-    if "invalid_object_id" in issues:
-        return None
-    if "missing_object_id" in issues:
-        new_id = _new_id()
-        assigned[rhino_id] = new_id
-        return new_id
-    return current
+def identity_plan(items, baseline, mappings=None):
+    """先按正式對照還原，再檢查剩餘身分。None 表示可安全發新號。"""
+    pairs = baseline["pairs"] if baseline else {}
+    used = set(baseline["used_uuids"]) if baseline else set()
+    owners = {value: key for key, value in pairs.items()}
+    targets = {item["rhino_id"] for item in items}
+    plan = {}
+    groups = {}
+    reasons = {}
+    for item in items:
+        oid, old = item["rhino_id"], item["object_id"]
+        explicit = (mappings or {}).get(oid)
+        expected = pairs.get(oid)
+        value = explicit or old
+        if expected:
+            if explicit and explicit != expected:
+                raise ValueError
+            value = expected
+        elif explicit and explicit in used:
+            raise ValueError
+        elif value in used:
+            if owners.get(value) in targets:
+                value = None
+            else:
+                reasons[oid] = t("nexus_metadata.077")
+        elif value and not UUID_V4_RE.fullmatch(value):
+            reasons[oid] = t("nexus_metadata.058")
+        plan[oid] = value
+        if value:
+            groups.setdefault(value, []).append(oid)
+    for ids in groups.values():
+        if len(ids) > 1:
+            for oid in ids:
+                reasons.setdefault(oid, t("nexus_metadata.059"))
+    conflicts = tuple(
+        dict(rhino_id=item["rhino_id"], layer=item["layer"], old_id=item["object_id"],
+             reason=reasons[item["rhino_id"]])
+        for item in items if item["rhino_id"] in reasons
+    )
+    return plan, conflicts
+
+
+def conflict_message(rows):
+    lines = [t("nexus_metadata.078")]
+    for row in rows:
+        lines.append("%s [%s] — %s (%s)" % (
+            row["layer"], row["rhino_id"], row["reason"], row["old_id"]
+        ))
+    return "\n".join(lines)
 
 
 def apply_identity(
@@ -312,6 +336,7 @@ def apply_identity(
     guarded: bool = True,
     command_id: str = COMMAND_ID,
     choose_registry_action=None,
+    confirm_conflicts=None,
 ) -> results.Result:
     """確認後寫入 object_id／Type／construction／remarks／revision。不靜默換號。
 
@@ -362,75 +387,49 @@ def apply_identity(
                 )
         try:
             baseline = load_identity_map(current)
-        except IdentityMapError as exc:
-            return results.blocked("apply_identity", str(exc), blocking=("invalid_identity_map",), command_id=command_id)
-        targets = iter_scan_targets(current, selected_only=selected_only)
-        if baseline is not None:
-            pairs = baseline["pairs"]
-            owners = {b: a for a, b in pairs.items()}
-            all_targets = set(iter_scan_targets(current, selected_only=False))
-            used = set(baseline["used_uuids"])
-            for rhino_id in targets:
-                a = str(rhino_id)
-                old = read_text(current, rhino_id, OBJECT_ID_KEY)
-                expected = pairs.get(a)
-                explicit = mapping_table.get(rhino_id)
-                if expected:
-                    if explicit is not None and explicit != expected:
-                        return results.blocked("apply_identity", "已發布物件不得改換 UUID。", blocking=("identity_map_conflict",), command_id=command_id)
-                    if old != expected:
-                        mapping_table[rhino_id] = expected
-                elif old and old in used:
-                    owner = owners.get(old)
-                    if owner not in all_targets and explicit is None:
-                        return results.blocked("apply_identity", "新物件沿用已退役物件的 UUID；請確認原身分。", blocking=("identity_map_conflict",), command_id=command_id)
-                    if explicit is None:
-                        fresh = _new_id()
-                        while fresh in used:
-                            fresh = _new_id()
-                        mapping_table[rhino_id] = fresh
-                        used.add(fresh)
-                if explicit is not None and a not in pairs and explicit in used:
-                    return results.blocked("apply_identity", "新物件不得沿用已發布 UUID。", blocking=("identity_map_conflict",), command_id=command_id)
-        items = _build_items(current, type_catalog, targets)
-        assigned: Dict[str, str] = {}
+        except IdentityMapError:
+            return results.blocked("apply_identity", t("nexus_metadata.082"),
+                                   blocking=("invalid_identity_map",), command_id=command_id)
+        targets = set(iter_scan_targets(current, selected_only=selected_only))
+        all_items = _build_items(current, type_catalog, iter_scan_targets(current, selected_only=False))
+        scoped = {key: value for key, value in mapping_table.items() if key in targets}
+        try:
+            plan, conflicts = identity_plan(all_items, baseline, scoped)
+        except ValueError:
+            return results.blocked("apply_identity", t("nexus_metadata.083"),
+                                   blocking=("identity_map_conflict",), command_id=command_id)
+        conflicts = tuple(row for row in conflicts if row["rhino_id"] in targets)
+        confirmed = ()
+        if conflicts and confirm_conflicts and confirm_conflicts(conflicts):
+            for row in conflicts:
+                plan[row["rhino_id"]] = None
+            confirmed = tuple(row["rhino_id"] for row in conflicts)
+            writable = {item["rhino_id"] for item in all_items if item["type_id"]}
+            conflicts = tuple(row for row in conflicts if row["rhino_id"] not in writable)
+        conflict_ids = tuple(row["rhino_id"] for row in conflicts)
+        used = set(baseline["used_uuids"] if baseline else ())
+        used.update(plan.values())
+        used.update(item["object_id"] for item in all_items)
         planned = []
         remaining = []
-        metadata_only = []
-        for item in items:
-            object_id = _planned_id(item, mapping_table, assigned)
-            if object_id is None:
-                remaining.append(item)
-                if "duplicate_object_id" in item["issues"] and item["type_id"] is not None:
-                    metadata_only.append(item)
+        for item in all_items:
+            oid = item["rhino_id"]
+            if oid not in targets:
                 continue
+            if oid in conflict_ids or not item["type_id"]:
+                remaining.append(item)
+                continue
+            object_id = plan[oid]
+            if not object_id:
+                object_id = _new_id()
+                while object_id in used:
+                    object_id = _new_id()
+                used.add(object_id)
             planned.append((item, object_id))
-        seen = {}
-        for item, object_id in planned:
-            if object_id in seen:
-                return results.blocked(
-                    "apply_identity",
-                    t("nexus_metadata.013"),
-                    blocking=("duplicate_object_id",),
-                    command_id=command_id,
-                )
-            seen[object_id] = item["rhino_id"]
-        if baseline is not None:
-            used = set(baseline["used_uuids"])
-            for item, object_id in planned:
-                if str(item["rhino_id"]) not in baseline["pairs"] and object_id in used:
-                    return results.blocked("apply_identity", "新物件不得沿用已發布 UUID。", blocking=("identity_map_conflict",), command_id=command_id)
+
         strip_structure_metadata(current, selected_only=selected_only)
         id_mappings = []
         applied = []
-        for item in metadata_only:
-            rhino_id = item["rhino_id"]
-            record, _issue = _resolve_type(current, rhino_id, type_catalog)
-            if record is None:
-                continue
-            write_text(current, rhino_id, TYPE_ID_KEY, record.type_id)
-            write_text(current, rhino_id, TYPE_CATEGORY_KEY, record.type_category)
-            write_text(current, rhino_id, TYPE_SEQUENCE_KEY, record.type_sequence)
         for item, object_id in planned:
             rhino_id = item["rhino_id"]
             record, _issue = _resolve_type(current, rhino_id, type_catalog)
@@ -454,12 +453,22 @@ def apply_identity(
         payload = {
             "publish_ready": False,
             "applied": tuple(applied),
-            "metadata_updated": tuple(item["rhino_id"] for item in metadata_only),
+            "metadata_updated": (),
+            "conflicts": conflicts,
+            "conflict_ids": conflict_ids,
+            "confirmed_ids": tuple(oid for oid in confirmed if oid in applied),
             "remaining": tuple(item["rhino_id"] for item in remaining),
             "id_mappings": tuple(id_mappings),
             "scope": "partial" if selected_only else "full",
         }
-        if not applied and not metadata_only and remaining:
+        if conflicts:
+            summary = t("nexus_metadata.080") % (len(applied), len(remaining), len(conflicts))
+            message = "\n".join((summary, conflict_message(conflicts), t("nexus_metadata.081")))
+            return results.ok_with_warnings(
+                "apply_identity", message, ("identity_map_conflict",),
+                command_id=command_id, details=payload,
+            )
+        if not applied and remaining:
             return results.blocked(
                 "apply_identity",
                 t("nexus_metadata.014") % len(remaining),
