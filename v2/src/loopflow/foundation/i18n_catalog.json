@@ -2360,8 +2360,8 @@
     "en": "The Text Dot is blank. Operation stopped; no changes were made."
   },
   "anchor_frame.006": {
-    "zh-TW": "選到多個既有 View 框，已停止，不猜測要升級哪一個。",
-    "en": "More than one existing View frame was selected. Operation stopped; no frame was chosen automatically."
+    "zh-TW": "選到了多個既有框。請只選一個框再試。",
+    "en": "Multiple frames selected. Select only one frame and try again."
   },
   "anchor_frame.007": {
     "zh-TW": "沒有可用的剖面幾何，已停止，不寫入。",
@@ -2380,12 +2380,12 @@
     "en": "The calculated View transform is invalid. Operation stopped; no changes were made."
   },
   "anchor_frame.011": {
-    "zh-TW": "找不到名稱包含「%s」的 Clipping Plane。已停止，不寫入。",
-    "en": "No Clipping Plane with a name containing \"%s\" was found. Operation stopped; no changes were made."
+    "zh-TW": "找不到符合「%s」的剖切面。請核對名稱後重跑 Anchor Frame。",
+    "en": "No Clipping Plane matches \"%s\". Check the name and rerun Anchor Frame."
   },
   "anchor_frame.012": {
-    "zh-TW": "名稱包含「%s」的 Clipping Plane 有 %s 個，已停止，不猜測。",
-    "en": "The name filter \"%s\" matches %s Clipping Planes. Operation stopped; no match was guessed."
+    "zh-TW": "「%s」符合 %s 個剖切面。請改用唯一的完整名稱。",
+    "en": "\"%s\" matches %s Clipping Planes. Use a unique full name."
   },
   "anchor_frame.013": {
     "zh-TW": "已取消登記 View。",
@@ -2402,6 +2402,14 @@
   "anchor_frame.016": {
     "zh-TW": "Rhino 9｜由 _ClippingDrawings 以 Reflected 投影生成",
     "en": "Rhino 9 — Generated with _ClippingDrawings using Reflected projection"
+  },
+  "anchor_frame.017": {
+    "zh-TW": "剖切面對應到多個框。請核對原框後重跑 Anchor Frame。",
+    "en": "Multiple frames match this Clipping Plane. Check the original frame and rerun Anchor Frame."
+  },
+  "anchor_frame.018": {
+    "zh-TW": "無法更新原框。請檢查框線與圖層是否鎖定後重試。",
+    "en": "The original frame could not be updated. Check for a locked frame or layer and try again."
   },
   "anchor_update.001": {
     "zh-TW": "已更新 %s 個 Anchor Frame。",

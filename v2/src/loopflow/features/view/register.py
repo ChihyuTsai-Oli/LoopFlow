@@ -72,7 +72,7 @@ def mirror_scale(hint: str) -> float:
 
 
 def unique_named_records(hint: str, records: Sequence, get_name) -> tuple:
-    """先完整名稱（不分大小寫）。沒有完全相同時，才看恰好一個名稱包含提示字。"""
+    """先完整名稱（不分大小寫）。較長名稱須在提示字後接空白或符號。"""
     needle = (hint or "").strip().casefold()
     if not needle:
         return ()
@@ -83,7 +83,8 @@ def unique_named_records(hint: str, records: Sequence, get_name) -> tuple:
     exact = tuple(record for record, name in indexed if name == needle)
     if exact:
         return exact
-    return tuple(record for record, name in indexed if needle in name)
+    pattern = re.compile(re.escape(needle) + r"(?=[\W_])")
+    return tuple(record for record, name in indexed if pattern.search(name))
 
 
 def match_clipping_planes(session: RhinoSession, hint: str):
@@ -255,6 +256,17 @@ def register_view(
             details={"hint": hint, "clipping_plane_ids": list(hits)},
         )
     cp_id = hits[0]
+    linked = tuple(
+        oid for oid in session.iter_object_ids(include_hidden=True, include_locked=True)
+        if _text(session.get_object_user_text(oid, CLIPPING_PLANE_ID_KEY)) == cp_id
+        and is_view_host(session, oid)
+    )
+    if len(linked) > 1 or (linked and hosts and linked != hosts):
+        return results.blocked(
+            "register_view", t("anchor_frame.017"), ("ambiguous_host",),
+            command_id=COMMAND_ID,
+        )
+    hosts = linked or hosts
     plane = session.clipping_plane_plane(cp_id)
     section_box = session.clipping_plane_section_bbox_local(cp_id)
     origin_2d = bbox_center_2d(box)
@@ -280,6 +292,10 @@ def register_view(
             t("anchor_frame.010"),
             command_id=COMMAND_ID,
         )
+    if linked and geom and not session.replace_closed_polyline(
+        linked[0], _offset_rectangle(box, float(offset))
+    ):
+        return results.failed("register_view", t("anchor_frame.018"), command_id=COMMAND_ID)
     session.ensure_layer(ANCHOR_LAYER)
     session.set_layer_appearance(ANCHOR_LAYER, ANCHOR_COLOR)
     created = False

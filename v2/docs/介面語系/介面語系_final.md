@@ -704,17 +704,19 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `anchor_frame.003` | 輸入框線外擴距離 | Enter frame offset distance |
 | `anchor_frame.004` | 請恰好選一個 Text Dot，或一個與剖面同名的圖塊。已停止，不寫入。 | Select exactly one Text Dot, or one block with the section name. Operation stopped; no changes were made. |
 | `anchor_frame.005` | Text Dot 沒有文字，已停止，不寫入。 | The Text Dot is blank. Operation stopped; no changes were made. |
-| `anchor_frame.006` | 選到多個既有 View 框，已停止，不猜測要升級哪一個。 | More than one existing View frame was selected. Operation stopped; no frame was chosen automatically. |
+| `anchor_frame.006` | 選到了多個既有框。請只選一個框再試。 | Multiple frames selected. Select only one frame and try again. |
 | `anchor_frame.007` | 沒有可用的剖面幾何，已停止，不寫入。 | No usable section geometry was found. Operation stopped; no changes were made. |
 | `anchor_frame.008` | 無法計算剖面範圍，已停止，不寫入。 | The section bounds could not be calculated. Operation stopped; no changes were made. |
 | `anchor_frame.009` | 找不到與 Clipping Plane 相交的 3D 模型，無法寫入固定 transform。 | No 3D model geometry intersects the Clipping Plane, so the fixed transform could not be written. |
 | `anchor_frame.010` | 計算出的 View transform 不合法，已停止，不寫入。 | The calculated View transform is invalid. Operation stopped; no changes were made. |
-| `anchor_frame.011` | 找不到名稱包含「%s」的 Clipping Plane。已停止，不寫入。 | No Clipping Plane with a name containing "%s" was found. Operation stopped; no changes were made. |
-| `anchor_frame.012` | 名稱包含「%s」的 Clipping Plane 有 %s 個，已停止，不猜測。 | The name filter "%s" matches %s Clipping Planes. Operation stopped; no match was guessed. |
+| `anchor_frame.011` | 找不到符合「%s」的剖切面。請核對名稱後重跑 Anchor Frame。 | No Clipping Plane matches "%s". Check the name and rerun Anchor Frame. |
+| `anchor_frame.012` | 「%s」符合 %s 個剖切面。請改用唯一的完整名稱。 | "%s" matches %s Clipping Planes. Use a unique full name. |
 | `anchor_frame.013` | 已取消登記 View。 | View registration cancelled. |
 | `anchor_frame.014` | 天花圖面生成方式 | Ceiling drawing generation method |
 | `anchor_frame.015` | Rhino 8｜由 _ClippingDrawings 生成，並手動水平翻轉圖面 | Rhino 8 — Generated with _ClippingDrawings, then manually flipped horizontally |
 | `anchor_frame.016` | Rhino 9｜由 _ClippingDrawings 以 Reflected 投影生成 | Rhino 9 — Generated with _ClippingDrawings using Reflected projection |
+| `anchor_frame.017` | 剖切面對應到多個框。請核對原框後重跑 Anchor Frame。 | Multiple frames match this Clipping Plane. Check the original frame and rerun Anchor Frame. |
+| `anchor_frame.018` | 無法更新原框。請檢查框線與圖層是否鎖定後重試。 | The original frame could not be updated. Check for a locked frame or layer and try again. |
 | `anchor_update.001` | 已更新 %s 個 Anchor Frame。 | Updated %s Anchor Frames. |
 | `anchor_update.003` | %s：找不到原來的剖切面，維持原框。 | %s: the original Clipping Plane is missing. The frame was left unchanged. |
 | `anchor_update.004` | %s：2D 剖面不是恰好一個，維持原框。 | %s: the 2D section is not exactly one match. The frame was left unchanged. |

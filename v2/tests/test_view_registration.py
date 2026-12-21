@@ -167,6 +167,35 @@ class RegisterTests(unittest.TestCase):
         self.assertEqual(result.blocking, ("ambiguous_clipping_plane",))
         self.assertEqual(_snapshot(session)["ids"], before["ids"])
 
+    def test_suffix_needs_a_separator_even_without_exact_match(self):
+        session = _session()
+        for suffix in ("2", "北", "N", " Section", "-北", "_2"):
+            with self.subTest(suffix=suffix):
+                session.add_clipping_plane("cp", name="LF_立面" + suffix)
+                expected = () if suffix[0].isalnum() else ("cp",)
+                self.assertEqual(match_clipping_planes(session, "lf_立面"), expected)
+
+    def test_rerun_without_selecting_frame_reuses_cp_and_view(self):
+        session = _session()
+        first = register_view(session, ("curve", "dot"), 5)
+        session.set_bbox("curve", (100, 0, 0), (120, 10, 0))
+        again = register_view(session, ("curve", "dot"), 5)
+        self.assertTrue(again.ok, again.message)
+        self.assertEqual(_frame_ids(session), [first.details["frame_id"]])
+        self.assertEqual(again.details["view_id"], first.details["view_id"])
+        self.assertEqual(session.object_bbox(first.details["frame_id"]), (95, -5, 0, 125, 15, 0))
+
+    def test_multiple_hosts_for_same_cp_do_not_create_another(self):
+        session = _session()
+        for oid in ("one", "two"):
+            session.add_object(oid, layer=ANCHOR_LAYER)
+            session.set_object_user_text(oid, SCHEMA_ID_KEY, VIEW_SCHEMA_ID)
+            session.set_object_user_text(oid, CLIPPING_PLANE_ID_KEY, "cp")
+        before = _snapshot(session)
+        result = register_view(session, ("curve", "dot"), 5)
+        self.assertEqual(result.blocking, ("ambiguous_host",))
+        self.assertEqual(_snapshot(session), before)
+
     def test_exact_clipping_plane_ignores_numbered_suffix(self):
         session = _session()
         session.add_text_dot("dot", "LF_立面")
