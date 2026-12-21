@@ -282,7 +282,7 @@ def _classify_index_tag(
         reason = (resolved.blocking or ("missing_sheet",))[0]
         if reason == "missing_source":
             return STATUS_UNBOUND
-        if reason == "ambiguous_sheet":
+        if reason in ("ambiguous_sheet", "duplicate_sheet"):
             return STATUS_AMBIGUOUS
         return STATUS_MISSING_TARGET
     fields = (resolved.details or {}).get("fields") or {}

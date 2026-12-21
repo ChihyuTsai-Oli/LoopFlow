@@ -234,7 +234,14 @@ def bind_index_view(
             ("missing_view",),
             command_id=COMMAND_ID,
         )
-    write_view_binding(session, tag_id, template, bound_view, layout=layout)
+    sheet_id = None
+    if layout:
+        from loopflow.features.sheet.metadata import list_active_sheets
+
+        matches = [sheet.sheet_id for sheet in list_active_sheets(session, catalog) if sheet.page_name == layout]
+        if len(set(matches)) == 1:
+            sheet_id = matches[0]
+    write_view_binding(session, tag_id, template, bound_view, layout=layout, sheet_id=sheet_id)
     return results.ok(
         "bind_tag",
         t("index.008"),

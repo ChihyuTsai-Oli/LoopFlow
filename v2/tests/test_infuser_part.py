@@ -194,6 +194,14 @@ def _add_block(session, object_id, block_name, page=PAGE, user_text=None):
     session.add_object_to_layout_page(page, object_id)
 
 
+def _add_target_frame(session, page=OTHER, frame="other_frame", sheet_id=TARGET_SHEET_ID):
+    """目標頁上放一個帶 sheet_id 的圖框。"""
+    session.add_object(frame, name="TargetFrame", layer="M2D")
+    session.set_block(frame, (0, 0, 0), name="Sample_Frame")
+    session.set_object_user_text(frame, SHEET_ID_KEY, sheet_id)
+    session.add_object_to_layout_page(page, frame)
+
+
 def _snapshot(session: MemorySession) -> dict:
     return {
         "document": dict(session._document_text),
@@ -343,6 +351,7 @@ class InjectTests(unittest.TestCase):
 
     def test_index_from_target_sheet_id(self):
         session = _session()
+        _add_target_frame(session)
         _add_block(
             session,
             "tag",
@@ -357,6 +366,53 @@ class InjectTests(unittest.TestCase):
         self.assertEqual(session.get_object_user_text("tag", SHEET_CODE_KEY), "IN")
         self.assertEqual(session.get_object_user_text("tag", SHEET_REF_KEY), "101.01")
         self.assertEqual(session.get_object_user_text("tag", DETAIL_NO_KEY), "A")
+
+    def test_index_sheet_id_target_deleted_does_not_fill_old_number(self):
+        """fc-33：目標頁刪除後不會填入舊圖號，也不會改指同名的其他頁。"""
+        session = _session()
+        _add_target_frame(session, sheet_id="ffffffff-ffff-4fff-8fff-ffffffffffff")
+        _add_block(
+            session,
+            "tag",
+            "TAG_SECTION_DETAIL",
+            user_text={TARGET_SHEET_ID_KEY: TARGET_SHEET_ID, TARGET_LAYOUT_KEY: OTHER},
+        )
+        result = _run(session)
+        self.assertTrue(result.ok, result.message)
+        self.assertIn("missing_target", result.warnings)
+        self.assertEqual(session.get_object_user_text("tag", SHEET_REF_KEY), BROKEN_DISPLAY)
+
+    def test_old_index_tag_backfills_sheet_id_when_page_name_is_unique(self):
+        session = _session()
+        _add_target_frame(session)
+        _add_block(session, "tag", "TAG_SECTION_DETAIL", user_text={TARGET_LAYOUT_KEY: OTHER})
+        result = _run(session)
+        self.assertTrue(result.ok, result.message)
+        self.assertEqual(session.get_object_user_text("tag", SHEET_REF_KEY), "101.01")
+        self.assertEqual(session.get_object_user_text("tag", TARGET_SHEET_ID_KEY), TARGET_SHEET_ID)
+
+    def test_duplicate_sheet_id_pages_stop_and_ask_for_layout_id(self):
+        session = _session()
+        third = "IN__203__複本"
+        session.set_layout_pages([PAGE, OTHER, third])
+        _add_target_frame(session)
+        _add_target_frame(session, page=third, frame="copied_frame")
+        _add_block(session, "tag", "TAG_SECTION_DETAIL", user_text={TARGET_SHEET_ID_KEY: TARGET_SHEET_ID})
+        result = _run(session)
+        self.assertTrue(result.ok, result.message)
+        self.assertIn("ambiguous", result.warnings)
+        self.assertIn("Layout ID", result.message)
+        self.assertNotEqual(session.get_object_user_text("tag", SHEET_REF_KEY), "101.01")
+
+    def test_index_binding_writes_target_sheet_id(self):
+        from loopflow.features.tagger.index import bind_index_view
+
+        session = _session()
+        _add_target_frame(session)
+        _add_block(session, "tag", "TAG_SECTION_DETAIL")
+        bound = bind_index_view(session, "tag", VIEW_ID, _catalog(), layout=OTHER)
+        self.assertTrue(bound.ok, bound.message)
+        self.assertEqual(session.get_object_user_text("tag", TARGET_SHEET_ID_KEY), TARGET_SHEET_ID)
 
     def test_index_from_target_view(self):
         session = _session()
@@ -545,6 +601,7 @@ class InjectTests(unittest.TestCase):
 
     def test_index_does_not_write_detail_no(self):
         session = _session()
+        _add_target_frame(session)
         _add_block(
             session,
             "tag",

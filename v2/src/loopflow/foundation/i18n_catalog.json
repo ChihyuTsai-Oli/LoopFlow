@@ -888,8 +888,8 @@
     "en": "The Index Tag has no target View."
   },
   "infuser.011": {
-    "zh-TW": "綁定的目標 Detail 已不在。",
-    "en": "The bound target Detail no longer exists."
+    "zh-TW": "綁定的目標頁已沒有對應的 Detail。請重新用 Index 綁定。",
+    "en": "The target page no longer has a matching Detail. Rebind with Index."
   },
   "infuser.012": {
     "zh-TW": "家具 Tag 沒有來源 Block 名稱。",
@@ -960,8 +960,8 @@
     "en": "Drawing number read from the target page name."
   },
   "infuser.029": {
-    "zh-TW": "綁定的目標 Layout 已不在。",
-    "en": "The bound target Layout no longer exists."
+    "zh-TW": "綁定的目標頁已不在。請重新用 Index 綁定。",
+    "en": "The bound target page no longer exists. Rebind with Index."
   },
   "infuser.030": {
     "zh-TW": "已用目標 Sheet。",
@@ -1010,6 +1010,14 @@
   "infuser.041": {
     "zh-TW": "Registry 的專案名稱（%s）與目前專案（%s）不符，未更新 Tag。請用 Nexus 選單 2 確認專案名稱，或用 last-good 取代 Project_Registry.json。",
     "en": "The Registry's project name (%s) does not match the current project (%s); no Tags were updated. Check the project name in Nexus menu 2, or replace Project_Registry.json with last-good."
+  },
+  "infuser.042": {
+    "zh-TW": "有兩頁的圖框編號相同（常見於直接複製頁面），未更新 Index。請先跑 Layout ID。",
+    "en": "Two pages share the same title-block ID (usually from copying a page); Index Tags were not updated. Run Layout ID first."
+  },
+  "infuser.043": {
+    "zh-TW": "綁定的目標頁已不在，未更新。請重新用 Index 綁定。",
+    "en": "The bound target page no longer exists; nothing was updated. Rebind with Index."
   },
   "nexus_metadata.001": {
     "zh-TW": "Identity Verify 通過。Space／高程尚未資料化，不可發布。",

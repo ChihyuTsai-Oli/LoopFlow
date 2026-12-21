@@ -280,33 +280,6 @@ def _index_sheet_fields(session: RhinoSession, sheet_id: str) -> Optional[Dict[s
     }
 
 
-def _lookup_sheet_fields(
-    session: RhinoSession,
-    catalog: TagTemplateSet,
-    sheet_id: str,
-) -> Tuple[Optional[str], Optional[Dict[str, str]]]:
-    candidates = []
-    raw = text(sheet_id)
-    if raw:
-        candidates.append(raw)
-    normalized = _as_uuid(sheet_id)
-    if normalized and normalized not in candidates:
-        candidates.append(normalized)
-    for candidate in candidates:
-        fields = _index_sheet_fields(session, candidate)
-        if fields is not None:
-            return candidate, fields
-    wanted = _as_uuid(sheet_id)
-    if wanted is None:
-        return None, None
-    for sheet in list_active_sheets(session, catalog):
-        if _as_uuid(sheet.sheet_id) == wanted:
-            fields = _index_sheet_fields(session, sheet.sheet_id)
-            if fields is not None:
-                return sheet.sheet_id, fields
-    return None, None
-
-
 def _loose_page_tokens(
     page_name: str, rules
 ) -> Tuple[Optional[str], Optional[str]]:
@@ -538,6 +511,33 @@ def _pages_hitting_view(
     return tuple(dict.fromkeys(pages_by_view.get(view_id) or ()))
 
 
+def _resolve_by_sheet_id(
+    session: RhinoSession,
+    catalog: TagTemplateSet,
+    sheet_id: str,
+    view_id: Optional[str],
+    cache: Dict[str, object],
+) -> results.Result:
+    """決定 F：該頁仍存在且唯一、該頁仍有對應 View 的 Detail，才取圖號。不退回用頁名找別頁。"""
+    pages = [sheet for sheet in list_active_sheets(session, catalog) if sheet.sheet_id == sheet_id]
+    if len(pages) > 1:
+        return results.blocked(STAGE, t("infuser.042"), ("duplicate_sheet",), command_id=COMMAND_ID)
+    if not pages:
+        return results.blocked(STAGE, t("infuser.043"), ("missing_target",), command_id=COMMAND_ID)
+    page_name = pages[0].page_name
+    if view_id is not None and page_name not in _pages_hitting_view(session, cache, view_id):
+        return results.blocked(STAGE, t("infuser.011"), ("missing_target",), command_id=COMMAND_ID)
+    fields = _index_sheet_fields(session, sheet_id)
+    if fields is None:
+        return _fields_from_pages(session, catalog, (page_name,))
+    return results.ok(
+        STAGE,
+        t("infuser.030"),
+        command_id=COMMAND_ID,
+        details={"sheet_id": sheet_id, "fields": fields},
+    )
+
+
 def _resolve_index_sheet(
     session: RhinoSession,
     catalog: TagTemplateSet,
@@ -546,6 +546,9 @@ def _resolve_index_sheet(
     host_page_name: Optional[str] = None,
 ) -> results.Result:
     view_id = _as_uuid(session.get_object_user_text(tag_id, TARGET_VIEW_ID_KEY))
+    sheet_hint = _as_uuid(session.get_object_user_text(tag_id, TARGET_SHEET_ID_KEY))
+    if sheet_hint is not None:
+        return _resolve_by_sheet_id(session, catalog, sheet_hint, view_id, cache)
     stored_layout = text(session.get_object_user_text(tag_id, TARGET_LAYOUT_KEY))
     if stored_layout:
         matched = _match_stored_layout(stored_layout, _listed_page_names(session))
@@ -565,23 +568,13 @@ def _resolve_index_sheet(
                 ("missing_target",),
                 command_id=COMMAND_ID,
             )
-        return _fields_from_pages(session, catalog, (matched,))
-    existing = text(session.get_object_user_text(tag_id, TARGET_SHEET_ID_KEY))
-    if _as_uuid(existing) is not None:
-        sheet_id, fields = _lookup_sheet_fields(session, catalog, existing)
-        if fields is not None:
-            return results.ok(
-                STAGE,
-                t("infuser.030"),
-                command_id=COMMAND_ID,
-                details={"sheet_id": sheet_id, "fields": fields},
-            )
-        return results.blocked(
-            STAGE,
-            t("infuser.009"),
-            ("missing_sheet",),
-            command_id=COMMAND_ID,
-        )
+        # 舊 Tag 或沒有圖框的頁：頁名唯一對上時才用；對上有圖框的頁就補寫 sheet_id。
+        resolved = _fields_from_pages(session, catalog, (matched,))
+        if resolved.ok and (resolved.details or {}).get("sheet_id"):
+            details = dict(resolved.details)
+            details["backfill_sheet_id"] = details["sheet_id"]
+            return results.ok(resolved.stage, resolved.message, command_id=COMMAND_ID, details=details)
+        return resolved
     if view_id is None:
         return results.blocked(
             STAGE,
@@ -788,6 +781,7 @@ def infuse_page(
             continue
     if cache.get("used_live_object"):
         notes.append(t("infuser.002"))
+    notes.extend(cache.get("notes") or ())
     if redraw:
         redraw_fn = getattr(session, "redraw", None)
         if callable(redraw_fn):
@@ -907,6 +901,11 @@ def _infuse_tag(
         )
         if not resolved.ok:
             reason = (resolved.blocking or ("missing_sheet",))[0]
+            if reason == "duplicate_sheet":
+                notes = cache.setdefault("notes", [])
+                if resolved.message not in notes:
+                    notes.append(resolved.message)
+                reason = "ambiguous_sheet"
             if reason == "missing_source":
                 _write_fields(
                     session,
@@ -933,6 +932,9 @@ def _infuse_tag(
             queue_appearance(cache, tag_id, keys, MODE_BROKEN)
             return "missing_target"
         _write_fields(session, tag_id, resolved.details["fields"])
+        backfill = (resolved.details or {}).get("backfill_sheet_id")
+        if backfill:
+            session.set_object_user_text(tag_id, TARGET_SHEET_ID_KEY, backfill)
         _stamp(session, tag_id, host_sheet_id, revision, cache.get("sync_project"))
         queue_appearance(cache, tag_id, keys, MODE_CLEAR)
         return "updated"

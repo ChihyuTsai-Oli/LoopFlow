@@ -79,7 +79,7 @@ def _mark_rebound(session: RhinoSession, tag_id: str, before: tuple, keys) -> No
 
 _OBJECT_KEYS = (SOURCE_OBJECT_ID_KEY,)
 _BLOCK_KEYS = (SOURCE_BLOCK_NAME_KEY, SOURCE_OBJECT_ID_KEY)
-_VIEW_KEYS = (TARGET_VIEW_ID_KEY, TARGET_LAYOUT_KEY)
+_VIEW_KEYS = (TARGET_VIEW_ID_KEY, TARGET_LAYOUT_KEY, TARGET_SHEET_ID_KEY)
 
 
 def write_object_binding(
@@ -115,12 +115,14 @@ def write_view_binding(
     template: TagTemplate,
     view_id: str,
     layout: Optional[str] = None,
+    sheet_id: Optional[str] = None,
 ) -> None:
+    """Index 綁定：寫 View、目標頁名與目標頁圖框的 sheet_id（fc-33，之後以 sheet_id 認頁）。"""
     before = _binding_values(session, tag_id, _VIEW_KEYS)
     ensure_identity(session, tag_id, template, "view")
     session.set_object_user_text(tag_id, TARGET_VIEW_ID_KEY, view_id)
     session.set_object_user_text(tag_id, TARGET_LAYOUT_KEY, text(layout) or "")
-    session.set_object_user_text(tag_id, TARGET_SHEET_ID_KEY, "")
+    session.set_object_user_text(tag_id, TARGET_SHEET_ID_KEY, canonical_uuid(sheet_id) or "")
     session.set_object_user_text(tag_id, SOURCE_OBJECT_ID_KEY, "")
     session.set_object_user_text(tag_id, SOURCE_BLOCK_NAME_KEY, "")
     _mark_rebound(session, tag_id, before, _VIEW_KEYS)

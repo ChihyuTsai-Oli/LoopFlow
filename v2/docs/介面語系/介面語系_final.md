@@ -286,7 +286,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.008` | 目標 View 對到兩個以上 Sheet，不猜測。 | The target View matches more than one Sheet. No match was guessed. |
 | `infuser.009` | 目標 Sheet 沒有圖號資料。 | The target Sheet has no drawing-number data. |
 | `infuser.010` | Index Tag 沒有目標 View。 | The Index Tag has no target View. |
-| `infuser.011` | 綁定的目標 Detail 已不在。 | The bound target Detail no longer exists. |
+| `infuser.011` | 綁定的目標頁已沒有對應的 Detail。請重新用 Index 綁定。 | The target page no longer has a matching Detail. Rebind with Index. |
 | `infuser.012` | 家具 Tag 沒有來源 Block 名稱。 | The furniture Tag has no source Block name. |
 | `infuser.013` | 已處理 Layout 頁「%s」。 | Processed Layout page "%s". |
 | `infuser.014` | 已注入 %s 個 Tag。 | Updated %s Tags. |
@@ -304,7 +304,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.026` | 請在 Layout 頁執行 Infuser Part。已停止，不寫入。 | Run Infuser Part on a Layout page. Operation stopped; no changes were made. |
 | `infuser.027` | 無法判斷目前 Layout 頁，已停止，不寫入。 | The current Layout page could not be identified. Operation stopped; no changes were made. |
 | `infuser.028` | 已從目標頁名讀到圖號。 | Drawing number read from the target page name. |
-| `infuser.029` | 綁定的目標 Layout 已不在。 | The bound target Layout no longer exists. |
+| `infuser.029` | 綁定的目標頁已不在。請重新用 Index 綁定。 | The bound target page no longer exists. Rebind with Index. |
 | `infuser.030` | 已用目標 Sheet。 | Used the target Sheet. |
 | `infuser.031` | 家具 Block 名稱「%s」不符合 FF-01__Chair-1。 | Furniture Block name "%s" does not match the expected format FF-01__Chair-1. |
 | `infuser.032` | 跳過：%s。 | Skipped: %s. |
@@ -317,6 +317,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.039` | Registry 有問題，未更新 Tag。%s 請在 3D 主模型重新發布，或用 last-good 取代 Project_Registry.json。 | The Registry has a problem; no Tags were updated. %s Publish again from the 3D main model, or replace Project_Registry.json with last-good. |
 | `infuser.040` | 正式 Registry 不在，改用 last-good revision %s。 | The primary Registry is unavailable. Using last-good revision %s. |
 | `infuser.041` | Registry 的專案名稱（%s）與目前專案（%s）不符，未更新 Tag。請用 Nexus 選單 2 確認專案名稱，或用 last-good 取代 Project_Registry.json。 | The Registry's project name (%s) does not match the current project (%s); no Tags were updated. Check the project name in Nexus menu 2, or replace Project_Registry.json with last-good. |
+| `infuser.042` | 有兩頁的圖框編號相同（常見於直接複製頁面），未更新 Index。請先跑 Layout ID。 | Two pages share the same title-block ID (usually from copying a page); Index Tags were not updated. Run Layout ID first. |
+| `infuser.043` | 綁定的目標頁已不在，未更新。請重新用 Index 綁定。 | The bound target page no longer exists; nothing was updated. Rebind with Index. |
 
 ## Nexus 寫入／檢核 Metadata
 
