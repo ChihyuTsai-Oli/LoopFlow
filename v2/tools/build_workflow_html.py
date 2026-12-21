@@ -478,7 +478,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(page, encoding="utf-8", newline="\n")
+    with open(str(args.out), "w", encoding="utf-8", newline="\n") as handle:  # Python 3.9 的 write_text 沒有 newline
+        handle.write(page)
     print("已產生 %s（%d bytes）" % (args.out.name, len(page.encode("utf-8"))))
     return 0
 
