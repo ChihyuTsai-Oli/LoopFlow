@@ -1631,6 +1631,30 @@
     "zh-TW": "Registry 在檢核後已被更新（檢核時 revision %s，現在 %s），未發布。可能是另一台電腦或另一個 Rhino 剛發布過；同一時間請只由一台電腦發布。請等雲端同步結束，重新跑 Nexus 選單 6 檢核後再發布。",
     "en": "The Registry was updated after Verify (revision %s at Verify, %s now). Nothing was published. Another computer or Rhino session may have just published; publish from only one computer at a time. Wait for cloud sync to finish, run Nexus menu 6 Verify again, then publish."
   },
+  "registry.059": {
+    "zh-TW": "這次要發布的物件是 0 件，但正式 Registry 原本有 %s 件，已停止；正式檔與備份都沒有變動。來源檔：%s。請確認是在 3D 主模型發布，不是在純出圖檔。",
+    "en": "This publication has 0 objects, but the primary Registry had %s. Operation stopped; neither the primary file nor the backup was changed. Source file: %s. Make sure you are publishing from the 3D main model, not a drawing-only file."
+  },
+  "registry.060": {
+    "zh-TW": "這次發布會讓原有物件消失 %s 件（原有 %s 件的 %s%%）。",
+    "en": "This publication would remove %s existing objects (out of %s, %s%%)."
+  },
+  "registry.061": {
+    "zh-TW": "已取消發布；正式檔與備份都沒有變動。",
+    "en": "Publishing cancelled. Neither the primary file nor the backup was changed."
+  },
+  "registry.062": {
+    "zh-TW": "確認期間 Registry 已被更新（確認時 revision %s，現在 %s），未發布。請重新跑 Nexus 選單 6 檢核後再發布。",
+    "en": "The Registry was updated while you were confirming (revision %s when confirmed, %s now). Nothing was published. Run Nexus menu 6 Verify again, then publish."
+  },
+  "registry.063": {
+    "zh-TW": "新增 %s、保留 %s、移除 %s 件（來源檔：%s）。",
+    "en": "Added %s, kept %s, removed %s objects (source file: %s)."
+  },
+  "registry.064": {
+    "zh-TW": "確定要繼續發布嗎？",
+    "en": "Continue publishing?"
+  },
   "duplicate_layout.001": {
     "zh-TW": "要複製幾份？",
     "en": "How many copies?"

@@ -246,6 +246,106 @@ class SharedValidationTests(unittest.TestCase):
             self.assertEqual(result.blocking, ("project_id_mismatch",))
 
 
+def _uuids(count):
+    import uuid
+
+    return [str(uuid.uuid4()) for _ in range(count)]
+
+
+def _payload_with(ids):
+    return _min_payload(types=[_type_row()], objects=[_object_row(object_id=item) for item in ids])
+
+
+class ObjectChangeTests(unittest.TestCase):
+    """fc-02：清空停止、原有 UUID 消失 50% 以上要確認、其他顯示件數。"""
+
+    def _rev_and_count(self, path):
+        data = read_json(path).details["payload"]
+        return data["registry_revision"], len(data["objects"])
+
+    def test_zero_objects_after_objects_stops_and_keeps_files(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self.assertTrue(_publish(info, _payload_with(_uuids(3))).ok)
+            official = info["registry"].read_bytes()
+            good = info["last_good"].read_bytes()
+            for _ in range(2):
+                result = _publish(info, _payload_with([]))
+                self.assertFalse(result.ok)
+                self.assertEqual(result.blocking, ("objects_emptied",))
+                self.assertIn("model.3dm", result.message)
+            self.assertEqual(info["registry"].read_bytes(), official)
+            self.assertEqual(info["last_good"].read_bytes(), good)
+            self.assertEqual(self._rev_and_count(info["registry"]), (1, 3))
+            self.assertFalse(info["lock"].exists())
+            self.assertFalse(info["pending"].exists())
+
+    def test_replacing_most_objects_needs_confirmation(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            old = _uuids(1000)
+            self.assertTrue(_publish(info, _payload_with(old)).ok)
+            new = old[:200] + _uuids(800)
+            official = info["registry"].read_bytes()
+            asked = []
+            declined = _publish(info, _payload_with(new), confirm_changes=lambda summary: asked.append(summary) or False)
+            self.assertFalse(declined.ok)
+            self.assertEqual(declined.status, "cancelled")
+            self.assertEqual(info["registry"].read_bytes(), official)
+            self.assertEqual(len(asked), 1)
+            self.assertEqual(
+                (asked[0]["added"], asked[0]["kept"], asked[0]["removed"], asked[0]["previous"]),
+                (800, 200, 800, 1000),
+            )
+            self.assertEqual(asked[0]["source"], "model.3dm")
+            no_callback = _publish(info, _payload_with(new))
+            self.assertFalse(no_callback.ok)
+            self.assertEqual(no_callback.blocking, ("mass_removal_needs_confirmation",))
+            self.assertEqual(info["registry"].read_bytes(), official)
+            accepted = _publish(info, _payload_with(new), confirm_changes=lambda summary: True)
+            self.assertTrue(accepted.ok, accepted.message)
+            self.assertEqual(self._rev_and_count(info["registry"]), (2, 1000))
+            self.assertEqual(self._rev_and_count(info["last_good"]), (1, 1000))
+
+    def test_revision_change_during_confirmation_stops(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self.assertTrue(_publish(info, _payload_with(_uuids(4))).ok)
+
+            def _someone_publishes(_summary):
+                self.assertTrue(_publish(info, _payload_with(_uuids(4)), confirm_changes=lambda s: True).ok)
+                return True
+
+            result = _publish(info, _payload_with(_uuids(4)), confirm_changes=_someone_publishes)
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_changed_since_confirm",))
+            self.assertEqual(self._rev_and_count(info["registry"])[0], 2)
+
+    def test_small_change_reports_counts(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            old = _uuids(4)
+            self.assertTrue(_publish(info, _payload_with(old)).ok)
+            asked = []
+            result = _publish(
+                info,
+                _payload_with(old[:3] + _uuids(2)),
+                confirm_changes=lambda summary: asked.append(summary) or True,
+            )
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(asked, [])
+            changes = result.details["changes"]
+            self.assertEqual((changes["added"], changes["kept"], changes["removed"]), (2, 3, 1))
+            self.assertIn("model.3dm", result.message)
+
+    def test_first_publish_has_no_removed_objects(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            result = _publish(info, _payload_with(_uuids(2)))
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(result.details["changes"]["added"], 2)
+
+
 class PublishTests(unittest.TestCase):
     def test_missing_document_path_does_not_create_files(self):
         before = set(Path(tempfile.gettempdir()).iterdir())

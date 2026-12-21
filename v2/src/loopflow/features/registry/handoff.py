@@ -22,6 +22,14 @@ from loopflow.features.model_data.identity_map import (
 COMMAND_ID = "LF_Publish_Exchange"
 
 
+def _ask_confirm_changes(summary: dict) -> bool:
+    """原有物件大量消失：列出件數與來源檔，問使用者是否繼續。無 Rhino 時回 False。"""
+    from loopflow.features.registry.publisher import mass_removal_question
+    from loopflow.platform.rhino.prompts import ask_yes_no
+
+    return ask_yes_no(mass_removal_question(summary))
+
+
 def _ask_release_foreign_lock(owner: dict) -> bool:
     """另一台電腦留下的舊 lock：問使用者是否解除。無 Rhino 時回 False。"""
     from loopflow.platform.rhino.prompts import ask_yes_no
@@ -45,6 +53,7 @@ def publish_from_session(
     command_id: str = COMMAND_ID,
     show_message: Optional[Callable[[str], None]] = None,
     confirm_foreign_lock: Optional[Callable[[dict], bool]] = None,
+    confirm_changes: Optional[Callable[[dict], bool]] = None,
 ) -> results.Result:
     """全案 Verify 通過才發布。局部選取不得宣告可發布。"""
 
@@ -126,6 +135,7 @@ def publish_from_session(
             confirm_foreign_lock=confirm_foreign_lock if callable(confirm_foreign_lock) else _ask_release_foreign_lock,
             expected_revision=verified_revision,
             prepare_payload=with_identity_map,
+            confirm_changes=confirm_changes if callable(confirm_changes) else _ask_confirm_changes,
         )
         details = dict(written.details or {})
         details["publish_ready"] = bool(written.ok)
@@ -180,6 +190,7 @@ def run_publish_exchange(
     show_message: Optional[Callable[[str], None]] = None,
     command_id: str = COMMAND_ID,
     confirm_foreign_lock: Optional[Callable[[dict], bool]] = None,
+    confirm_changes: Optional[Callable[[dict], bool]] = None,
 ) -> results.Result:
     """獨立發布指令：先開案檢查，再走既有發布。"""
     from loopflow.features.project.console import run_open_check
@@ -196,5 +207,6 @@ def run_publish_exchange(
         command_id=command_id,
         show_message=show_message,
         confirm_foreign_lock=confirm_foreign_lock,
+        confirm_changes=confirm_changes,
     )
 

@@ -328,6 +328,26 @@ class PublishHandoffTests(unittest.TestCase):
             self.assertIn(uuid_a, payload["extension"]["identity_map_v1"]["used_uuids"])
             self.assertIn(uuid_a, payload["extension"]["identity_map_v1"]["pairs"].values())
 
+    def test_drawing_only_file_publishing_twice_keeps_registry_counts(self):
+        """fc-02：純出圖檔連續發布兩次，正式檔與備份的件數都不變。"""
+        catalog = _catalog(_row())
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx02-") as raw:
+            model = _session(raw)
+            _add_space(model)
+            _add_wall(model)
+            _apply(model, catalog)
+            self.assertTrue(publish_from_session(model, catalog=catalog, show_message=lambda _msg: None).ok)
+            folder = _registry_folder(raw)
+            official = (folder / "Project_Registry.json").read_bytes()
+            good = (folder / "Project_Registry.last-good.json").read_bytes()
+            drawing = _session(raw)
+            for _ in range(2):
+                result = publish_from_session(drawing, catalog=catalog, show_message=lambda _msg: None)
+                self.assertFalse(result.ok)
+                self.assertEqual(result.blocking, ("objects_emptied",))
+            self.assertEqual((folder / "Project_Registry.json").read_bytes(), official)
+            self.assertEqual((folder / "Project_Registry.last-good.json").read_bytes(), good)
+
     def test_identity_map_is_rebuilt_from_registry_read_under_lock(self):
         """取得鎖後才讀身分對照：pending 內容沿用鎖內讀到的歷史 UUID。"""
         from unittest import mock

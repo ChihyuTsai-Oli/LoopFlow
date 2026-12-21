@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
 from loopflow.features.registry import schema
+from loopflow.features.registry.changes import KIND_EMPTIED, KIND_MASS_REMOVAL, summarize_changes
 from loopflow.features.registry.lock import acquire_lock, release_lock
 from loopflow.features.registry.validate import validate_payload
 from loopflow.foundation import atomic_io, results
@@ -42,6 +43,59 @@ def _prepare_payload(payload: Mapping, current: Optional[Mapping]) -> dict:
     if not isinstance(body.get("extension"), dict):
         body["extension"] = {}
     return body
+
+
+def _change_text(summary: Mapping) -> str:
+    return t("registry.063") % (
+        summary.get("added", 0),
+        summary.get("kept", 0),
+        summary.get("removed", 0),
+        summary.get("source") or "?",
+    )
+
+
+def _change_gate(summary: Mapping, command_id: str) -> Optional[results.Result]:
+    """清空 → 停止；大量消失 → 需要確認。正常變動回 None。"""
+    if summary["kind"] == KIND_EMPTIED:
+        return results.blocked(
+            "publish_registry",
+            t("registry.059") % (summary["previous"], summary.get("source") or "?"),
+            blocking=("objects_emptied",),
+            command_id=command_id,
+            details={"changes": dict(summary)},
+        )
+    if summary["kind"] == KIND_MASS_REMOVAL:
+        return results.blocked(
+            "publish_registry",
+            t("registry.060") % (summary["removed"], summary["previous"], summary["removed_percent"])
+            + " "
+            + _change_text(summary),
+            blocking=("mass_removal_needs_confirmation",),
+            command_id=command_id,
+            details={"changes": dict(summary)},
+        )
+    return None
+
+
+def _changed_since_verify(expected: int, current: int, command_id: str) -> results.Result:
+    return results.blocked(
+        "read_registry",
+        t("registry.058") % (expected, current),
+        blocking=("registry_changed_since_verify",),
+        command_id=command_id,
+        details={"verified_revision": expected, "registry_revision": current},
+    )
+
+
+def mass_removal_question(summary: Mapping) -> str:
+    """大量消失時給使用者看的確認句。"""
+    return (
+        t("registry.060") % (summary["removed"], summary["previous"], summary["removed_percent"])
+        + " "
+        + _change_text(summary)
+        + " "
+        + t("registry.064")
+    )
 
 
 def _is_sharing_violation(exc: OSError) -> bool:
@@ -93,6 +147,7 @@ def publish_registry(
     confirm_foreign_lock: Optional[Callable[[dict], bool]] = None,
     expected_revision: Optional[int] = None,
     prepare_payload: Optional[Callable[[Optional[dict]], object]] = None,
+    confirm_changes: Optional[Callable[[dict], bool]] = None,
 ) -> results.Result:
     """寫入 <3dm 資料夾>/_LoopFlow_Config/loopflow/<專案名稱>/ 的正式 Registry。失敗不刪正式檔，保留 last-good。"""
     if not isinstance(payload, Mapping):
@@ -118,6 +173,36 @@ def publish_registry(
     lock_path = Path(resolved.details["lock"])
     pending = Path(resolved.details["pending"])
     last_good = Path(resolved.details["last_good"])
+    source = Path(str(document_path or "")).name
+
+    # 決定 B：先比對原有與這次的物件。確認視窗在取得鎖之前，避免持鎖等使用者。
+    confirmed_revision = None
+    if official.exists():
+        early = atomic_io.read_json(official)
+        early_payload = early.details["payload"] if early.ok else None
+        usable = (
+            early_payload is not None
+            and validate_payload(early_payload).ok
+            and str(early_payload.get("project_id") or "") == project_id
+        )
+        if usable:
+            early_revision = int(early_payload.get("registry_revision") or 0)
+            if expected_revision is not None and early_revision != int(expected_revision):
+                return _changed_since_verify(expected_revision, early_revision, command_id)
+            summary = summarize_changes(early_payload, payload, source=source)
+            stopped = _change_gate(summary, command_id)
+            if stopped is not None and summary["kind"] == KIND_MASS_REMOVAL and callable(confirm_changes):
+                if not confirm_changes(dict(summary)):
+                    return results.cancelled(
+                        "publish_registry",
+                        t("registry.061"),
+                        command_id=command_id,
+                        details={"changes": summary},
+                    )
+                stopped = None
+                confirmed_revision = early_revision
+            if stopped is not None:
+                return stopped
 
     try:
         folder.mkdir(parents=True, exist_ok=True)
@@ -190,12 +275,15 @@ def publish_registry(
         current_revision = int(current.get("registry_revision") or 0) if current else 0
         if expected_revision is not None and current_revision != int(expected_revision):
             # 檢核後 Registry 已被別人發布：用舊檢核結果寫入會蓋掉對方的身分紀錄。
+            return _changed_since_verify(expected_revision, current_revision, command_id)
+        if confirmed_revision is not None and current_revision != confirmed_revision:
+            # 使用者確認後、寫入前再核對一次：版次變了就不用舊的確認結果寫入。
             return results.blocked(
                 "read_registry",
-                t("registry.058") % (expected_revision, current_revision),
-                blocking=("registry_changed_since_verify",),
+                t("registry.062") % (confirmed_revision, current_revision),
+                blocking=("registry_changed_since_confirm",),
                 command_id=command_id,
-                details={"verified_revision": expected_revision, "registry_revision": current_revision},
+                details={"confirmed_revision": confirmed_revision, "registry_revision": current_revision},
             )
         if callable(prepare_payload):
             prepared = prepare_payload(copy.deepcopy(current) if current is not None else None)
@@ -204,6 +292,11 @@ def publish_registry(
                     return prepared
             elif isinstance(prepared, Mapping):
                 payload = prepared
+        changes = summarize_changes(current, payload, source=source)
+        if not (changes["kind"] == KIND_MASS_REMOVAL and confirmed_revision is not None):
+            stopped = _change_gate(changes, command_id)
+            if stopped is not None:
+                return stopped
 
         body = _prepare_payload(payload, current)
         checked = validate_payload(body)
@@ -280,24 +373,26 @@ def publish_registry(
             if not copied.ok:
                 return results.ok_with_warnings(
                     "publish_registry",
-                    t("registry.024") % body["registry_revision"],
+                    t("registry.024") % body["registry_revision"] + " " + _change_text(changes),
                     ("last_good_copy_failed",),
                     command_id=command_id,
                     details={
                         "filename": official.name,
                         "registry_revision": body["registry_revision"],
                         "path": str(official),
+                        "changes": changes,
                     },
                 )
         return results.ok(
             "publish_registry",
-            t("registry.015") % body["registry_revision"],
+            t("registry.015") % body["registry_revision"] + " " + _change_text(changes),
             command_id=command_id,
             details={
                 "filename": official.name,
                 "registry_revision": body["registry_revision"],
                 "path": str(official),
                 "last_good": str(last_good),
+                "changes": changes,
             },
         )
     except Exception as exc:
