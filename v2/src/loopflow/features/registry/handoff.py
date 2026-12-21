@@ -23,11 +23,11 @@ COMMAND_ID = "LF_Publish_Exchange"
 
 
 def _ask_confirm_changes(summary: dict) -> bool:
-    """原有物件大量消失：列出件數與來源檔，問使用者是否繼續。無 Rhino 時回 False。"""
-    from loopflow.features.registry.publisher import mass_removal_question
+    """原有物件大量消失或發布來源改名：列出件數與來源檔，問使用者是否繼續。無 Rhino 時回 False。"""
+    from loopflow.features.registry.publisher import change_question
     from loopflow.platform.rhino.prompts import ask_yes_no
 
-    return ask_yes_no(mass_removal_question(summary))
+    return ask_yes_no(change_question(summary))
 
 
 def _ask_release_foreign_lock(owner: dict) -> bool:

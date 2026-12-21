@@ -346,6 +346,98 @@ class ObjectChangeTests(unittest.TestCase):
             self.assertEqual(result.details["changes"]["added"], 2)
 
 
+class PublishSourceTests(unittest.TestCase):
+    """fc-03：發布來源記在 extension；來源改變且原有 UUID 消失 50% 以上就停止。"""
+
+    @staticmethod
+    def _source(path):
+        return read_json(path).details["payload"]["extension"].get("publish_source_v1")
+
+    def _doc(self, info, name):
+        return str(info["root"] / name)
+
+    def test_first_publish_records_source_filename(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self.assertTrue(_publish(info, _payload_with(_uuids(2))).ok)
+            self.assertEqual(self._source(info["registry"]), {"filename": "model.3dm"})
+
+    def test_other_3d_file_in_same_folder_cannot_silently_overwrite(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            ids_a = _uuids(5)
+            self.assertTrue(_publish(info, _payload_with(ids_a), document_path=self._doc(info, "A.3dm")).ok)
+            before = info["registry"].read_bytes()
+            asked = []
+            result = _publish(
+                info,
+                _payload_with(_uuids(5)),
+                document_path=self._doc(info, "B.3dm"),
+                confirm_changes=lambda summary: asked.append(summary) or True,
+            )
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("publish_source_changed",))
+            self.assertEqual(asked, [])
+            self.assertIn("A.3dm", result.message)
+            self.assertIn("B.3dm", result.message)
+            self.assertIn(ids_a[0], result.message)
+            self.assertEqual(sorted(result.details["changes"]["removed_ids"]), sorted(ids_a))
+            self.assertEqual(info["registry"].read_bytes(), before)
+            again = _publish(info, _payload_with(ids_a), document_path=self._doc(info, "A.3dm"))
+            self.assertTrue(again.ok, again.message)
+
+    def test_save_as_main_model_continues_after_confirmation(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            ids = _uuids(4)
+            self.assertTrue(_publish(info, _payload_with(ids), document_path=self._doc(info, "A.3dm")).ok)
+            before = info["registry"].read_bytes()
+            new_doc = self._doc(info, "A_v2.3dm")
+            no_callback = _publish(info, _payload_with(ids), document_path=new_doc)
+            self.assertFalse(no_callback.ok)
+            self.assertEqual(no_callback.blocking, ("publish_source_needs_confirmation",))
+            declined = _publish(info, _payload_with(ids), document_path=new_doc, confirm_changes=lambda s: False)
+            self.assertEqual(declined.status, "cancelled")
+            self.assertEqual(info["registry"].read_bytes(), before)
+            asked = []
+            accepted = _publish(
+                info,
+                _payload_with(ids),
+                document_path=new_doc,
+                confirm_changes=lambda summary: asked.append(summary) or True,
+            )
+            self.assertTrue(accepted.ok, accepted.message)
+            self.assertEqual(asked[0]["kind"], "source_renamed")
+            self.assertEqual((asked[0]["previous_source"], asked[0]["source"]), ("A.3dm", "A_v2.3dm"))
+            data = read_json(info["registry"]).details["payload"]
+            self.assertEqual(data["registry_revision"], 2)
+            self.assertEqual(data["extension"]["publish_source_v1"], {"filename": "A_v2.3dm"})
+            follow = _publish(info, _payload_with(ids), document_path=new_doc)
+            self.assertTrue(follow.ok, follow.message)
+
+    def test_registry_without_source_record_uses_object_match(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            ids = _uuids(4)
+            info["folder"].mkdir(parents=True)
+            info["registry"].write_text(json.dumps(_payload_with(ids)), encoding="utf-8")
+            other = _publish(info, _payload_with(_uuids(4)), document_path=self._doc(info, "B.3dm"),
+                             confirm_changes=lambda s: True)
+            self.assertFalse(other.ok)
+            self.assertEqual(other.blocking, ("publish_source_changed",))
+            asked = []
+            same = _publish(info, _payload_with(ids), document_path=self._doc(info, "A.3dm"),
+                            confirm_changes=lambda s: asked.append(s) or True)
+            self.assertTrue(same.ok, same.message)
+            self.assertEqual(asked, [])
+            self.assertEqual(self._source(info["registry"]), {"filename": "A.3dm"})
+
+    def test_invalid_source_record_is_blocked(self):
+        bad = _min_payload(extension={"publish_source_v1": {"filename": 5}})
+        self.assertFalse(validate_payload(bad).ok)
+        self.assertEqual(validate_payload(bad).blocking, ("invalid_publish_source",))
+
+
 class PublishTests(unittest.TestCase):
     def test_missing_document_path_does_not_create_files(self):
         before = set(Path(tempfile.gettempdir()).iterdir())

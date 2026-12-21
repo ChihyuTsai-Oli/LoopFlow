@@ -493,6 +493,11 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.062` | 確認期間 Registry 已被更新（確認時 revision %s，現在 %s），未發布。請重新跑 Nexus 選單 6 檢核後再發布。 | The Registry was updated while you were confirming (revision %s when confirmed, %s now). Nothing was published. Run Nexus menu 6 Verify again, then publish. |
 | `registry.063` | 新增 %s、保留 %s、移除 %s 件（來源檔：%s）。 | Added %s, kept %s, removed %s objects (source file: %s). |
 | `registry.064` | 確定要繼續發布嗎？ | Continue publishing? |
+| `registry.065` | 發布來源與上次不同（上次 %s，這次 %s），而且原有物件會消失 %s 件（原有 %s 件），已停止；正式檔與備份都沒有變動。會消失的物件：%s。一個專案只由一份 3D 主模型發布：請改在原主模型發布；要移交主模型時，請用原主模型「另存新檔」後再發布（複製貼上到新檔會換掉物件編號）。 | The publishing source differs from last time (last: %s, now: %s), and %s existing objects would disappear (out of %s). Operation stopped; neither the primary file nor the backup was changed. Objects that would disappear: %s. A project is published from only one 3D main model: publish from the original main model. To hand the main model over, use Save As on the original model and publish from the new file (copying and pasting into a new file changes the object IDs). |
+| `registry.066` | 發布來源從 %s 改成 %s，物件仍相符（改檔名、另存新檔或移交主模型）。繼續就更新來源紀錄，版次與身分對照都延續。 | The publishing source changed from %s to %s, and the objects still match (renamed, saved as, or handed over). Continuing updates the source record; the revision and identity map carry over. |
+| `registry.067` | （未記錄） | (not recorded) |
+| `registry.068` | …等，另有 %s 件 | … and %s more |
+| `registry.069` | extension 的 publish_source_v1 格式無效。 | extension.publish_source_v1 is invalid. |
 
 ## Duplicate Layout
 

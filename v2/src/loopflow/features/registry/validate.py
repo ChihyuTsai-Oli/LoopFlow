@@ -6,6 +6,7 @@ import re
 from typing import Mapping, Sequence
 
 from loopflow.features.registry import schema
+from loopflow.features.registry.changes import SOURCE_KEY
 from loopflow.foundation import results
 from loopflow.foundation.paths import normalize_project_id
 from loopflow.foundation.version import check_schema
@@ -223,6 +224,17 @@ def validate_payload(payload) -> results.Result:
         space_id = item.get("space_id")
         if space_id != schema.RESERVED_SPACE_ID and not UUID_V4_RE.match(str(space_id or "")):
             return _blocked("invalid_space_id", t("registry.048") % index)
+
+    source_record = payload["extension"].get(SOURCE_KEY)
+    if source_record is not None:
+        name = source_record.get("filename") if isinstance(source_record, dict) else None
+        if (
+            not isinstance(source_record, dict)
+            or set(source_record) != {"filename"}
+            or not isinstance(name, str)
+            or not name.strip()
+        ):
+            return _blocked("invalid_publish_source", t("registry.069"))
 
     identity_map = payload["extension"].get("identity_map_v1")
     if identity_map is not None:

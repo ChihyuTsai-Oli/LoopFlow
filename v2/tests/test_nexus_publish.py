@@ -348,6 +348,31 @@ class PublishHandoffTests(unittest.TestCase):
             self.assertEqual((folder / "Project_Registry.json").read_bytes(), official)
             self.assertEqual((folder / "Project_Registry.last-good.json").read_bytes(), good)
 
+    def test_main_model_save_as_continues_publishing(self):
+        """fc-03：主模型另存新檔後，確認即可接續發布；版次與身分對照延續。"""
+        catalog = _catalog(_row())
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx03-") as raw:
+            session = _session(raw)
+            _add_space(session)
+            _add_wall(session)
+            _apply(session, catalog)
+            self.assertTrue(publish_from_session(session, catalog=catalog, show_message=lambda _msg: None).ok)
+            wall_uuid = session.get_object_user_text("wall", OBJECT_ID_KEY)
+            session.set_document_path(str(Path(raw) / "project_v2.3dm"))
+            asked = []
+            result = publish_from_session(
+                session,
+                catalog=catalog,
+                show_message=lambda _msg: None,
+                confirm_changes=lambda summary: asked.append(summary["kind"]) or True,
+            )
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(asked, ["source_renamed"])
+            payload = read_json(_registry_folder(raw) / "Project_Registry.json").details["payload"]
+            self.assertEqual(payload["registry_revision"], 2)
+            self.assertEqual(payload["extension"]["publish_source_v1"], {"filename": "project_v2.3dm"})
+            self.assertEqual(payload["extension"]["identity_map_v1"]["pairs"], {"wall": wall_uuid})
+
     def test_identity_map_is_rebuilt_from_registry_read_under_lock(self):
         """取得鎖後才讀身分對照：pending 內容沿用鎖內讀到的歷史 UUID。"""
         from unittest import mock

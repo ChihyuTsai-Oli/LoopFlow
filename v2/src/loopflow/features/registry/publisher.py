@@ -11,7 +11,15 @@ from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
 from loopflow.features.registry import schema
-from loopflow.features.registry.changes import KIND_EMPTIED, KIND_MASS_REMOVAL, summarize_changes
+from loopflow.features.registry.changes import (
+    CONFIRM_KINDS,
+    KIND_EMPTIED,
+    KIND_MASS_REMOVAL,
+    KIND_SOURCE_CHANGED,
+    KIND_SOURCE_RENAMED,
+    SOURCE_KEY,
+    summarize_changes,
+)
 from loopflow.features.registry.lock import acquire_lock, release_lock
 from loopflow.features.registry.validate import validate_payload
 from loopflow.foundation import atomic_io, results
@@ -54,27 +62,60 @@ def _change_text(summary: Mapping) -> str:
     )
 
 
-def _change_gate(summary: Mapping, command_id: str) -> Optional[results.Result]:
-    """清空 → 停止；大量消失 → 需要確認。正常變動回 None。"""
-    if summary["kind"] == KIND_EMPTIED:
-        return results.blocked(
-            "publish_registry",
-            t("registry.059") % (summary["previous"], summary.get("source") or "?"),
-            blocking=("objects_emptied",),
-            command_id=command_id,
-            details={"changes": dict(summary)},
+def _removed_list(summary: Mapping, limit: int = 10) -> str:
+    ids = list(summary.get("removed_ids") or ())
+    text = ", ".join(ids[:limit])
+    if len(ids) > limit:
+        text += t("registry.068") % (len(ids) - limit)
+    return text
+
+
+def _change_message(summary: Mapping) -> str:
+    """停止或確認時給使用者看的說明（不含最後的問句）。"""
+    kind = summary["kind"]
+    if kind == KIND_EMPTIED:
+        return t("registry.059") % (summary["previous"], summary.get("source") or "?")
+    if kind == KIND_SOURCE_CHANGED:
+        return t("registry.065") % (
+            summary.get("previous_source") or t("registry.067"),
+            summary.get("source") or "?",
+            summary["removed"],
+            summary["previous"],
+            _removed_list(summary),
         )
-    if summary["kind"] == KIND_MASS_REMOVAL:
-        return results.blocked(
-            "publish_registry",
-            t("registry.060") % (summary["removed"], summary["previous"], summary["removed_percent"])
+    if kind == KIND_SOURCE_RENAMED:
+        return (
+            t("registry.066") % (summary.get("previous_source") or "?", summary.get("source") or "?")
             + " "
-            + _change_text(summary),
-            blocking=("mass_removal_needs_confirmation",),
-            command_id=command_id,
-            details={"changes": dict(summary)},
+            + _change_text(summary)
         )
-    return None
+    return (
+        t("registry.060") % (summary["removed"], summary["previous"], summary["removed_percent"])
+        + " "
+        + _change_text(summary)
+    )
+
+
+_GATE_REASONS = {
+    KIND_EMPTIED: "objects_emptied",
+    KIND_SOURCE_CHANGED: "publish_source_changed",
+    KIND_MASS_REMOVAL: "mass_removal_needs_confirmation",
+    KIND_SOURCE_RENAMED: "publish_source_needs_confirmation",
+}
+
+
+def _change_gate(summary: Mapping, command_id: str) -> Optional[results.Result]:
+    """清空或換來源 → 停止；大量消失或來源改名 → 需要確認。正常變動回 None。"""
+    reason = _GATE_REASONS.get(summary["kind"])
+    if reason is None:
+        return None
+    return results.blocked(
+        "publish_registry",
+        _change_message(summary),
+        blocking=(reason,),
+        command_id=command_id,
+        details={"changes": dict(summary)},
+    )
 
 
 def _changed_since_verify(expected: int, current: int, command_id: str) -> results.Result:
@@ -87,15 +128,9 @@ def _changed_since_verify(expected: int, current: int, command_id: str) -> resul
     )
 
 
-def mass_removal_question(summary: Mapping) -> str:
-    """大量消失時給使用者看的確認句。"""
-    return (
-        t("registry.060") % (summary["removed"], summary["previous"], summary["removed_percent"])
-        + " "
-        + _change_text(summary)
-        + " "
-        + t("registry.064")
-    )
+def change_question(summary: Mapping) -> str:
+    """大量消失或來源改名時給使用者看的確認句。"""
+    return _change_message(summary) + " " + t("registry.064")
 
 
 def _is_sharing_violation(exc: OSError) -> bool:
@@ -177,6 +212,7 @@ def publish_registry(
 
     # 決定 B：先比對原有與這次的物件。確認視窗在取得鎖之前，避免持鎖等使用者。
     confirmed_revision = None
+    confirmed_kind = None
     if official.exists():
         early = atomic_io.read_json(official)
         early_payload = early.details["payload"] if early.ok else None
@@ -191,7 +227,7 @@ def publish_registry(
                 return _changed_since_verify(expected_revision, early_revision, command_id)
             summary = summarize_changes(early_payload, payload, source=source)
             stopped = _change_gate(summary, command_id)
-            if stopped is not None and summary["kind"] == KIND_MASS_REMOVAL and callable(confirm_changes):
+            if stopped is not None and summary["kind"] in CONFIRM_KINDS and callable(confirm_changes):
                 if not confirm_changes(dict(summary)):
                     return results.cancelled(
                         "publish_registry",
@@ -201,6 +237,7 @@ def publish_registry(
                     )
                 stopped = None
                 confirmed_revision = early_revision
+                confirmed_kind = summary["kind"]
             if stopped is not None:
                 return stopped
 
@@ -293,12 +330,14 @@ def publish_registry(
             elif isinstance(prepared, Mapping):
                 payload = prepared
         changes = summarize_changes(current, payload, source=source)
-        if not (changes["kind"] == KIND_MASS_REMOVAL and confirmed_revision is not None):
+        if not (changes["kind"] == confirmed_kind and confirmed_revision is not None):
             stopped = _change_gate(changes, command_id)
             if stopped is not None:
                 return stopped
 
         body = _prepare_payload(payload, current)
+        if source:
+            body["extension"][SOURCE_KEY] = {"filename": source}
         checked = validate_payload(body)
         if not checked.ok:
             return checked
