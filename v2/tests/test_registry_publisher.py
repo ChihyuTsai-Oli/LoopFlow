@@ -458,6 +458,91 @@ class PublishSourceTests(unittest.TestCase):
         self.assertEqual(validate_payload(bad).blocking, ("invalid_publish_source",))
 
 
+class NextStepMessageTests(unittest.TestCase):
+    """流程停止時，訊息要說明下一步怎麼做（2026-12-21 使用者要求）。"""
+
+    def test_lock_held_by_running_rhino_says_what_to_do(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            info["folder"].mkdir(parents=True)
+            acquire_lock(info["lock"], pid=9999, host="test-host", pid_alive=lambda pid: True)
+            result = _publish(info, pid=1000, host="test-host", pid_alive=lambda pid: True)
+            self.assertEqual(result.blocking, ("registry_locked",))
+            self.assertIn("等它發布完成", result.message)
+
+    def test_invalid_new_data_says_run_nexus(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            result = _publish(info, _min_payload(spaces=[]))
+            self.assertEqual(result.blocking, ("missing_ext_space",))
+            self.assertIn("spaces[]", result.message)
+            self.assertIn("選單 6 檢核", result.message)
+
+    def test_project_mismatch_on_publish_says_how_to_restore(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            info["folder"].mkdir(parents=True)
+            info["registry"].write_text(json.dumps(_min_payload(project_id="別的專案")), encoding="utf-8")
+            result = _publish(info)
+            self.assertEqual(result.blocking, ("project_id_mismatch",))
+            self.assertIn("last-good", result.message)
+
+    def test_other_replace_failure_says_retry(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self.assertTrue(_publish(info).ok)
+
+            def _fail(_src, _dest):
+                raise OSError("disk full")
+
+            result = _publish(info, replace=_fail)
+            self.assertIn("沒有變動", result.message)
+            self.assertIn("再發布一次", result.message)
+
+    def test_unreadable_official_says_how_to_restore(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            info["folder"].mkdir(parents=True)
+            info["registry"].write_text("{not json", encoding="utf-8")
+            result = _publish(info)
+            self.assertEqual(result.stage, "read_registry")
+            self.assertIn("last-good", result.message)
+
+    def test_reader_invalid_registry_says_how_to_restore(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            info["folder"].mkdir(parents=True)
+            info["registry"].write_text(json.dumps(_min_payload(schema_version=999)), encoding="utf-8")
+            result = load_published_registry(PROJECT_ID, document_path=info["document_path"])
+            self.assertFalse(result.ok)
+            self.assertIn("last-good", result.message)
+
+    def test_reader_unreadable_and_mismatch_say_what_to_do(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            info["folder"].mkdir(parents=True)
+            info["registry"].write_text("{not json", encoding="utf-8")
+            broken = load_published_registry(PROJECT_ID, document_path=info["document_path"])
+            self.assertIn("last-good", broken.message)
+            info["registry"].write_text(json.dumps(_min_payload(project_id="別的專案")), encoding="utf-8")
+            other = load_published_registry(PROJECT_ID, document_path=info["document_path"])
+            self.assertIn("last-good", other.message)
+
+    def test_owner_change_says_wait(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            lock_path = Path(raw) / "Project_Registry.lock"
+            acquire_lock(lock_path, pid=7, host="pc-a", pid_alive=lambda pid: True)
+            result = acquire_lock(
+                lock_path,
+                pid=8,
+                host="pc-b",
+                pid_alive=lambda pid: True,
+                release_owner={"pid": 1, "host": "pc-c"},
+            )
+            self.assertEqual(result.blocking, ("registry_lock_owner_changed",))
+            self.assertIn("等它完成", result.message)
+
+
 class PublishTests(unittest.TestCase):
     def test_missing_document_path_does_not_create_files(self):
         before = set(Path(tempfile.gettempdir()).iterdir())

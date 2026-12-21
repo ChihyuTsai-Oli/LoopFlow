@@ -127,6 +127,17 @@ def _change_gate(summary: Mapping, command_id: str) -> Optional[results.Result]:
     )
 
 
+def _invalid_new_data(checked: results.Result, command_id: str) -> results.Result:
+    """這次的資料沒過驗證：保留原因與 blocking，補上下一步。"""
+    return results.blocked(
+        checked.stage or "validate_registry",
+        t("registry.072") % checked.message,
+        blocking=checked.blocking or ("invalid_registry",),
+        command_id=command_id,
+        details=dict(checked.details or {}),
+    )
+
+
 def _changed_since_verify(expected: int, current: int, command_id: str) -> results.Result:
     return results.blocked(
         "read_registry",
@@ -287,6 +298,7 @@ def publish_registry(
         return locked
 
     published = False
+    body = None
     keep_pending = False
     try:
         current = None
@@ -349,7 +361,7 @@ def publish_registry(
             body["extension"][SOURCE_KEY] = {"filename": source}
         checked = validate_payload(body)
         if not checked.ok:
-            return checked
+            return _invalid_new_data(checked, command_id)
 
         written = atomic_io.write_json_atomic(pending, body)
         if not written.ok:
@@ -367,7 +379,7 @@ def publish_registry(
             )
         rechecked = validate_payload(from_disk.details["payload"])
         if not rechecked.ok:
-            return rechecked
+            return _invalid_new_data(rechecked, command_id)
         if callable(after_pending):
             after_pending(pending)
 
@@ -444,11 +456,16 @@ def publish_registry(
             },
         )
     except Exception as exc:
+        if published:
+            revision = body.get("registry_revision") if isinstance(body, dict) else "?"
+            text = t("registry.071") % (revision, exc)
+        else:
+            text = t("registry.019") % exc
         return results.failed(
             "publish_registry",
-            t("registry.019") % exc,
+            text,
             command_id=command_id,
-            details={"exception": str(exc)},
+            details={"exception": str(exc), "published": published},
         )
     finally:
         if not published and not keep_pending and pending.exists():

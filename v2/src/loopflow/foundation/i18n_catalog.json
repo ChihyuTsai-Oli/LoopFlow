@@ -952,20 +952,20 @@
     "en": "The project name has not been set, so the Registry cannot be read. Run Nexus menu 2 to sync Type Layers from the Dictionary first."
   },
   "infuser.038": {
-    "zh-TW": "Registry 無法讀取：%s",
-    "en": "Could not read the Registry: %s"
+    "zh-TW": "Registry 無法讀取：%s 請等雲端同步結束再試；仍無法讀取時，先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json。",
+    "en": "Could not read the Registry: %s Wait for cloud sync to finish and try again. If it still cannot be read, first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history."
   },
   "infuser.039": {
-    "zh-TW": "Registry 不合規，已停止，不注入。%s",
-    "en": "The Registry is invalid. Operation stopped; no Tags were updated. %s"
+    "zh-TW": "Registry 不合規，已停止，不注入。%s 若這份 Registry 是新版 LoopFlow 寫的，請改用新版；否則請在 3D 主模型重新發布，或先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json。",
+    "en": "The Registry is invalid. Operation stopped; no Tags were updated. %s If this Registry was written by a newer LoopFlow, use that version. Otherwise publish again from the 3D main model, or first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history."
   },
   "infuser.040": {
     "zh-TW": "正式 Registry 不在，改用 last-good revision %s。",
     "en": "The primary Registry is unavailable. Using last-good revision %s."
   },
   "infuser.041": {
-    "zh-TW": "Registry 記錄的專案名稱（%s）與目前專案（%s）不符，已停止，不注入。",
-    "en": "The project name recorded in the Registry (%s) does not match the current project (%s). Operation stopped; no Tags were updated."
+    "zh-TW": "Registry 記錄的專案名稱（%s）與目前專案（%s）不符，已停止，不注入。請先跑 Nexus 選單 2 確認專案名稱；名稱正確時，代表 Registry 是從別的專案複製來的，請在 3D 主模型重新發布，或先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json。",
+    "en": "The project name recorded in the Registry (%s) does not match the current project (%s). Operation stopped; no Tags were updated. Run Nexus menu 2 to check the project name. If the name is correct, the Registry was copied from another project: publish again from the 3D main model, or first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history."
   },
   "nexus_metadata.001": {
     "zh-TW": "Identity Verify 通過。Space／高程尚未資料化，不可發布。",
@@ -1416,8 +1416,8 @@
     "en": "The project name has not been set. Run Nexus menu 2 to sync Type Layers from the Dictionary first."
   },
   "registry.004": {
-    "zh-TW": "Registry 正被其他程序鎖定，不覆寫。",
-    "en": "The Registry is locked by another process and will not be overwritten."
+    "zh-TW": "本機另一個 Rhino 正在發布，Registry 已被鎖定，未發布。請等它發布完成，或關閉那個 Rhino 後再發布。",
+    "en": "Another Rhino on this computer is publishing and holds the Registry lock. Nothing was published. Wait for it to finish, or close that Rhino, then publish again."
   },
   "registry.005": {
     "zh-TW": "已釋放 Registry lock",
@@ -1436,24 +1436,24 @@
     "en": "The lock is now owned by another process and will not be deleted."
   },
   "registry.009": {
-    "zh-TW": "無法清除過期 lock：%s",
-    "en": "Could not clear the stale lock: %s"
+    "zh-TW": "無法清除過期 lock：%s 請確認 _LoopFlow_Config 資料夾可寫入（雲端同步已完成、沒有被其他程式開啟）後再發布一次。",
+    "en": "Could not clear the stale lock: %s Make sure the _LoopFlow_Config folder is writable (cloud sync finished, not open in another program), then publish again."
   },
   "registry.010": {
     "zh-TW": "無法釋放 lock：%s",
     "en": "Could not release the lock: %s"
   },
   "registry.011": {
-    "zh-TW": "無法建立 lock：%s",
-    "en": "Could not create the lock: %s"
+    "zh-TW": "無法建立 lock：%s 請確認 _LoopFlow_Config 資料夾可寫入（雲端同步已完成、沒有被其他程式開啟）後再發布一次。",
+    "en": "Could not create the lock: %s Make sure the _LoopFlow_Config folder is writable (cloud sync finished, not open in another program), then publish again."
   },
   "registry.012": {
     "zh-TW": "正式 Registry 檔被佔用（常見是雲端同步還在寫檔）。請等同步結束後再開 Rhino 發一次，不要刪 Project_Registry.json。",
     "en": "The primary Registry file is in use, usually because cloud sync is still writing it. Wait for syncing to finish, then reopen Rhino and publish again. Do not delete Project_Registry.json."
   },
   "registry.013": {
-    "zh-TW": "Registry payload 必須是 object。",
-    "en": "The Registry payload must be an object."
+    "zh-TW": "Registry payload 必須是 object。這是程式內部錯誤，請回報。",
+    "en": "The Registry payload must be an object. This is an internal error; please report it."
   },
   "registry.014": {
     "zh-TW": "project_id 必須是合法專案名稱（與圖層前綴相同）。請先跑 Nexus 選單 2。",
@@ -1464,36 +1464,36 @@
     "en": "Published Registry revision %s."
   },
   "registry.016": {
-    "zh-TW": "無法建立 Registry 目錄：%s",
-    "en": "Could not create the Registry folder: %s"
+    "zh-TW": "無法建立 Registry 目錄：%s 請確認 .3dm 所在資料夾可寫入後再發布一次。",
+    "en": "Could not create the Registry folder: %s Make sure the folder containing the .3dm file is writable, then publish again."
   },
   "registry.017": {
-    "zh-TW": "正式 Registry 的 project_id 與本次發布不符。",
-    "en": "The primary Registry's project_id does not match this publication."
+    "zh-TW": "正式 Registry 記錄的專案名稱與這次發布不符，已停止；正式檔與備份都沒有變動。請先跑 Nexus 選單 2 確認專案名稱；名稱正確時，代表正式檔是從別的專案複製來的，請先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json，再發布一次。",
+    "en": "The project name recorded in the primary Registry does not match this publication. Operation stopped; neither the primary file nor the backup was changed. Run Nexus menu 2 to check the project name. If the name is correct, the primary file was copied from another project: first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history, then publish again."
   },
   "registry.018": {
-    "zh-TW": "pending 寫入後無法重讀：%s",
-    "en": "Could not re-read the pending file after writing it: %s"
+    "zh-TW": "pending 寫入後無法重讀：%s 正式檔與備份都沒有變動。請確認資料夾可寫入、磁碟空間足夠後再發布一次。",
+    "en": "Could not re-read the pending file after writing it: %s Neither the primary file nor the backup was changed. Make sure the folder is writable and the disk has free space, then publish again."
   },
   "registry.019": {
-    "zh-TW": "發布中斷：%s",
-    "en": "Publishing interrupted: %s"
+    "zh-TW": "發布中斷：%s 正式檔與備份都沒有變動，請再發布一次；仍發生請回報並附上這段訊息。",
+    "en": "Publishing interrupted: %s Neither the primary file nor the backup was changed. Publish again; if it happens again, report it with this message."
   },
   "registry.020": {
-    "zh-TW": "正式 Registry 無法讀取，已停止，未覆寫。%s",
-    "en": "The primary Registry could not be read. Operation stopped; it was not overwritten. %s"
+    "zh-TW": "正式 Registry 無法讀取，已停止，未覆寫。%s 請等雲端同步結束再試；仍無法讀取時，先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json，再發布一次。",
+    "en": "The primary Registry could not be read. Operation stopped; it was not overwritten. %s Wait for cloud sync to finish and try again. If it still cannot be read, first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history, then publish again."
   },
   "registry.022": {
     "zh-TW": "正式檔與備份都沒有變動；這次的新內容留在 %s，等同步結束後再發一次即可。",
     "en": "Neither the primary file nor the backup was changed. The new data was left in %s; publish again after syncing finishes."
   },
   "registry.023": {
-    "zh-TW": "atomic replace 失敗，正式檔未刪。%s",
-    "en": "Atomic replace failed. The primary file was not deleted. %s"
+    "zh-TW": "無法替換正式檔：%s 正式檔與備份都沒有變動。請確認資料夾可寫入、雲端同步結束後再發布一次。",
+    "en": "Could not replace the primary file: %s Neither the primary file nor the backup was changed. Make sure the folder is writable and cloud sync has finished, then publish again."
   },
   "registry.024": {
-    "zh-TW": "已發布 Registry revision %s（正式檔已更新），但備份 last-good 沒有更新。",
-    "en": "Published Registry revision %s (the primary file was updated), but the last-good backup was not updated."
+    "zh-TW": "已發布 Registry revision %s（正式檔已更新），但備份 last-good 沒有更新。下次發布成功時會補上；若一直出現，請確認資料夾可寫入。",
+    "en": "Published Registry revision %s (the primary file was updated), but the last-good backup was not updated. It will be updated on the next successful publish; if this keeps happening, make sure the folder is writable."
   },
   "registry.025": {
     "zh-TW": "Registry payload 通過驗證",
@@ -1608,8 +1608,8 @@
     "en": "Another computer is publishing (%s). Nothing was published. Wait for it to finish and for cloud sync to complete, then publish again."
   },
   "registry.053": {
-    "zh-TW": "Registry 鎖在確認期間已換人（%s），未解除，未發布。",
-    "en": "The Registry lock changed hands while you were confirming (%s). It was not released and nothing was published."
+    "zh-TW": "Registry 鎖在確認期間已換人（%s），未解除，未發布。有人剛開始發布，請等它完成後再發布。",
+    "en": "The Registry lock changed hands while you were confirming (%s). It was not released and nothing was published. Someone has just started publishing; wait for it to finish, then publish again."
   },
   "registry.054": {
     "zh-TW": "Registry 被另一台電腦鎖定：%s，取得時間 %s（UTC）。只有確定那台電腦已沒有在發布時才解除。要解除並繼續發布嗎？",
@@ -1678,6 +1678,18 @@
   "registry.070": {
     "zh-TW": "這份 Registry 沒有發布來源紀錄，而且原有物件會消失 %s 件（原有 %s 件），可能是在不同的 3D 檔發布。會消失的物件：%s。只有確定 %s 就是這個專案的 3D 主模型時才繼續；繼續後會記下它為發布來源。",
     "en": "This Registry has no publishing source record, and %s existing objects would disappear (out of %s), so this may be a different 3D file. Objects that would disappear: %s. Continue only if you are sure %s is this project's 3D main model; continuing records it as the publishing source."
+  },
+  "registry.071": {
+    "zh-TW": "正式檔已更新為 revision %s，但後續步驟中斷：%s 請重跑 Nexus 選單 6 檢核；仍有問題請回報並附上這段訊息。",
+    "en": "The primary file was updated to revision %s, but a later step was interrupted: %s Run Nexus menu 6 Verify again; if problems remain, report it with this message."
+  },
+  "registry.072": {
+    "zh-TW": "這次要發布的資料沒有通過驗證，已停止；正式檔與備份都沒有變動。%s 請跑 Nexus 選單 5 寫入、選單 6 檢核通過後再發布；仍發生請回報並附上這段訊息。",
+    "en": "The data to publish failed validation. Operation stopped; neither the primary file nor the backup was changed. %s Run Nexus menu 5 to write metadata and pass menu 6 Verify, then publish again; if it happens again, report it with this message."
+  },
+  "registry.073": {
+    "zh-TW": "物件身分對照有問題，已停止；正式檔與備份都沒有變動。%s 請跑 Nexus 選單 6 檢核，依列出的物件處理後再發布；仍發生請回報並附上這段訊息。",
+    "en": "There is a problem with the object identity map. Operation stopped; neither the primary file nor the backup was changed. %s Run Nexus menu 6 Verify, fix the listed objects, then publish again; if it happens again, report it with this message."
   },
   "duplicate_layout.001": {
     "zh-TW": "要複製幾份？",

@@ -302,10 +302,10 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.035` | 找不到 Registry，將只注入不需 Registry 的 Tag。 | No Registry was found. Only Tags that do not require the Registry will be updated. |
 | `infuser.036` | 已讀取 Registry revision %s。 | Registry revision %s loaded. |
 | `infuser.037` | 尚未填專案名稱，無法讀 Registry。請先跑 Nexus 選單 2 從字典同步 Type Layers。 | The project name has not been set, so the Registry cannot be read. Run Nexus menu 2 to sync Type Layers from the Dictionary first. |
-| `infuser.038` | Registry 無法讀取：%s | Could not read the Registry: %s |
-| `infuser.039` | Registry 不合規，已停止，不注入。%s | The Registry is invalid. Operation stopped; no Tags were updated. %s |
+| `infuser.038` | Registry 無法讀取：%s 請等雲端同步結束再試；仍無法讀取時，先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json。 | Could not read the Registry: %s Wait for cloud sync to finish and try again. If it still cannot be read, first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history. |
+| `infuser.039` | Registry 不合規，已停止，不注入。%s 若這份 Registry 是新版 LoopFlow 寫的，請改用新版；否則請在 3D 主模型重新發布，或先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json。 | The Registry is invalid. Operation stopped; no Tags were updated. %s If this Registry was written by a newer LoopFlow, use that version. Otherwise publish again from the 3D main model, or first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history. |
 | `infuser.040` | 正式 Registry 不在，改用 last-good revision %s。 | The primary Registry is unavailable. Using last-good revision %s. |
-| `infuser.041` | Registry 記錄的專案名稱（%s）與目前專案（%s）不符，已停止，不注入。 | The project name recorded in the Registry (%s) does not match the current project (%s). Operation stopped; no Tags were updated. |
+| `infuser.041` | Registry 記錄的專案名稱（%s）與目前專案（%s）不符，已停止，不注入。請先跑 Nexus 選單 2 確認專案名稱；名稱正確時，代表 Registry 是從別的專案複製來的，請在 3D 主模型重新發布，或先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json。 | The project name recorded in the Registry (%s) does not match the current project (%s). Operation stopped; no Tags were updated. Run Nexus menu 2 to check the project name. If the name is correct, the Registry was copied from another project: publish again from the 3D main model, or first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history. |
 
 ## Nexus 寫入／檢核 Metadata
 
@@ -433,26 +433,26 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.001` | 使用者取消發布。 | Publishing cancelled. |
 | `registry.002` | 局部選取不得發布。請先跑 Nexus 選單 6 檢核通過後再發布。 | A partial selection cannot be published. Run Nexus menu 6 and pass Verify before publishing. |
 | `registry.003` | 尚未填專案名稱。請先跑 Nexus 選單 2 從字典同步 Type Layers。 | The project name has not been set. Run Nexus menu 2 to sync Type Layers from the Dictionary first. |
-| `registry.004` | Registry 正被其他程序鎖定，不覆寫。 | The Registry is locked by another process and will not be overwritten. |
+| `registry.004` | 本機另一個 Rhino 正在發布，Registry 已被鎖定，未發布。請等它發布完成，或關閉那個 Rhino 後再發布。 | Another Rhino on this computer is publishing and holds the Registry lock. Nothing was published. Wait for it to finish, or close that Rhino, then publish again. |
 | `registry.005` | 已釋放 Registry lock | Registry lock released. |
 | `registry.006` | 已取得 Registry lock | Registry lock acquired. |
 | `registry.007` | 沒有 lock 可釋放 | No lock to release. |
 | `registry.008` | lock 已易主，不刪除。 | The lock is now owned by another process and will not be deleted. |
-| `registry.009` | 無法清除過期 lock：%s | Could not clear the stale lock: %s |
+| `registry.009` | 無法清除過期 lock：%s 請確認 _LoopFlow_Config 資料夾可寫入（雲端同步已完成、沒有被其他程式開啟）後再發布一次。 | Could not clear the stale lock: %s Make sure the _LoopFlow_Config folder is writable (cloud sync finished, not open in another program), then publish again. |
 | `registry.010` | 無法釋放 lock：%s | Could not release the lock: %s |
-| `registry.011` | 無法建立 lock：%s | Could not create the lock: %s |
+| `registry.011` | 無法建立 lock：%s 請確認 _LoopFlow_Config 資料夾可寫入（雲端同步已完成、沒有被其他程式開啟）後再發布一次。 | Could not create the lock: %s Make sure the _LoopFlow_Config folder is writable (cloud sync finished, not open in another program), then publish again. |
 | `registry.012` | 正式 Registry 檔被佔用（常見是雲端同步還在寫檔）。請等同步結束後再開 Rhino 發一次，不要刪 Project_Registry.json。 | The primary Registry file is in use, usually because cloud sync is still writing it. Wait for syncing to finish, then reopen Rhino and publish again. Do not delete Project_Registry.json. |
-| `registry.013` | Registry payload 必須是 object。 | The Registry payload must be an object. |
+| `registry.013` | Registry payload 必須是 object。這是程式內部錯誤，請回報。 | The Registry payload must be an object. This is an internal error; please report it. |
 | `registry.014` | project_id 必須是合法專案名稱（與圖層前綴相同）。請先跑 Nexus 選單 2。 | project_id must be a valid project name (matching the layer prefix). Run Nexus menu 2 first. |
 | `registry.015` | 已發布 Registry revision %s。 | Published Registry revision %s. |
-| `registry.016` | 無法建立 Registry 目錄：%s | Could not create the Registry folder: %s |
-| `registry.017` | 正式 Registry 的 project_id 與本次發布不符。 | The primary Registry's project_id does not match this publication. |
-| `registry.018` | pending 寫入後無法重讀：%s | Could not re-read the pending file after writing it: %s |
-| `registry.019` | 發布中斷：%s | Publishing interrupted: %s |
-| `registry.020` | 正式 Registry 無法讀取，已停止，未覆寫。%s | The primary Registry could not be read. Operation stopped; it was not overwritten. %s |
+| `registry.016` | 無法建立 Registry 目錄：%s 請確認 .3dm 所在資料夾可寫入後再發布一次。 | Could not create the Registry folder: %s Make sure the folder containing the .3dm file is writable, then publish again. |
+| `registry.017` | 正式 Registry 記錄的專案名稱與這次發布不符，已停止；正式檔與備份都沒有變動。請先跑 Nexus 選單 2 確認專案名稱；名稱正確時，代表正式檔是從別的專案複製來的，請先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json，再發布一次。 | The project name recorded in the primary Registry does not match this publication. Operation stopped; neither the primary file nor the backup was changed. Run Nexus menu 2 to check the project name. If the name is correct, the primary file was copied from another project: first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history, then publish again. |
+| `registry.018` | pending 寫入後無法重讀：%s 正式檔與備份都沒有變動。請確認資料夾可寫入、磁碟空間足夠後再發布一次。 | Could not re-read the pending file after writing it: %s Neither the primary file nor the backup was changed. Make sure the folder is writable and the disk has free space, then publish again. |
+| `registry.019` | 發布中斷：%s 正式檔與備份都沒有變動，請再發布一次；仍發生請回報並附上這段訊息。 | Publishing interrupted: %s Neither the primary file nor the backup was changed. Publish again; if it happens again, report it with this message. |
+| `registry.020` | 正式 Registry 無法讀取，已停止，未覆寫。%s 請等雲端同步結束再試；仍無法讀取時，先另存 _LoopFlow_Config，再用 Project_Registry.last-good.json 或雲端歷史版本取代 Project_Registry.json，再發布一次。 | The primary Registry could not be read. Operation stopped; it was not overwritten. %s Wait for cloud sync to finish and try again. If it still cannot be read, first save a copy of _LoopFlow_Config, then replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history, then publish again. |
 | `registry.022` | 正式檔與備份都沒有變動；這次的新內容留在 %s，等同步結束後再發一次即可。 | Neither the primary file nor the backup was changed. The new data was left in %s; publish again after syncing finishes. |
-| `registry.023` | atomic replace 失敗，正式檔未刪。%s | Atomic replace failed. The primary file was not deleted. %s |
-| `registry.024` | 已發布 Registry revision %s（正式檔已更新），但備份 last-good 沒有更新。 | Published Registry revision %s (the primary file was updated), but the last-good backup was not updated. |
+| `registry.023` | 無法替換正式檔：%s 正式檔與備份都沒有變動。請確認資料夾可寫入、雲端同步結束後再發布一次。 | Could not replace the primary file: %s Neither the primary file nor the backup was changed. Make sure the folder is writable and cloud sync has finished, then publish again. |
+| `registry.024` | 已發布 Registry revision %s（正式檔已更新），但備份 last-good 沒有更新。下次發布成功時會補上；若一直出現，請確認資料夾可寫入。 | Published Registry revision %s (the primary file was updated), but the last-good backup was not updated. It will be updated on the next successful publish; if this keeps happening, make sure the folder is writable. |
 | `registry.025` | Registry payload 通過驗證 | Registry payload passed validation. |
 | `registry.026` | schema_version 必須是整數。 | schema_version must be an integer. |
 | `registry.027` | project_id 必須是合法專案名稱（與圖層前綴相同，不可含路徑字元）。 | project_id must be a valid project name matching the layer prefix and cannot contain path characters. |
@@ -481,7 +481,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.050` | 無法確認 Registry 鎖的持有者是否仍在執行，已保留鎖，未發布。請確認本機與其他電腦都沒有 Rhino 正在發布，再刪除 %s 後重新發布。 | Could not confirm whether the holder of the Registry lock is still running, so the lock was kept and nothing was published. Make sure no Rhino on this or any other computer is publishing, then delete %s and publish again. |
 | `registry.051` | Registry 被另一台電腦鎖定（%s），未發布。確定那台電腦已沒有在發布後，再發布一次並選擇解除。 | The Registry is locked by another computer (%s). Nothing was published. Once you are sure that computer is no longer publishing, publish again and choose to release the lock. |
 | `registry.052` | 另一台電腦正在發布（%s），未發布。請等它完成、雲端同步結束後再發布。 | Another computer is publishing (%s). Nothing was published. Wait for it to finish and for cloud sync to complete, then publish again. |
-| `registry.053` | Registry 鎖在確認期間已換人（%s），未解除，未發布。 | The Registry lock changed hands while you were confirming (%s). It was not released and nothing was published. |
+| `registry.053` | Registry 鎖在確認期間已換人（%s），未解除，未發布。有人剛開始發布，請等它完成後再發布。 | The Registry lock changed hands while you were confirming (%s). It was not released and nothing was published. Someone has just started publishing; wait for it to finish, then publish again. |
 | `registry.054` | Registry 被另一台電腦鎖定：%s，取得時間 %s（UTC）。只有確定那台電腦已沒有在發布時才解除。要解除並繼續發布嗎？ | The Registry is locked by another computer: %s, acquired at %s (UTC). Release it only if you are sure that computer is no longer publishing. Release the lock and continue publishing? |
 | `registry.055` | %s 的 %s 型別錯誤。 | %s: %s has the wrong type. |
 | `registry.056` | spaces[] 的 space_id 重複：%s。 | Duplicate space_id in spaces[]: %s. |
@@ -499,6 +499,9 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.068` | …等，另有 %s 件 | … and %s more |
 | `registry.069` | extension 的 publish_source_v1 格式無效。 | extension.publish_source_v1 is invalid. |
 | `registry.070` | 這份 Registry 沒有發布來源紀錄，而且原有物件會消失 %s 件（原有 %s 件），可能是在不同的 3D 檔發布。會消失的物件：%s。只有確定 %s 就是這個專案的 3D 主模型時才繼續；繼續後會記下它為發布來源。 | This Registry has no publishing source record, and %s existing objects would disappear (out of %s), so this may be a different 3D file. Objects that would disappear: %s. Continue only if you are sure %s is this project's 3D main model; continuing records it as the publishing source. |
+| `registry.071` | 正式檔已更新為 revision %s，但後續步驟中斷：%s 請重跑 Nexus 選單 6 檢核；仍有問題請回報並附上這段訊息。 | The primary file was updated to revision %s, but a later step was interrupted: %s Run Nexus menu 6 Verify again; if problems remain, report it with this message. |
+| `registry.072` | 這次要發布的資料沒有通過驗證，已停止；正式檔與備份都沒有變動。%s 請跑 Nexus 選單 5 寫入、選單 6 檢核通過後再發布；仍發生請回報並附上這段訊息。 | The data to publish failed validation. Operation stopped; neither the primary file nor the backup was changed. %s Run Nexus menu 5 to write metadata and pass menu 6 Verify, then publish again; if it happens again, report it with this message. |
+| `registry.073` | 物件身分對照有問題，已停止；正式檔與備份都沒有變動。%s 請跑 Nexus 選單 6 檢核，依列出的物件處理後再發布；仍發生請回報並附上這段訊息。 | There is a problem with the object identity map. Operation stopped; neither the primary file nor the backup was changed. %s Run Nexus menu 6 Verify, fix the listed objects, then publish again; if it happens again, report it with this message. |
 
 ## Duplicate Layout
 

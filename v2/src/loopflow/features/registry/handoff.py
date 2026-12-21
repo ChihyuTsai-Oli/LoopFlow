@@ -120,7 +120,7 @@ def publish_from_session(
                 body["extension"][IDENTITY_MAP_KEY] = snapshot_identity_map(current, previous, targets)
             except IdentityMapError as exc:
                 return results.blocked(
-                    "publish_registry", str(exc), blocking=("invalid_identity_map",), command_id=command_id
+                    "publish_registry", t("registry.073") % exc, blocking=("invalid_identity_map",), command_id=command_id
                 )
             return body
 
