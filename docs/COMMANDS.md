@@ -53,11 +53,11 @@ Use Rhino's built-in tools to create plans, elevations, or sections. LoopFlow wo
 
 ### `LFAnchorFrame` — Register a View
 
-Link a 2D section to the 3D model so Laser Tags can find model sources from drawing positions. A section usually needs to be registered once.
+Link a 2D section to the 3D model so Laser Tags can find model sources from drawing positions. Run Anchor Frame for initial registration and after changing the cut position, rotating or mirroring the drawing. It reuses the frame linked to that Clipping Plane.
 
 ### `LFAnchorUpdate` — Update a View
 
-After 3D dimensions change and the 2D section is rebuilt, update its existing link while keeping the same View.
+When 3D dimensions change, rebuild the 2D section first, then run Anchor Update. If it cannot tell whether a frame belongs to the original or the extracted drawing, it lists the frame and leaves it unchanged. Run Anchor Frame on the intended drawing.
 
 ### `LFExtractCP` — Extract linework
 

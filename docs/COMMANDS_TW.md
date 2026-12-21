@@ -53,11 +53,11 @@
 
 ### `LFAnchorFrame`　登記 View
 
-替 2D 剖面建立與 3D 模型的對應，讓 Laser Tag 能從圖面位置找到模型來源。每張剖面通常登記一次。
+替 2D 剖面建立與 3D 模型的對應，讓 Laser Tag 能從圖面位置找到模型來源。首次登記、換剖切位置、旋轉或鏡射時，請執行 Anchor Frame。重跑時會依剖切面編號沿用原框。
 
 ### `LFAnchorUpdate`　更新 View
 
-3D 尺寸改變並重新產生 2D 剖面後，更新原有對應，保留既有 View。
+3D 尺寸改變時，先重出 2D 剖面，再執行 Anchor Update。無法分辨原圖或擷取稿時會列出框名並略過，請在目標圖重跑 Anchor Frame。
 
 ### `LFExtractCP`　擷取線稿
 

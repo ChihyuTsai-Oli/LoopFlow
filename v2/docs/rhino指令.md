@@ -94,7 +94,7 @@
 - 同一物件只算一次，穿過兩個物件就停止，清單最多兩個。
 - 沒有框時提示請先執行 Anchor Frame。
 - 框與圖一起平移不必重跑 Anchor Frame。
-- 3D 尺寸變了且 2D 重出後要重跑，把原框一起選進去。
+- 尺寸改變後先重出 2D，再跑 Anchor Update，然後使用 Laser。
 - Esc、點在 Detail 外、鎖定（同上）、Grab／Item／`TAG_DW`／Index／圖框、0 或 ≥2 個重疊 View、沒打到、來源無 UUID，都不寫入。
 - 多個命中時讓使用者選一個，清單只顯示圖層名（有物件名稱才附上），不顯示 GUID。
 - 圖塊名不分大小寫。
@@ -137,13 +137,17 @@
 
 ### 註冊 View 與 Anchor Update
 
+- 首次登記：Anchor Frame。
+- 尺寸改變：先重出 2D，再跑 Anchor Update。
+- 換剖切位置、旋轉或鏡射：重跑 Anchor Frame。
+
 - 在 **2D 模型空間**，以 `LFAnchorFrame` 選取整顆剖面圖塊，或剖面線／填充與 Text Dot，輸入框線外擴距離。
 - 依 Text Dot 顯示文字、UserText 鍵名或圖塊名稱對應 Clipping Plane，找不到或無法唯一對應就停止。
 - 框寫入 `lf_view_id`、`lf_view_name`、Clipping Plane 物件 ID 與固定 2D↔3D transform。
 - 天花依實際圖面選 Rhino 8 手動水平翻轉或 Rhino 9 Reflected 投影；取消不寫入。
 - 3D 尺寸改變並重出 2D 剖面後，在 2D 模型空間跑 `LFAnchorUpdate`，一次更新既有框的框線與對位，保留 View 身分。
 - 外擴沿用舊框留白，對不齊用 50。
-- 對不到的框不改。
+- 無法分辨圖 A 或圖 B 時會列出框名並略過。請在目標圖重跑 Anchor Frame，按剖切面編號沿用原框。
 - 2D 尚未重出不要跑。
 - 按鈕在 Anchor Frame 後面。
 
@@ -214,7 +218,7 @@
 - 根名稱以 `//` 開頭的不列入。
 - 複製到 `LoopFlow_Extract::Visible`、`::Hatch`、`::Curve_#RRGGBB`，Text Dot 另到 `::Text`，可列印；Visible／Hatch 列印色灰 `#BEBEBE`，其餘黑。
 - 標註與再包的圖塊不複製。
-- Text Dot 給圖 B 的 Anchor Frame 對名。
+- Text Dot 保留已對上的剖面名稱，供圖 B 的 Anchor Frame 對名。先擷取再登記時，重新擷取會按原剖面根圖層回查舊稿。
 - 抽出線只留 Drawing 的 `lf_*`，不含 3D 的 `_01`～`_14`。
 - 寫 `lf_drawing_id`、來源 `lf_view_id`（圖層前綴與框名完整相同，`LF_立面` 不會對到 `LF_立面2`）、來源 revision 與 `lf_source_object_ids`。
 - 同一 View／同一剖面若已有抽出，選新增（預設）／取代／略過。有多份舊稿時從清單選要取代哪一份；取代前會反白該份並顯示件數，確認後才進行。新稿全部複製成功才刪除舊稿，失敗時舊稿保留。
