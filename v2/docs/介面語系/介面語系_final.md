@@ -305,6 +305,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.038` | Registry 無法讀取：%s | Could not read the Registry: %s |
 | `infuser.039` | Registry 不合規，已停止，不注入。%s | The Registry is invalid. Operation stopped; no Tags were updated. %s |
 | `infuser.040` | 正式 Registry 不在，改用 last-good revision %s。 | The primary Registry is unavailable. Using last-good revision %s. |
+| `infuser.041` | Registry 記錄的專案名稱（%s）與目前專案（%s）不符，已停止，不注入。 | The project name recorded in the Registry (%s) does not match the current project (%s). Operation stopped; no Tags were updated. |
 
 ## Nexus 寫入／檢核 Metadata
 
@@ -482,6 +483,9 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.052` | 另一台電腦正在發布（%s），未發布。請等它完成、雲端同步結束後再發布。 | Another computer is publishing (%s). Nothing was published. Wait for it to finish and for cloud sync to complete, then publish again. |
 | `registry.053` | Registry 鎖在確認期間已換人（%s），未解除，未發布。 | The Registry lock changed hands while you were confirming (%s). It was not released and nothing was published. |
 | `registry.054` | Registry 被另一台電腦鎖定：%s，取得時間 %s（UTC）。只有確定那台電腦已沒有在發布時才解除。要解除並繼續發布嗎？ | The Registry is locked by another computer: %s, acquired at %s (UTC). Release it only if you are sure that computer is no longer publishing. Release the lock and continue publishing? |
+| `registry.055` | %s 的 %s 型別錯誤。 | %s: %s has the wrong type. |
+| `registry.056` | spaces[] 的 space_id 重複：%s。 | Duplicate space_id in spaces[]: %s. |
+| `registry.057` | 現有的正式 Registry 沒有通過驗證，已停止；正式檔與備份都沒有變動。%s 復原方式：先把 _LoopFlow_Config 整個資料夾另存一份；若這份檔案是新版 LoopFlow 寫的，請改用新版發布；否則用 Project_Registry.last-good.json 或雲端的歷史版本取代 Project_Registry.json，再發布一次。 | The existing primary Registry failed validation. Operation stopped; neither the primary file nor the backup was changed. %s To recover: first save a copy of the whole _LoopFlow_Config folder. If this file was written by a newer LoopFlow, publish with that version. Otherwise replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history, then publish again. |
 
 ## Duplicate Layout
 

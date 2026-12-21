@@ -28,7 +28,7 @@ def _empty(command_id: str, warning: str, message: str) -> results.Result:
     )
 
 
-def _from_file(path: Path, source: str, command_id: str) -> results.Result:
+def _from_file(path: Path, source: str, command_id: str, project_id: Optional[str] = None) -> results.Result:
     loaded = atomic_io.read_json(path)
     if not loaded.ok:
         return results.failed(
@@ -44,6 +44,15 @@ def _from_file(path: Path, source: str, command_id: str) -> results.Result:
             "validate_registry",
             t("infuser.039") % checked.message,
             checked.blocking or ("invalid_registry",),
+            command_id=command_id,
+            details={"filename": path.name, "source": source},
+        )
+    found = str(payload.get("project_id") or "")
+    if project_id is not None and found != project_id:
+        return results.blocked(
+            "validate_registry",
+            t("infuser.041") % (found, project_id),
+            ("project_id_mismatch",),
             command_id=command_id,
             details={"filename": path.name, "source": source},
         )
@@ -80,9 +89,9 @@ def load_published_registry(
     official = Path(resolved.details["registry"])
     last_good = Path(resolved.details["last_good"])
     if official.is_file():
-        return _from_file(official, "official", command_id)
+        return _from_file(official, "official", command_id, pid)
     if last_good.is_file():
-        loaded = _from_file(last_good, "last_good", command_id)
+        loaded = _from_file(last_good, "last_good", command_id, pid)
         if not loaded.ok:
             return loaded
         return results.ok_with_warnings(

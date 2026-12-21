@@ -25,6 +25,7 @@ from loopflow.features.registry.lock import acquire_lock, release_lock
 from loopflow.features.registry import lock as lock_module
 from loopflow.features.registry.publisher import publish_registry
 from loopflow.features.registry.validate import validate_payload
+from loopflow.features.infuser.reader import load_published_registry
 from loopflow.foundation.atomic_io import read_json
 from loopflow.foundation.paths import CONFIG_DIR_NAME, PRODUCT_DIR_NAME
 
@@ -125,6 +126,124 @@ class SchemaAndValidateTests(unittest.TestCase):
         result = validate_payload(payload)
         self.assertFalse(result.ok)
         self.assertEqual(result.blocking, ("forbidden_object_field",))
+
+
+SPACE_A = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+OBJECT_A = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+
+
+def _type_row():
+    return {
+        "type_id": "WL-01",
+        "type_category": "WL",
+        "type_sequence": "01",
+        "type_display_name": "輕隔間",
+        "layer_path": "02_Wall_牆面::_Partition.輕隔間",
+        "estimation_unit": "cm",
+        "measurement_rule": "LEN_W",
+        "elevation_basis": "BH",
+        "construction_default": "New",
+        "remarks_default": None,
+    }
+
+
+def _object_row(**overrides):
+    row = {
+        "object_id": OBJECT_A,
+        "type_id": "WL-01",
+        "type_category": "WL",
+        "type_sequence": "01",
+        "type_display_name": "輕隔間",
+        "construction_status": "New",
+        "space_id": "EXT",
+        "space_display": "EXT",
+        "elevation_basis": "BH",
+        "elevation_value": 0,
+        "elevation_display": "BH 0",
+        "remarks": None,
+        "data_revision": 1,
+    }
+    row.update(overrides)
+    return row
+
+
+class SharedValidationTests(unittest.TestCase):
+    """fc-05：讀取、發布、備份共用同一套驗證。"""
+
+    def _seed(self, info, official, last_good=None):
+        info["folder"].mkdir(parents=True, exist_ok=True)
+        info["registry"].write_text(json.dumps(official, ensure_ascii=False), encoding="utf-8")
+        if last_good is not None:
+            info["last_good"].write_text(json.dumps(last_good, ensure_ascii=False), encoding="utf-8")
+        return info["registry"].read_bytes(), (info["last_good"].read_bytes() if last_good is not None else None)
+
+    def _assert_publish_blocked(self, official, reason):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            before, good = self._seed(info, official, _min_payload(registry_revision=1))
+            result = _publish(info)
+            self.assertFalse(result.ok)
+            self.assertEqual(result.stage, "validate_registry")
+            self.assertIn(reason, result.blocking)
+            self.assertIn("last-good", result.message)
+            self.assertEqual(info["registry"].read_bytes(), before)
+            self.assertEqual(info["last_good"].read_bytes(), good)
+            self.assertFalse(info["pending"].exists())
+            self.assertFalse(info["lock"].exists())
+
+    def test_unknown_format_official_is_not_overwritten_or_backed_up(self):
+        self._assert_publish_blocked(_min_payload(schema_version=999, registry_revision=2), "unknown_schema_version")
+
+    def test_duplicate_space_official_blocks_publish(self):
+        spaces = [
+            {"space_id": "EXT", "level_id": None, "space_display": "EXT"},
+            {"space_id": SPACE_A, "level_id": None, "space_display": "客廳"},
+            {"space_id": SPACE_A, "level_id": None, "space_display": "客廳"},
+        ]
+        self._assert_publish_blocked(_min_payload(spaces=spaces, registry_revision=2), "duplicate_space_id")
+
+    def test_wrong_field_type_official_blocks_publish(self):
+        payload = _min_payload(
+            registry_revision=2,
+            types=[_type_row()],
+            objects=[_object_row(elevation_value="高")],
+        )
+        self._assert_publish_blocked(payload, "invalid_field_type")
+
+    def test_validator_field_types(self):
+        good = _min_payload(types=[_type_row()], objects=[_object_row()])
+        self.assertTrue(validate_payload(good).ok, validate_payload(good).message)
+        cases = (
+            _min_payload(types=[_type_row()], objects=[_object_row(data_revision="1")]),
+            _min_payload(types=[_type_row()], objects=[_object_row(remarks=5)]),
+            _min_payload(types=[_type_row()], objects=[_object_row(elevation_value=True)]),
+            _min_payload(types=[dict(_type_row(), type_display_name=["x"])]),
+            _min_payload(spaces=[{"space_id": "EXT", "level_id": None, "space_display": "EXT"},
+                                 {"space_id": SPACE_A, "level_id": 3, "space_display": "客廳"}]),
+            _min_payload(model_unit=12),
+            _min_payload(published_at=20261221),
+        )
+        for payload in cases:
+            result = validate_payload(payload)
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("invalid_field_type",), result.message)
+
+    def test_reader_blocks_other_project(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            self._seed(info, _min_payload(project_id="別的專案"))
+            result = load_published_registry(PROJECT_ID, document_path=info["document_path"])
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("project_id_mismatch",))
+
+    def test_reader_blocks_last_good_of_other_project(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            info["folder"].mkdir(parents=True)
+            info["last_good"].write_text(json.dumps(_min_payload(project_id="別的專案")), encoding="utf-8")
+            result = load_published_registry(PROJECT_ID, document_path=info["document_path"])
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("project_id_mismatch",))
 
 
 class PublishTests(unittest.TestCase):

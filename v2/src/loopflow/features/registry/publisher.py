@@ -167,6 +167,16 @@ def publish_registry(
                     details={"filename": official.name},
                 )
             current = loaded.details["payload"]
+            # 現有正式檔要通過同一套驗證，才可延續版次並在成功後成為備份。
+            existing = validate_payload(current)
+            if not existing.ok:
+                return results.blocked(
+                    "validate_registry",
+                    t("registry.057") % existing.message,
+                    blocking=existing.blocking or ("invalid_registry",),
+                    command_id=command_id,
+                    details={"filename": official.name, "existing_registry": True},
+                )
             if str(current.get("project_id") or "") != project_id:
                 return results.blocked(
                     "read_registry",

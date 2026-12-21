@@ -963,6 +963,10 @@
     "zh-TW": "正式 Registry 不在，改用 last-good revision %s。",
     "en": "The primary Registry is unavailable. Using last-good revision %s."
   },
+  "infuser.041": {
+    "zh-TW": "Registry 記錄的專案名稱（%s）與目前專案（%s）不符，已停止，不注入。",
+    "en": "The project name recorded in the Registry (%s) does not match the current project (%s). Operation stopped; no Tags were updated."
+  },
   "nexus_metadata.001": {
     "zh-TW": "Identity Verify 通過。Space／高程尚未資料化，不可發布。",
     "en": "Identity verification passed. Space and elevation data are not ready, so publishing is unavailable."
@@ -1610,6 +1614,18 @@
   "registry.054": {
     "zh-TW": "Registry 被另一台電腦鎖定：%s，取得時間 %s（UTC）。只有確定那台電腦已沒有在發布時才解除。要解除並繼續發布嗎？",
     "en": "The Registry is locked by another computer: %s, acquired at %s (UTC). Release it only if you are sure that computer is no longer publishing. Release the lock and continue publishing?"
+  },
+  "registry.055": {
+    "zh-TW": "%s 的 %s 型別錯誤。",
+    "en": "%s: %s has the wrong type."
+  },
+  "registry.056": {
+    "zh-TW": "spaces[] 的 space_id 重複：%s。",
+    "en": "Duplicate space_id in spaces[]: %s."
+  },
+  "registry.057": {
+    "zh-TW": "現有的正式 Registry 沒有通過驗證，已停止；正式檔與備份都沒有變動。%s 復原方式：先把 _LoopFlow_Config 整個資料夾另存一份；若這份檔案是新版 LoopFlow 寫的，請改用新版發布；否則用 Project_Registry.last-good.json 或雲端的歷史版本取代 Project_Registry.json，再發布一次。",
+    "en": "The existing primary Registry failed validation. Operation stopped; neither the primary file nor the backup was changed. %s To recover: first save a copy of the whole _LoopFlow_Config folder. If this file was written by a newer LoopFlow, publish with that version. Otherwise replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history, then publish again."
   },
   "duplicate_layout.001": {
     "zh-TW": "要複製幾份？",

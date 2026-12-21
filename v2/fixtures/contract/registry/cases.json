@@ -66,6 +66,60 @@
         "objects": [],
         "extension": {}
       }
+    },
+    {
+      "id": "duplicate-space",
+      "expect": "block",
+      "payload": {
+        "schema_id": "loopflow.registry",
+        "schema_version": 1,
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "registry_revision": 1,
+        "published_at": "2026-08-14T00:00:00Z",
+        "model_unit": "Centimeters",
+        "types": [],
+        "spaces": [
+          {
+            "space_id": "EXT",
+            "level_id": null,
+            "space_display": "EXT"
+          },
+          {
+            "space_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+            "level_id": null,
+            "space_display": "Living"
+          },
+          {
+            "space_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+            "level_id": null,
+            "space_display": "Living"
+          }
+        ],
+        "objects": [],
+        "extension": {}
+      }
+    },
+    {
+      "id": "field-type",
+      "expect": "block",
+      "payload": {
+        "schema_id": "loopflow.registry",
+        "schema_version": 1,
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "registry_revision": 1,
+        "published_at": "2026-08-14T00:00:00Z",
+        "model_unit": 12,
+        "types": [],
+        "spaces": [
+          {
+            "space_id": "EXT",
+            "level_id": null,
+            "space_display": "EXT"
+          }
+        ],
+        "objects": [],
+        "extension": {}
+      }
     }
   ]
 }

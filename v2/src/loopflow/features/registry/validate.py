@@ -47,6 +47,51 @@ def _item_keys(item: Mapping, required: Sequence[str], *, label: str, index: int
     return None
 
 
+TEXT_OR_NULL = "text_or_null"
+TEXT = "text"
+NUMBER_OR_NULL = "number_or_null"
+INTEGER_OR_NULL = "integer_or_null"
+
+TYPE_FIELD_KINDS = {key: TEXT_OR_NULL for key in schema.TYPE_KEYS}
+TYPE_FIELD_KINDS["type_id"] = TEXT
+SPACE_FIELD_KINDS = {"space_id": TEXT, "level_id": TEXT_OR_NULL, "space_display": TEXT_OR_NULL}
+OBJECT_FIELD_KINDS = {key: TEXT_OR_NULL for key in schema.OBJECT_KEYS}
+OBJECT_FIELD_KINDS.update(
+    {
+        "object_id": TEXT,
+        "type_id": TEXT,
+        "space_id": TEXT,
+        "elevation_value": NUMBER_OR_NULL,
+        "data_revision": INTEGER_OR_NULL,
+    }
+)
+
+
+def _kind_ok(value, kind: str) -> bool:
+    if isinstance(value, bool):
+        return False
+    if value is None:
+        return kind in (TEXT_OR_NULL, NUMBER_OR_NULL, INTEGER_OR_NULL)
+    if kind in (TEXT, TEXT_OR_NULL):
+        return isinstance(value, str)
+    if kind == NUMBER_OR_NULL:
+        return isinstance(value, (int, float))
+    if kind == INTEGER_OR_NULL:
+        return isinstance(value, int)
+    return False
+
+
+def _field_types(item: Mapping, kinds: Mapping, *, label: str):
+    for key, kind in kinds.items():
+        if key in item and not _kind_ok(item.get(key), kind):
+            return _blocked(
+                "invalid_field_type",
+                t("registry.055") % (label, key),
+                details={"field": key, "where": label},
+            )
+    return None
+
+
 def validate_payload(payload) -> results.Result:
     """檢查 canonical 根欄、陣列形狀、EXT 與 objects 不得帶尺寸。"""
     if not isinstance(payload, dict):
@@ -83,6 +128,14 @@ def validate_payload(payload) -> results.Result:
     revision = payload.get("registry_revision")
     if not isinstance(revision, int) or isinstance(revision, bool) or revision < 1:
         return _blocked("invalid_revision", t("registry.028"))
+    for key in ("published_at", "model_unit"):
+        value = payload.get(key)
+        if value is not None and not isinstance(value, str):
+            return _blocked(
+                "invalid_field_type",
+                t("registry.055") % ("Registry", key),
+                details={"field": key, "where": "Registry"},
+            )
     if not str(payload.get("published_at") or "").strip():
         return _blocked("missing_published_at", t("registry.029"))
     if not str(payload.get("model_unit") or "").strip():
@@ -105,6 +158,9 @@ def validate_payload(payload) -> results.Result:
         bad = _item_keys(item, schema.TYPE_KEYS, label="types", index=index)
         if bad:
             return bad
+        bad = _field_types(item, TYPE_FIELD_KINDS, label="types[%s]" % index)
+        if bad:
+            return bad
         type_id = str(item.get("type_id") or "").strip()
         if not type_id:
             return _blocked("missing_type_id", t("registry.041") % index)
@@ -112,11 +168,22 @@ def validate_payload(payload) -> results.Result:
     type_id_set = set(type_ids)
 
     has_ext = False
+    seen_spaces = set()
     for index, item in enumerate(spaces):
         bad = _item_keys(item, schema.SPACE_KEYS, label="spaces", index=index)
         if bad:
             return bad
+        bad = _field_types(item, SPACE_FIELD_KINDS, label="spaces[%s]" % index)
+        if bad:
+            return bad
         space_id = item.get("space_id")
+        if space_id in seen_spaces:
+            return _blocked(
+                "duplicate_space_id",
+                t("registry.056") % space_id,
+                details={"space_id": space_id},
+            )
+        seen_spaces.add(space_id)
         if space_id == schema.RESERVED_SPACE_ID:
             has_ext = True
             if item.get("level_id") not in (None, ""):
@@ -139,6 +206,9 @@ def validate_payload(payload) -> results.Result:
                 details={"forbidden": forbidden},
             )
         bad = _item_keys(item, schema.OBJECT_KEYS, label="objects", index=index)
+        if bad:
+            return bad
+        bad = _field_types(item, OBJECT_FIELD_KINDS, label="objects[%s]" % index)
         if bad:
             return bad
         object_id = str(item.get("object_id") or "")

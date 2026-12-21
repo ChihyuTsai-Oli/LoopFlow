@@ -352,6 +352,10 @@ def check_registry() -> None:
             got = "block"
         elif not any(s.get("space_id") == "EXT" for s in payload.get("spaces", [])):
             got = "block"
+        elif len({s.get("space_id") for s in payload.get("spaces", [])}) != len(payload.get("spaces", [])):
+            got = "block"
+        elif not all(isinstance(payload.get(key), str) for key in ("published_at", "model_unit")):
+            got = "block"
         if got != case["expect"]:
             fail("registry %s 期望 %s 得到 %s extra=%s" % (case["id"], case["expect"], got, extra))
 
