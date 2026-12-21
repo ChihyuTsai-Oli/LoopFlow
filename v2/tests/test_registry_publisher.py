@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import socket
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -19,6 +22,7 @@ if str(SRC) not in sys.path:
 
 from loopflow.features.registry import schema
 from loopflow.features.registry.lock import acquire_lock, release_lock
+from loopflow.features.registry import lock as lock_module
 from loopflow.features.registry.publisher import publish_registry
 from loopflow.features.registry.validate import validate_payload
 from loopflow.foundation.atomic_io import read_json
@@ -472,6 +476,89 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(data["acquired_at"], "2026-08-15T10:00:00Z")
             release_lock(lock_path, pid=321, host="studio-pc")
             self.assertFalse(lock_path.exists())
+
+
+@unittest.skipUnless(os.name == "nt", "Windows 唯讀程序查詢")
+class ProcessProbeTests(unittest.TestCase):
+    """fc-01：查詢持有者不可終止對方。只用測試自己開的程序。"""
+
+    def _spawn(self):
+        proc = subprocess.Popen(
+            [sys.executable, "-c", "import time; time.sleep(60)"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        self.addCleanup(self._stop, proc)
+        return proc
+
+    @staticmethod
+    def _stop(proc):
+        if proc.poll() is None:
+            proc.terminate()
+        proc.wait(timeout=10)
+
+    def test_query_does_not_terminate_running_process(self):
+        proc = self._spawn()
+        self.assertIs(lock_module.default_pid_alive(proc.pid), True)
+        time.sleep(0.2)
+        self.assertIsNone(proc.poll(), "查詢後測試程序必須仍在執行")
+
+    def test_ended_process_reports_false(self):
+        proc = self._spawn()
+        proc.terminate()
+        proc.wait(timeout=10)
+        self.assertIs(lock_module.default_pid_alive(proc.pid), False)
+
+    def test_start_time_is_readable_and_stable(self):
+        proc = self._spawn()
+        first = lock_module.default_pid_started(proc.pid)
+        self.assertIsNotNone(first)
+        self.assertEqual(lock_module.default_pid_started(proc.pid), first)
+        self.assertIsNotNone(lock_module.default_pid_started(os.getpid()))
+
+    def test_running_holder_keeps_lock_and_survives(self):
+        proc = self._spawn()
+        host = socket.gethostname()
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            lock_path = Path(raw) / "Project_Registry.lock"
+            held = acquire_lock(lock_path, pid=proc.pid, host=host)
+            self.assertTrue(held.ok, held.message)
+            before = lock_path.read_bytes()
+            self.assertIn("process_started", json.loads(before.decode("utf-8")))
+            result = acquire_lock(lock_path, host=host)
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_locked",))
+            time.sleep(0.2)
+            self.assertIsNone(proc.poll(), "查詢後持有者必須仍在執行")
+            self.assertEqual(lock_path.read_bytes(), before)
+
+    def test_ended_holder_lock_is_taken(self):
+        proc = self._spawn()
+        host = socket.gethostname()
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            lock_path = Path(raw) / "Project_Registry.lock"
+            self.assertTrue(acquire_lock(lock_path, pid=proc.pid, host=host).ok)
+            proc.terminate()
+            proc.wait(timeout=10)
+            result = acquire_lock(lock_path, host=host)
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(json.loads(lock_path.read_text(encoding="utf-8"))["pid"], os.getpid())
+            release_lock(lock_path, host=host)
+
+    def test_reused_pid_with_other_start_time_counts_as_ended(self):
+        proc = self._spawn()
+        host = socket.gethostname()
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            lock_path = Path(raw) / "Project_Registry.lock"
+            self.assertTrue(acquire_lock(lock_path, pid=proc.pid, host=host).ok)
+            data = json.loads(lock_path.read_text(encoding="utf-8"))
+            data["process_started"] = int(data["process_started"]) - 10_000_000
+            lock_path.write_text(json.dumps(data), encoding="utf-8")
+            result = acquire_lock(lock_path, host=host)
+            self.assertTrue(result.ok, result.message)
+            self.assertIsNone(proc.poll())
+            release_lock(lock_path, host=host)
 
 
 if __name__ == "__main__":

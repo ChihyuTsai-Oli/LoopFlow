@@ -39,26 +39,116 @@ def _parse_time(raw) -> Optional[datetime]:
     return value
 
 
-def default_pid_alive(pid: int) -> bool:
+_PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+_STILL_ACTIVE = 259
+_ERROR_INVALID_PARAMETER = 87
+
+
+def _win_open_process(pid: int):
+    """回 (kernel32, handle, error)。只要求唯讀查詢權限，不會影響對方。"""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    handle = kernel32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+    if not handle:
+        return kernel32, None, ctypes.get_last_error()
+    return kernel32, handle, 0
+
+
+def _win_pid_alive(pid: int) -> Optional[bool]:
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32, handle, error = _win_open_process(pid)
+    if handle is None:
+        if error == _ERROR_INVALID_PARAMETER:
+            return False
+        return None
+    try:
+        code = wintypes.DWORD()
+        kernel32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+        if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+            return None
+        return code.value == _STILL_ACTIVE
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def _win_pid_started(pid: int) -> Optional[int]:
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32, handle, _error = _win_open_process(pid)
+    if handle is None:
+        return None
+    try:
+        times = [wintypes.FILETIME() for _ in range(4)]
+        kernel32.GetProcessTimes.argtypes = (wintypes.HANDLE,) + (ctypes.POINTER(wintypes.FILETIME),) * 4
+        if not kernel32.GetProcessTimes(handle, *(ctypes.byref(item) for item in times)):
+            return None
+        created = times[0]
+        return (int(created.dwHighDateTime) << 32) | int(created.dwLowDateTime)
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def default_pid_alive(pid: int) -> Optional[bool]:
+    """唯讀查詢程序是否仍在執行：True／False；查不到回 None。
+
+    Windows 上 os.kill(pid, 0) 會結束對方程序，所以不可使用。
+    """
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return None
     if pid <= 0:
         return False
+    if os.name != "nt":
+        return None
     try:
-        os.kill(pid, 0)
-    except OSError:
-        return False
-    except SystemError:
-        return False
-    return True
+        return _win_pid_alive(pid)
+    except Exception:
+        return None
 
 
-def _owner_payload(*, pid: int, host: str, acquired_at: datetime, command_id: str) -> dict:
+def default_pid_started(pid: int) -> Optional[int]:
+    """程序啟動時間（Windows FILETIME 整數）。查不到或非 Windows 回 None。"""
+    if os.name != "nt":
+        return None
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return None
+    if pid <= 0:
+        return None
+    try:
+        return _win_pid_started(pid)
+    except Exception:
+        return None
+
+
+def _owner_payload(
+    *,
+    pid: int,
+    host: str,
+    acquired_at: datetime,
+    command_id: str,
+    process_started: Optional[int] = None,
+) -> dict:
     stamp = acquired_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {
+    body = {
         "pid": pid,
         "host": host,
         "acquired_at": stamp,
         "command_id": command_id,
     }
+    if process_started is not None:
+        body["process_started"] = int(process_started)
+    return body
 
 
 def _read_lock(path: Path) -> Optional[dict]:
@@ -81,7 +171,7 @@ HOLDER_FOREIGN = "foreign"
 def _same_owner(left: Optional[dict], right: Optional[dict]) -> bool:
     if not isinstance(left, dict) or not isinstance(right, dict):
         return False
-    keys = ("pid", "host", "acquired_at", "command_id")
+    keys = ("pid", "host", "acquired_at", "command_id", "process_started")
     return all(str(left.get(key)) == str(right.get(key)) for key in keys)
 
 
@@ -112,10 +202,12 @@ def classify_holder(
     host: str,
     pid_alive: Callable[[int], Optional[bool]],
     stale_seconds: float,
+    pid_started: Optional[Callable[[int], Optional[int]]] = None,
 ) -> str:
     """判斷既有 lock 的持有者（決定 A）。
 
-    同機：查程序，確認已結束才可解除；查不到就保留。
+    同機：唯讀查程序，確認已結束才可解除；查不到就保留。lock 記有程序啟動時間時，
+    同編號程序的啟動時間不同，代表編號已被別的程式重用，原持有者已結束。
     另一台：未滿 stale_seconds 視為仍在發布；之後須由使用者確認。
     stale_seconds 只觸發重新檢查，不單獨作為解除的理由。
     """
@@ -132,7 +224,17 @@ def classify_holder(
     if lock_host.lower() == str(host or "").strip().lower():
         alive = pid_alive(lock_pid)
         if alive is True:
-            return HOLDER_RUNNING
+            recorded = data.get("process_started")
+            if recorded is None or not callable(pid_started):
+                return HOLDER_RUNNING
+            actual = pid_started(lock_pid)
+            if actual is None:
+                return HOLDER_UNKNOWN
+            try:
+                same = int(recorded) == int(actual)
+            except (TypeError, ValueError):
+                return HOLDER_UNKNOWN
+            return HOLDER_RUNNING if same else HOLDER_ENDED
         if alive is False:
             return HOLDER_ENDED
         return HOLDER_UNKNOWN
@@ -151,6 +253,7 @@ def acquire_lock(
     pid_alive: Optional[Callable[[int], Optional[bool]]] = None,
     stale_seconds: float = STALE_LOCK_SECONDS,
     release_owner: Optional[dict] = None,
+    pid_started: Optional[Callable[[int], Optional[int]]] = None,
 ) -> results.Result:
     """以 O_EXCL 建立 lock。
 
@@ -163,11 +266,18 @@ def acquire_lock(
     owner_host = socket.gethostname() if host is None else str(host)
     clock = now or _utc_now()
     alive = pid_alive or default_pid_alive
+    if pid_started is not None:
+        started = pid_started
+    elif pid_alive is None:
+        started = default_pid_started
+    else:
+        started = None
     payload = _owner_payload(
         pid=owner_pid,
         host=owner_host,
         acquired_at=clock,
         command_id=command_id,
+        process_started=started(owner_pid) if callable(started) else None,
     )
     raw = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
@@ -207,6 +317,7 @@ def acquire_lock(
         host=owner_host,
         pid_alive=alive,
         stale_seconds=stale_seconds,
+        pid_started=started,
     )
     details = {"lock": str(target), "owner": existing, "holder": state}
     if release_owner is not None and not _same_owner(existing, release_owner):
