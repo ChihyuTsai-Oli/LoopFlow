@@ -387,6 +387,8 @@ def _rename_pages(
     不要在第一次失敗時改回舊號。最後仍寫不上的原頁名留在回傳的第二項。
     """
     pending = [row for row in rows if row.renames_page]
+    # fc-07：改名前先記下每顆 Index Tag 指向哪一頁，全部改完後只套用一次對照。
+    targets_before = _index_target_layouts(session)
     temps = _temporary_page_names(session, len(pending))
     parked = {}
     direct = []
@@ -405,7 +407,6 @@ def _rename_pages(
         if not _rename_verified(session, rename_fn, source, final):
             return False
         renamed_ids.add(row.page_name)
-        _remap_index_target_layouts(session, row.page_name, final)
         return True
 
     for row in reversed(direct):
@@ -425,6 +426,13 @@ def _rename_pages(
             continue
         source = temp if temp in _listed_page_names(session) else row.page_name
         finish(row, source)
+
+    mapping = {
+        row.page_name: row.plan.new_page_name
+        for row in pending
+        if row.page_name in renamed_ids and row.plan.new_page_name and row.plan.new_page_name != row.page_name
+    }
+    _apply_index_target_mapping(session, targets_before, mapping)
 
     stuck = []
     for row in pending:
@@ -498,29 +506,28 @@ def _write_frame_display(session: RhinoSession, row: SheetRow) -> None:
     session.set_object_user_text(row.frame_id, DRAWING_NAME_KEY, row.plan.drawing_name or "")
 
 
-def _remap_index_target_layouts(session: RhinoSession, old_name: str, new_name: str) -> None:
-    """Layout 改名後，把 Index Tag 上記住的目標頁名一併改掉。"""
-    if not old_name or old_name == new_name:
-        return
+def _index_target_layouts(session: RhinoSession) -> dict:
+    """目前每顆帶目標頁名的 Tag：object_id → 記住的目標頁名。"""
     objects_fn = getattr(session, "objects_on_layout_page", None)
-    pages_fn = getattr(session, "listed_layout_pages", None)
     if not callable(objects_fn):
-        return
-    page_names = []
-    if callable(pages_fn):
-        page_names = [str(item.get("name") or "") for item in pages_fn() or ()]
-    for extra in (old_name, new_name):
-        if extra and extra not in page_names:
-            page_names.append(extra)
-    seen = set()
-    for page_name in page_names:
+        return {}
+    found = {}
+    for page_name in _listed_page_names(session):
         for object_id in objects_fn(page_name) or ():
-            if object_id in seen:
+            if object_id in found:
                 continue
-            seen.add(object_id)
             stored = text(session.get_object_user_text(object_id, TARGET_LAYOUT_KEY))
-            if stored == old_name:
-                session.set_object_user_text(object_id, TARGET_LAYOUT_KEY, new_name)
+            if stored:
+                found[object_id] = stored
+    return found
+
+
+def _apply_index_target_mapping(session: RhinoSession, before: dict, mapping: dict) -> None:
+    """依改名前的記錄一次換成新頁名，不會被後面的改名連鎖改錯。"""
+    for object_id, stored in before.items():
+        new_name = mapping.get(stored)
+        if new_name:
+            session.set_object_user_text(object_id, TARGET_LAYOUT_KEY, new_name)
 
 
 def _default_confirm(table_rows: Sequence[Sequence[str]]) -> bool:

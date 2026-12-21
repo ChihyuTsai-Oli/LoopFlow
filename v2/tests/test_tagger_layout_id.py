@@ -504,6 +504,21 @@ class LayoutIdCommandTests(unittest.TestCase):
             PAGE_IN_2,
         )
 
+    def test_renumber_after_deleting_middle_page_keeps_each_tag_on_its_page(self):
+        """fc-07：刪除中間頁後重編，同圖名的兩顆 Tag 各自指向原本的頁。"""
+        session = _session([START_IN, "IN__103__平面", "IN__104__平面"])
+        _add_block(session, "frame-1", START_IN, "Sample_Frame")
+        _add_block(session, "frame-2", "IN__103__平面", "Sample_Frame")
+        _add_block(session, "frame-3", "IN__104__平面", "Sample_Frame")
+        _add_block(session, "tag-a", START_IN, "TAG_SECTION_DETAIL", **{TARGET_LAYOUT_KEY: "IN__103__平面"})
+        _add_block(session, "tag-b", START_IN, "TAG_ELEV_1", **{TARGET_LAYOUT_KEY: "IN__104__平面"})
+        result = run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ())
+        self.assertTrue(result.ok, result.message)
+        pages = [item["name"] for item in session.listed_layout_pages()]
+        self.assertEqual(pages[1:], ["IN__102__平面", "IN__103__平面"])
+        self.assertEqual(session.get_object_user_text("tag-a", TARGET_LAYOUT_KEY), "IN__102__平面")
+        self.assertEqual(session.get_object_user_text("tag-b", TARGET_LAYOUT_KEY), "IN__103__平面")
+
     def test_no_layout_blocks(self):
         session = _session()
         result = run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ())
