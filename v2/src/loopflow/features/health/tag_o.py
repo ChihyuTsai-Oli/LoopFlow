@@ -653,9 +653,9 @@ def build_panel_lines(
     else:
         lines.append((t("tag_o.022"), COLOR_HEAD))
     if space_note:
-        lines.append(("  ［說明］%s" % space_note, COLOR_DIM))
+        lines.append(("  " + t("tag_o.034") % space_note, COLOR_DIM))
     if not missing and not space_note:
-        lines.append(("  所有空間都有 Finish Tag", COLOR_OK))
+        lines.append(("  " + t("tag_o.023"), COLOR_OK))
     for space in missing:
         lines.append(("  %s" % space, COLOR_TEXT))
 

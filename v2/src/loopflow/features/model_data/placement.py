@@ -472,7 +472,7 @@ def apply_placement(
         if remaining:
             return results.ok_with_warnings(
                 "apply_placement",
-                message + " 剩餘 %s 項。" % len(payload["remaining"]),
+                message + " " + t("nexus_metadata.015") % len(payload["remaining"]),
                 ("remaining_placement_work",),
                 command_id=command_id,
                 details=payload,

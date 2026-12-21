@@ -2,6 +2,8 @@
 """把選取物件隨機分到專案 M3D 的類型子圖層。僅供測試，不是產品指令。"""
 from __future__ import annotations
 
+from loopflow.foundation.i18n import t
+
 import random
 from typing import Optional, Sequence
 
@@ -68,11 +70,11 @@ def assign_selected_to_random_type_layers(session, rng: Optional[random.Random] 
     if not targets:
         return results.failed(
             STAGE,
-            "沒有可用的 M3D 類型子圖層。請先用 Nexus 選單 2 從字典同步 Type Layers。",
+            t("random_layers.001"),
         )
     chosen = selected_object_ids(session)
     if not chosen:
-        return results.failed(STAGE, "請先選取要分配的物件。")
+        return results.failed(STAGE, t("random_layers.002"))
 
     roller = rng or random.Random()
     assigned = []
@@ -89,19 +91,19 @@ def assign_selected_to_random_type_layers(session, rng: Optional[random.Random] 
     if not assigned:
         return results.failed(
             STAGE,
-            "選取的物件都是系統層或 DNA_REF_，沒有分配。",
+            t("random_layers.003"),
             details={"skipped": skipped, "targets": targets},
         )
     samples = "、".join(path.rsplit("::", 1)[-1] for _, path in assigned[:8])
     extra = "…" if len(assigned) > 8 else ""
-    message = "已把 %s 個選取物件隨機分到 %s 個類型圖層（例如 %s%s）。" % (
+    message = t("random_layers.004") % (
         len(assigned),
         len(targets),
         samples,
         extra,
     )
     if skipped:
-        message += " 略過 %s 個系統層／DNA_REF_。" % len(skipped)
+        message += " " + t("random_layers.005") % len(skipped)
     return results.ok(
         STAGE,
         message,

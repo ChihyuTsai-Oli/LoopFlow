@@ -246,7 +246,7 @@ def validate_payload(payload) -> results.Result:
             return _blocked("invalid_identity_map", str(exc))
         object_ids = [item["object_id"] for item in objects]
         if len(set(object_ids)) != len(object_ids) or set(checked_map["pairs"].values()) != set(object_ids):
-            return _blocked("invalid_identity_map", "Registry 物件與 A→B 對照不一致。")
+            return _blocked("invalid_identity_map", t("identity_map.010"))
 
     return results.ok(
         "validate_registry",

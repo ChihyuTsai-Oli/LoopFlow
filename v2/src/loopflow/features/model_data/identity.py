@@ -480,7 +480,7 @@ def apply_identity(
         if remaining:
             return results.ok_with_warnings(
                 "apply_identity",
-                message + " 剩餘 %s 項。" % len(remaining),
+                message + " " + t("nexus_metadata.015") % len(remaining),
                 ("remaining_identity_work",),
                 command_id=command_id,
                 details=payload,

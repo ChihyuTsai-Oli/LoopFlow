@@ -88,6 +88,26 @@ class I18nCatalogTests(unittest.TestCase):
         self.assertNotIn("不可發布", message)
         self.assertNotIn("、", message)
 
+    def test_english_identity_path_and_recovery_errors(self):
+        from loopflow.features.model_data.identity_map import IdentityMapError, validate_map
+        from loopflow.foundation.paths import normalize_dictionary_filename
+        from loopflow.platform.rhino.memory import MemorySession
+        from loopflow.platform.rhino.session import run_guarded
+
+        locale_store.write_locale(locale_store.LOCALE_EN)
+        with self.assertRaises(IdentityMapError) as caught:
+            validate_map({"version": 99})
+        path = normalize_dictionary_filename("bad?.xlsx")
+        def fail(_):
+            raise RuntimeError("test")
+
+        restored = run_guarded(MemorySession(), fail)
+        for message in (str(caught.exception), path.message, restored.message):
+            with self.subTest(message=message):
+                self.assertNotRegex(message, "[一-鿿]")
+                self.assertRegex(message, "[A-Za-z]")
+        self.assertIn("report", restored.message.lower())
+
     def test_open_check_message_english(self):
         locale_store.write_locale(locale_store.LOCALE_EN)
         self.assertEqual(

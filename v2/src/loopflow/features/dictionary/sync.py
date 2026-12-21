@@ -256,7 +256,7 @@ def sync_type_layers(
         if not prefix:
             return results.blocked(
                 "sync_type_layers",
-                "專案名稱不能空白，也不能含 : \\ / * ? \" < > |",
+                t("dictionary.042"),
                 blocking=("invalid_layer_prefix",),
                 command_id=command_id,
             )

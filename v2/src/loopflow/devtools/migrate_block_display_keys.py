@@ -217,20 +217,20 @@ def _preview_lines(steps: Sequence[dict]) -> List[str]:
         if step.get("copy_value") is not None:
             copied += 1
     lines = [
-        "將處理 %s 個圖塊上的 %s 個舊欄。" % (len(by_object), len(steps)),
-        "人工值會先抄到 lf_*（已有新欄不覆蓋），然後刪掉舊名字。",
-        "圖框上的 Category／REF_ID 會刪掉，不抄到 Index 欄。",
-        "鎖定欄若寫 x／X 會抄到 lf_00_lock_state；提示文字只刪不抄。",
-        "文件 metadata 與 lf_sheet_id 不碰。",
+        t("block_cleanup.001") % (len(by_object), len(steps)),
+        t("block_cleanup.002"),
+        t("block_cleanup.003"),
+        t("block_cleanup.004"),
+        t("block_cleanup.005"),
         "",
     ]
     names = sorted(set(by_object.values()))
     show = names[:12]
-    lines.append("圖塊：" + "、".join(show) + (" …" if len(names) > 12 else ""))
+    lines.append(t("block_cleanup.006") + "、".join(show) + (" …" if len(names) > 12 else ""))
     if copied:
-        lines.append("其中 %s 欄會把舊值抄到新名字（例如比例）。" % copied)
+        lines.append(t("block_cleanup.007") % copied)
     lines.append("")
-    lines.append("確認後才寫入。取消則什麼都不改。")
+    lines.append(t("block_cleanup.008"))
     return lines
 
 
@@ -247,22 +247,22 @@ def run_migrate_block_display_keys(
         if not steps:
             return results.ok(
                 STAGE,
-                "沒有需要清除的實例舊欄。若列表仍顯示 attr_Lock_不更新>寫入x或X，請用 BlockEdit 把鎖定公式改成 lf_00_lock_state。",
+                t("block_cleanup.009"),
                 command_id=COMMAND_ID,
             )
         ask = confirm
         if ask is None:
             from loopflow.platform.rhino.prompts import ask_confirm_list
 
-            ask = lambda lines: ask_confirm_list(lines, title="清除圖塊舊欄")
+            ask = lambda lines: ask_confirm_list(lines, title=t("block_cleanup.010"))
         if not ask(_preview_lines(steps)):
-            return results.cancelled(STAGE, "已取消，未改 UserText。", command_id=COMMAND_ID)
+            return results.cancelled(STAGE, t("block_cleanup.011"), command_id=COMMAND_ID)
         apply_steps(current, steps)
         objects = {step["object_id"] for step in steps}
         copied = sum(1 for step in steps if step.get("copy_value") is not None)
         return results.ok(
             STAGE,
-            "已處理 %s 個圖塊、刪除 %s 個舊欄；其中 %s 欄已把值抄到 lf_*。"
+            t("block_cleanup.012")
             % (len(objects), len(steps), copied),
             command_id=COMMAND_ID,
             details={"objects": len(objects), "deleted": len(steps), "copied": copied},

@@ -137,10 +137,10 @@ def _first_sheet_path(zf: zipfile.ZipFile) -> str:
     rels = _parse_xml(zf.read("xl/_rels/workbook.xml.rels"))
     sheets = workbook.find(_qn(MAIN_NS, "sheets"))
     if sheets is None:
-        raise ValueError("xlsx 沒有工作表")
+        raise ValueError(ui("other.010"))
     sheet = sheets.find(_qn(MAIN_NS, "sheet"))
     if sheet is None:
-        raise ValueError("xlsx 沒有工作表")
+        raise ValueError(ui("other.010"))
     rel_id = sheet.get(_qn(OFFICE_REL_NS, "id")) or sheet.get("r:id")
     target = None
     for rel in rels.findall(_qn(PKG_REL_NS, "Relationship")):
@@ -148,7 +148,7 @@ def _first_sheet_path(zf: zipfile.ZipFile) -> str:
             target = rel.get("Target")
             break
     if not target:
-        raise ValueError("找不到第一張工作表路徑")
+        raise ValueError(ui("other.011"))
     if target.startswith("/"):
         return target.lstrip("/")
     return "xl/" + target.lstrip("/")

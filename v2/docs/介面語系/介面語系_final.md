@@ -169,7 +169,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `dictionary.039` | 已在 .3dm 同資料夾匯出 %s，未改正式 Dictionary。 | Exported %s to the same folder as the .3dm file. The project Dictionary was not changed. |
 | `dictionary.040` | Type layer 同步失敗，已還原本次新增圖層與參考線。 | Type Layer sync failed. Layers and reference lines created during this run were removed. |
 | `dictionary.041` | 已排除 %s 個 20_DW 子圖層，不建 Type。 | Excluded %s sublayers under 20_DW; no Types were created for them. |
-| `dictionary.042` | 專案名稱不能空白，也不能含 : \ / * ? " < > \| | The project name cannot be blank or contain `: \ / * ? " < > \|`. |
+| `dictionary.042` | 專案名稱空白或含無效字元。請重新輸入專案名稱。 | The project name is blank or invalid. Enter a valid project name. |
 | `dictionary.043` | 匯出 Type Layers 不得覆寫正式 Dictionary。 | Export Type Layers cannot overwrite the project Dictionary. |
 | `dictionary.044` | 使用者取消輸入專案名稱。 | Project-name entry cancelled. |
 | `dictionary.045` | 使用者取消選擇 Dictionary。 | Dictionary selection cancelled. |
@@ -765,7 +765,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `sync_worksession.004` | 偵測到檔案變動：%s | File change detected: %s |
 | `sync_worksession.005` | 已更新 Worksession 參照。 | Worksession reference updated. |
 | `sync_worksession.006` | 已開始監看：%s（延遲 %s 秒） | Monitoring started: %s (%s-second delay) |
-| `sync_worksession.007` | 無法監看資料夾「%s」。 / %s | Could not monitor folder "%s". / %s |
+| `sync_worksession.007` | 無法監看「%s」（%s）。請檢查資料夾後重試。 | Cannot monitor "%s" (%s). Check the folder and retry. |
 | `sync_worksession.008` | 監看資料夾已變更，改監看：%s（延遲 %s 秒） | Monitoring folder changed to: %s (%s-second delay) |
 
 ## Foundation
@@ -803,16 +803,16 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `paths.005` | 已解析 .3dm 工作資料夾 | .3dm working folder resolved |
 | `paths.006` | 已解析 Registry 路徑 | Registry path resolved |
 | `paths.007` | Dictionary 檔名不能空白。 | The Dictionary filename cannot be blank. |
-| `paths.008` | Dictionary 檔名不可含 \ / : * ? " < > \| | The Dictionary filename cannot contain `\ / : * ? " < > \|`. |
+| `paths.008` | 字典檔名含無效字元。請重新命名後再選取。 | The Dictionary filename contains invalid characters. Rename the file and select it again. |
 | `paths.009` | 不能把匯出檔當正式 Dictionary。 | An export file cannot be used as the project Dictionary. |
 | `paths.010` | 已解析 %s 資料夾 | %s folder resolved |
 | `paths.011` | 缺少專案名稱，停止解析 Registry。請先跑 Nexus 選單 2 填專案名稱。 | Project name is missing, so the Registry cannot be resolved. Run Nexus menu 2 and enter the project name first. |
-| `paths.012` | 專案名稱不可含 \ / : * ? " < > \|，也不可當資料夾路徑。 | The project name cannot contain `\ / : * ? " < > \|` or be a folder path. |
+| `paths.012` | 專案名稱含無效字元或路徑。請在 Nexus 選單 2 改用單一名稱。 | The project name contains invalid characters or a path. Enter a single name in Nexus option 2. |
 | `paths.013` | 請只輸入檔名。完整路徑須先知道 .3dm 所在資料夾。 | Enter a filename only. The full path cannot be resolved until the .3dm folder is known. |
 | `paths.014` | Dictionary 須和 .3dm 同一層，不能放在子資料夾。 | The Dictionary must be in the same folder as the .3dm, not a subfolder. |
 | `paths.015` | 請只輸入檔名，不可含資料夾路徑。 | Enter a filename only, without a folder path. |
 | `paths.016` | Dictionary 必須是 .xlsx 檔。 | The Dictionary must be an .xlsx file. |
-| `paths.017` | Dictionary 必須和 .3dm 放在同一個資料夾。 / 選到：%s / 必須在：%s | The Dictionary must be in the same folder as the .3dm file. / Selected: %s / Required folder: %s |
+| `paths.017` | 字典位置不符（%s）。請改選 %s 裡的字典。 | The selected Dictionary is outside the project (%s). Choose one in %s. |
 
 ## 專案設定
 
@@ -841,8 +841,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `rhino.010` | 已還原 Rhino 視圖狀態 | Rhino view state restored |
 | `rhino.011` | 指令未回傳 Result，已還原 Rhino 狀態。 | The command returned no Result. Rhino state was restored. |
 | `rhino.012` | 還原時找不到 %s 個快照物件，其餘狀態已寫回。 | %s objects from the snapshot could not be found during restore. All other state was restored. |
-| `rhino.013` | 建立快照時發生例外。 / %s | An exception occurred while creating the snapshot. / %s |
-| `rhino.014` | 執行中發生例外，已還原 Rhino 狀態。 / %s | An exception occurred during execution. Rhino state was restored. / %s |
+| `rhino.013` | 無法記錄 Rhino 狀態（%s）。請回報。 | Could not capture Rhino state (%s). Please report this issue. |
+| `rhino.014` | 執行中發生錯誤（%s）。請回報。 | The command failed (%s). Please report this issue. |
 
 ## 共用彈窗與按鈕
 
@@ -879,6 +879,81 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 |---|---|---|
 | `runners.001` | 這是 2.0 測試入口「%s」，功能尚未實作（%s）。 | This is the 2.0 test entry point "%s"; the feature is not implemented yet (%s). |
 | `runners.002` | 待排程 | To be scheduled |
+
+## 物件身分與設定搬移
+
+| id | 繁中 | English |
+|---|---|---|
+| `identity_map.001` | 已發布的物件身分對照版本無效。 | Invalid published identity map version. |
+| `identity_map.002` | 已發布的物件身分對照格式無效。 | Invalid published identity map format. |
+| `identity_map.003` | 已發布的物件身分對照含無效 GUID 或 UUID。 | The published identity map contains an invalid GUID or UUID. |
+| `identity_map.004` | 已發布的物件身分對照含重複 UUID。 | The published identity map contains duplicate UUIDs. |
+| `identity_map.005` | 已發布的物件身分對照含無效歷史 UUID。 | The published identity map contains invalid historical UUIDs. |
+| `identity_map.006` | 已發布的物件身分對照與歷史 UUID 不一致。 | The published map does not match the UUID history. |
+| `identity_map.007` | 正式 Registry 的專案身分不符。 | The primary Registry belongs to another project. |
+| `identity_map.008` | 正式 Registry 的 extension 格式無效。 | Invalid primary Registry extension format. |
+| `identity_map.009` | 正式 Registry 物件清單無效。 | Invalid primary Registry object list. |
+| `identity_map.010` | 正式 Registry 物件與身分對照不一致。 | The primary Registry objects do not match the identity map. |
+| `identity_map.011` | 模型物件的 LoopFlow UUID 重複。 | Model objects share a LoopFlow UUID. |
+| `identity_map.012` | 無法讀取正式 Registry：%s | Cannot read the primary Registry: %s |
+| `identity_map.013` | 模型物件缺少有效的 LoopFlow UUID。 | A model object lacks a valid LoopFlow UUID. |
+| `identity_map.014` | 新物件沿用了已發布或已退役的 UUID。 | A new object reuses a published or retired UUID. |
+| `identity_map.015` | 物件 %s 的 LoopFlow UUID 與已發布身分不符。 | The LoopFlow UUID of object %s differs from its published ID. |
+| `config_move.001` | 無法讀取舊設定資料夾（%s）。請檢查存取權限後再試。 | Cannot read the old settings folder (%s). Check access permissions and retry. |
+| `config_move.002` | 舊設定搬移失敗（%s）。請核對兩個資料夾後再試。 | Moving the old settings failed (%s). Check both folders and retry. |
+| `config_move.003` | 目標已有同名項目 %s。請備份並核對兩份設定後再試。 | The destination already contains %s. Back up and compare both settings before retrying. |
+
+## 開發工具
+
+| id | 繁中 | English |
+|---|---|---|
+| `sample_check.001` |  還有 %s 處 |  and %s more |
+| `sample_check.002` | 文件仍有環境設定 %s。應只在 %s\%s\%s，不寫進 .3dm。 | Document setting %s belongs only in %s/%s/%s, not in the .3dm. |
+| `sample_check.003` | 文件 | Document |
+| `sample_check.004` | 文件有未預期的 UserText：%s。 | Unexpected document UserText: %s. |
+| `sample_check.005` | 文件 | Document |
+| `sample_check.006` | 檔案 | File |
+| `sample_check.007` | %s 無法解析：%s。 | Cannot parse %s: %s. |
+| `sample_check.008` | %s 內容不是設定物件。 | Invalid settings in %s. |
+| `sample_check.009` | 沒有 %s。上傳前請先跑 Nexus 選單 2 寫入專案名稱與 schema。 | Missing %s. Run Nexus option 2 to set up the project before upload. |
+| `sample_check.010` | 專案 schema_version 無法解析：%s。 | Cannot read project schema_version: %s. |
+| `sample_check.011` | 專案 schema_id 應為 %s，實際為 %s。 | Expected project schema_id %s, found %s. |
+| `sample_check.012` | 不能把匯出檔當正式 Dictionary：%s。 | An exported file cannot serve as the Dictionary: %s. |
+| `sample_check.013` | 找不到 Dictionary %s。請放在 .3dm 同一層。 | Dictionary %s not found. Place it beside the .3dm. |
+| `sample_check.014` | 尚未發布 Registry。範例若要示範發布結果，請先跑發布。 | No Registry published. Publish first to demonstrate published data. |
+| `sample_check.015` | 工作資料夾仍有舊的 exchange\。2.0 只用 %s。 | The old exchange folder remains. Version 2.0 uses only %s. |
+| `sample_check.016` | 物件殘留尺寸／數量欄 %s。2.0 不寫這些欄。 | Obsolete dimension or quantity field: %s. |
+| `sample_check.017` | 物件仍有 1.x／過渡 UserText %s。 | Legacy object UserText: %s. |
+| `sample_check.018` | 圖塊仍有舊顯示欄 %s。應改為 lf_*（可跑 D08 清除實例舊欄）。 | Old block display field %s. Use D08 to migrate to lf_*. |
+| `sample_check.019` | 鎖定欄仍是舊名字 %s。應為 lf_00_lock_state。 | Old lock field %s. Use lf_00_lock_state. |
+| `sample_check.020` | 物件有禁止欄 %s。2.0 不算尺寸／數量，也不處理 _CB.*。 | Unsupported object field %s. Version 2.0 excludes dimensions, quantities and _CB.*. |
+| `sample_check.021` | 未列入 2.0 契約的 lf_ 欄：%s。 | Unrecognized lf_ field: %s. |
+| `sample_check.022` | 圖塊仍有舊顯示欄 %s。 | Old block display field: %s. |
+| `sample_check.023` | 圖層有未預期 UserText %s。 | Unexpected layer UserText: %s. |
+| `sample_check.024` | G01 範例檔檢查（只讀，沒有改檔） | G01 sample check (read-only) |
+| `sample_check.025` | （尚未存成 .3dm） | (unsaved .3dm) |
+| `sample_check.026` | 阻擋 %s、警告 %s | %s blocking issues, %s warnings |
+| `sample_check.027` | 這份檔看起來是乾淨的 2.0 資料，可以當上傳範例。 | This sample passed the 2.0 checks. |
+| `sample_check.028` | 有阻擋項就還不能當正式範例上傳。請在副本上改，不要改正式專案。 | Resolve blocking issues before uploading. Make corrections on a copy, not the project. |
+| `sample_check.029` | 阻擋 | Blocked |
+| `sample_check.030` | 警告 | Warning |
+| `block_cleanup.001` | 將處理 %s 個圖塊上的 %s 個舊欄。 | Review %s blocks and %s legacy fields. |
+| `block_cleanup.002` | 人工值會先抄到 lf_*（已有新欄不覆蓋），然後刪掉舊名字。 | Manual values are copied to empty lf_* fields before removing old fields. |
+| `block_cleanup.003` | 圖框上的 Category／REF_ID 會刪掉，不抄到 Index 欄。 | Title block Category and REF_ID are removed without copying to Index. |
+| `block_cleanup.004` | 鎖定欄若寫 x／X 會抄到 lf_00_lock_state；提示文字只刪不抄。 | Lock values x/X are copied to lf_00_lock_state. Prompt text is removed. |
+| `block_cleanup.005` | 文件 metadata 與 lf_sheet_id 不碰。 | Document metadata and lf_sheet_id stay unchanged. |
+| `block_cleanup.006` | 圖塊： | Blocks: |
+| `block_cleanup.007` | 其中 %s 欄會把舊值抄到新名字（例如比例）。 | %s fields will transfer values to the new keys, including scales. |
+| `block_cleanup.008` | 確認後才寫入。取消則什麼都不改。 | Confirm to apply or cancel to leave everything unchanged. |
+| `block_cleanup.009` | 沒有需要清除的實例舊欄。若列表仍顯示 attr_Lock_不更新>寫入x或X，請用 BlockEdit 把鎖定公式改成 lf_00_lock_state。 | No old instance fields found. If the old lock still appears, change its formula to lf_00_lock_state in BlockEdit. |
+| `block_cleanup.010` | 清除圖塊舊欄 | Remove legacy block fields |
+| `block_cleanup.011` | 已取消，未改 UserText。 | Cancelled. UserText unchanged. |
+| `block_cleanup.012` | 已處理 %s 個圖塊、刪除 %s 個舊欄；其中 %s 欄已把值抄到 lf_*。 | Processed %s blocks and removed %s old fields. Copied %s values to lf_*. |
+| `random_layers.001` | 沒有可用的 M3D 類型子圖層。請先用 Nexus 選單 2 從字典同步 Type Layers。 | No M3D type layers found. Sync Type Layers with Nexus option 2. |
+| `random_layers.002` | 尚未選取物件。請選取要分配的物件。 | Nothing selected. Select objects to assign. |
+| `random_layers.003` | 所選物件都在系統層或屬於 DNA_REF_。請改選模型物件。 | Only system or DNA_REF_ objects selected. Select model objects instead. |
+| `random_layers.004` | 已把 %s 個選取物件隨機分到 %s 個類型圖層（例如 %s%s）。 | Assigned %s objects to %s random type layers (e.g. %s%s). |
+| `random_layers.005` |  略過 %s 個系統層／DNA_REF_。 |  Skipped %s system or DNA_REF_ objects. |
 
 ## 不抽出（鍵名／圖層／內部識別）
 

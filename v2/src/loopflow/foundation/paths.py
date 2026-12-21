@@ -115,7 +115,7 @@ def migrate_legacy_loopflow_config(root: Union[str, Path]) -> results.Result:
     except OSError as exc:
         return results.failed(
             "migrate_loopflow_config",
-            "無法讀取舊設定資料夾：%s" % exc,
+            t("config_move.001") % exc,
             details={"config_dir": str(shared)},
         )
     for child in children:
@@ -140,14 +140,14 @@ def migrate_legacy_loopflow_config(root: Union[str, Path]) -> results.Result:
             if target.exists():
                 return results.failed(
                     "migrate_loopflow_config",
-                    "無法把舊設定搬進 loopflow：目標已有同名項目 %s" % item.name,
+                    t("config_move.003") % item.name,
                     details={"source": str(item), "target": str(target)},
                 )
             shutil.move(str(item), str(target))
     except OSError as exc:
         return results.failed(
             "migrate_loopflow_config",
-            "搬移舊設定失敗：%s" % exc,
+            t("config_move.002") % exc,
             details={"config_dir": str(dest)},
         )
     return results.ok(
@@ -183,7 +183,7 @@ def normalize_dictionary_filename(
         if relative is None:
             return results.blocked(
                 "resolve_dictionary",
-                "Dictionary 必須和 .3dm 放在同一個資料夾。\n選到：%s\n必須在：%s"
+                t("paths.017")
                 % (candidate, root),
                 blocking=("dictionary_outside_project_folder",),
                 details={
@@ -214,7 +214,7 @@ def normalize_dictionary_filename(
     if any(char in name for char in _FILENAME_FORBIDDEN):
         return results.blocked(
             "resolve_dictionary",
-            "Dictionary 檔名不可含 \\ / : * ? \" < > |",
+            t("paths.008"),
             blocking=("invalid_dictionary_filename",),
             details={"filename": name},
         )
@@ -395,7 +395,7 @@ def registry_paths(config_dir: Path, project_id: str) -> results.Result:
     if pid is None:
         return results.blocked(
             "resolve_registry",
-            "專案名稱不可含 \\ / : * ? \" < > |，也不可當資料夾路徑。",
+            t("paths.012"),
             blocking=("invalid_project_id",),
             details={"project_id": raw},
         )

@@ -338,7 +338,7 @@ def run_guarded(
     except Exception as exc:
         return results.failed(
             "guarded_run",
-            "建立快照時發生例外。\n%s" % exc,
+            t("rhino.013") % exc,
             command_id=command_id,
             details={"exception": repr(exc), "traceback": traceback.format_exc()},
         )
@@ -348,7 +348,7 @@ def run_guarded(
         restore_snapshot(session, snapshot, restore_document_modified=True)
         return results.failed(
             "guarded_run",
-            "執行中發生例外，已還原 Rhino 狀態。\n%s" % exc,
+            t("rhino.014") % exc,
             command_id=command_id,
             details={"exception": repr(exc), "traceback": traceback.format_exc()},
         )

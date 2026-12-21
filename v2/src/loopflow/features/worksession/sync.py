@@ -181,7 +181,7 @@ def _start_monitor(
         monitor.stop()
         return results.failed(
             STAGE,
-            "無法監看資料夾「%s」。\n%s" % (directory, exc),
+            t("sync_worksession.007") % (directory, exc),
             command_id=COMMAND_ID,
             details={"action": "failed", "directory": directory, "exception": repr(exc)},
         )

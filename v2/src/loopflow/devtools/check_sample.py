@@ -181,7 +181,7 @@ def _group_lines(findings: Sequence[Finding], severity: str) -> List[str]:
             continue
         groups.setdefault((item.code, item.message), []).append(item.where)
     lines = []
-    label = "阻擋" if severity == "block" else "警告"
+    label = t("sample_check.029") if severity == "block" else t("sample_check.030")
     for (_code, message), wheres in groups.items():
         places = [w for w in wheres if w]
         extra = ""
@@ -189,7 +189,7 @@ def _group_lines(findings: Sequence[Finding], severity: str) -> List[str]:
             show = places[:MAX_WHERE]
             extra = "（%s）" % "、".join(show)
             if len(places) > MAX_WHERE:
-                extra += " 還有 %s 處" % (len(places) - MAX_WHERE)
+                extra += " " + t("sample_check.001") % (len(places) - MAX_WHERE)
         lines.append("[%s] %s%s" % (label, message, extra))
     return lines
 
@@ -205,9 +205,9 @@ def _scan_document(session: RhinoSession, findings: List[Finding], seen: set) ->
                 Finding(
                     "block",
                     "legacy_document_env",
-                    "文件仍有環境設定 %s。應只在 %s\\%s\\%s，不寫進 .3dm。"
+                    t("sample_check.002")
                     % (key, CONFIG_DIR_NAME, PRODUCT_DIR_NAME, CONFIG_FILENAME),
-                    "文件",
+                    t("sample_check.003"),
                 ),
             )
             continue
@@ -220,8 +220,8 @@ def _scan_document(session: RhinoSession, findings: List[Finding], seen: set) ->
                 Finding(
                     "warn",
                     "unexpected_document_key",
-                    "文件有未預期的 UserText：%s。" % key,
-                    "文件",
+                    t("sample_check.004") % key,
+                    t("sample_check.005"),
                 ),
             )
 
@@ -232,7 +232,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
         _add(
             findings,
             seen,
-            Finding("block", resolved.status, resolved.message, "檔案"),
+            Finding("block", resolved.status, resolved.message, t("sample_check.006")),
         )
         return None
     paths = resolved.details["paths"]
@@ -248,7 +248,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
                 Finding(
                     "block",
                     "bad_project_config",
-                    "%s 無法解析：%s。" % (CONFIG_FILENAME, exc),
+                    t("sample_check.007") % (CONFIG_FILENAME, exc),
                     str(config_path),
                 ),
             )
@@ -262,7 +262,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
                 Finding(
                     "block",
                     "bad_project_config",
-                    "%s 內容不是設定物件。" % CONFIG_FILENAME,
+                    t("sample_check.008") % CONFIG_FILENAME,
                     str(config_path),
                 ),
             )
@@ -273,7 +273,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
             Finding(
                 "warn",
                 "missing_project_config",
-                "沒有 %s。上傳前請先跑 Nexus 選單 2 寫入專案名稱與 schema。"
+                t("sample_check.009")
                 % (CONFIG_DIR_NAME + "\\" + PRODUCT_DIR_NAME + "\\" + CONFIG_FILENAME),
                 str(paths.config_dir),
             ),
@@ -291,7 +291,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
                 Finding(
                     "block",
                     "bad_schema",
-                    "專案 schema_version 無法解析：%s。" % version_raw,
+                    t("sample_check.010") % version_raw,
                     str(config_path),
                 ),
             )
@@ -310,7 +310,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
                     Finding(
                         "block",
                         "bad_schema",
-                        "專案 schema_id 應為 %s，實際為 %s。" % (PROJECT_SCHEMA_ID, schema_id),
+                        t("sample_check.011") % (PROJECT_SCHEMA_ID, schema_id),
                         str(config_path),
                     ),
                 )
@@ -324,7 +324,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
             Finding(
                 "block",
                 "export_as_dictionary",
-                "不能把匯出檔當正式 Dictionary：%s。" % filename,
+                t("sample_check.012") % filename,
                 str(dictionary),
             ),
         )
@@ -335,7 +335,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
             Finding(
                 "warn",
                 "missing_dictionary",
-                "找不到 Dictionary %s。請放在 .3dm 同一層。" % filename,
+                t("sample_check.013") % filename,
                 str(paths.root),
             ),
         )
@@ -358,7 +358,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
                 Finding(
                     "warn",
                     "missing_registry",
-                    "尚未發布 Registry。範例若要示範發布結果，請先跑發布。",
+                    t("sample_check.014"),
                     str(Path(paths.config_dir) / project_id),
                 ),
             )
@@ -370,7 +370,7 @@ def _scan_project_files(session: RhinoSession, findings: List[Finding], seen: se
             Finding(
                 "warn",
                 "legacy_exchange_folder",
-                "工作資料夾仍有舊的 exchange\\。2.0 只用 %s。" % CONFIG_DIR_NAME,
+                t("sample_check.015") % CONFIG_DIR_NAME,
                 str(old_exchange),
             ),
         )
@@ -404,7 +404,7 @@ def _scan_objects(session: RhinoSession, findings: List[Finding], seen: set) -> 
                     Finding(
                         "block",
                         "stale_dimension",
-                        "物件殘留尺寸／數量欄 %s。2.0 不寫這些欄。" % key,
+                        t("sample_check.016") % key,
                         where,
                     ),
                 )
@@ -416,7 +416,7 @@ def _scan_objects(session: RhinoSession, findings: List[Finding], seen: set) -> 
                     Finding(
                         "block",
                         "legacy_object_key",
-                        "物件仍有 1.x／過渡 UserText %s。" % key,
+                        t("sample_check.017") % key,
                         where,
                     ),
                 )
@@ -428,7 +428,7 @@ def _scan_objects(session: RhinoSession, findings: List[Finding], seen: set) -> 
                     Finding(
                         "block",
                         "legacy_tag_key",
-                        "圖塊仍有舊顯示欄 %s。應改為 lf_*（可跑 D08 清除實例舊欄）。" % key,
+                        t("sample_check.018") % key,
                         where,
                     ),
                 )
@@ -440,7 +440,7 @@ def _scan_objects(session: RhinoSession, findings: List[Finding], seen: set) -> 
                     Finding(
                         "block",
                         "legacy_lock_key",
-                        "鎖定欄仍是舊名字 %s。應為 lf_00_lock_state。" % key,
+                        t("sample_check.019") % key,
                         where,
                     ),
                 )
@@ -452,7 +452,7 @@ def _scan_objects(session: RhinoSession, findings: List[Finding], seen: set) -> 
                     Finding(
                         "block",
                         "forbidden_quantity_or_cb",
-                        "物件有禁止欄 %s。2.0 不算尺寸／數量，也不處理 _CB.*。" % key,
+                        t("sample_check.020") % key,
                         where,
                     ),
                 )
@@ -464,7 +464,7 @@ def _scan_objects(session: RhinoSession, findings: List[Finding], seen: set) -> 
                     Finding(
                         "warn",
                         "unknown_lf_key",
-                        "未列入 2.0 契約的 lf_ 欄：%s。" % key,
+                        t("sample_check.021") % key,
                         where,
                     ),
                 )
@@ -476,7 +476,7 @@ def _scan_objects(session: RhinoSession, findings: List[Finding], seen: set) -> 
                     Finding(
                         "block",
                         "legacy_tag_key",
-                        "圖塊仍有舊顯示欄 %s。" % key,
+                        t("sample_check.022") % key,
                         where,
                     ),
                 )
@@ -503,7 +503,7 @@ def _scan_layers(session: RhinoSession, findings: List[Finding], seen: set) -> N
                 Finding(
                     "warn",
                     "legacy_layer_key",
-                    "圖層有未預期 UserText %s。" % key,
+                    t("sample_check.023") % key,
                     layer,
                 ),
             )
@@ -513,19 +513,19 @@ def format_report(findings: Sequence[Finding], document_path: Optional[Path]) ->
     blocks = [item for item in findings if item.severity == "block"]
     warns = [item for item in findings if item.severity == "warn"]
     lines = [
-        "G01 範例檔檢查（只讀，沒有改檔）",
-        t("tag_o.016") % (document_path if document_path else "（尚未存成 .3dm）"),
-        "阻擋 %s、警告 %s" % (len(_group_lines(blocks, "block")), len(_group_lines(warns, "warn"))),
+        t("sample_check.024"),
+        t("tag_o.016") % (document_path if document_path else t("sample_check.025")),
+        t("sample_check.026") % (len(_group_lines(blocks, "block")), len(_group_lines(warns, "warn"))),
         "",
     ]
     if not findings:
-        lines.append("這份檔看起來是乾淨的 2.0 資料，可以當上傳範例。")
+        lines.append(t("sample_check.027"))
         return "\n".join(lines)
     lines.extend(_group_lines(blocks, "block"))
     lines.extend(_group_lines(warns, "warn"))
     if blocks:
         lines.append("")
-        lines.append("有阻擋項就還不能當正式範例上傳。請在副本上改，不要改正式專案。")
+        lines.append(t("sample_check.028"))
     return "\n".join(lines)
 
 

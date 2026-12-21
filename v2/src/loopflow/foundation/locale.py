@@ -60,7 +60,9 @@ def resolved_locale() -> str:
 
 def write_locale(locale: str) -> Path:
     if locale not in VALID_LOCALES:
-        raise ValueError("未知語系：%s" % locale)
+        from loopflow.foundation.i18n import t
+
+        raise ValueError(t("foundation.011") % locale)
     path = preferences_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"locale": locale}
