@@ -592,6 +592,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `grab.019` | （未命名） | (unnamed) |
 | `grab.020` | 家具圖塊名稱格式不正確：%s。應為 FF-01__Chair-1。 | Invalid furniture Block name: %s. Expected format: FF-01__Chair-1. |
 | `grab.021` | 結構體不綁定 Tag，Grab 不寫入。 | Structural objects are not bound to Tags. Grab made no changes. |
+| `grab.022` | 無法確認家具屬於目前檔案。請選取出圖檔內的家具圖塊。 | The furniture could not be verified as local. Select a furniture block in the active drawing file. |
 
 ## Index
 

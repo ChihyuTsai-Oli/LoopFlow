@@ -573,6 +573,9 @@ class MemorySession:
         if name not in (None, ""):
             self._block_names[object_id] = str(name)
 
+    def is_local_object(self, object_id: str) -> bool:
+        return object_id in self._objects
+
     def is_block_instance(self, object_id: str) -> bool:
         return object_id in self._blocks
 

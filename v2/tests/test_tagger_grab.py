@@ -176,6 +176,25 @@ class BindTests(unittest.TestCase):
         self.assertEqual(session.get_object_user_text("item", BINDING_MODE_KEY), "block_name")
         self.assertEqual(session.get_object_user_text("item", SOURCE_OBJECT_ID_KEY), "chair")
 
+    def test_item_rejects_reference_and_unknown_without_changing_binding(self):
+        from types import SimpleNamespace
+        from loopflow.platform.rhino.live import LiveSession
+
+        for obj in (SimpleNamespace(IsReference=True), SimpleNamespace(), None):
+            with self.subTest(obj=obj):
+                session = _session()
+                session.add_object("chair", layer="M2D::FF")
+                session.set_block("chair", (1, 0, 0), name="FF-01__Chair-1")
+                session.add_object("item", layer="M2D::Tags")
+                session.set_block("item", (0, 1, 0), name="TAG_ITEM")
+                session.set_object_user_text("item", SOURCE_OBJECT_ID_KEY, "old")
+                fake = SimpleNamespace(_rhino_object=lambda _: obj)
+                session.is_local_object = lambda oid: LiveSession.is_local_object(fake, oid)
+                before = _snapshot(session)
+                result = bind_tag(session, "item", "chair", _catalog())
+                self.assertEqual(result.blocking, ("nonlocal_furniture",))
+                self.assertEqual(_snapshot(session), before)
+
     def test_item_rejects_bad_block_name(self):
         session = _session()
         session.add_object("chair", name="Chair", layer="M3D::FF")

@@ -135,6 +135,9 @@ class RhinoSession(Protocol):
     def object_bbox(self, object_id: str) -> Optional[Sequence[float]]:
         ...
 
+    def is_local_object(self, object_id: str) -> bool:
+        ...
+
     def is_block_instance(self, object_id: str) -> bool:
         ...
 

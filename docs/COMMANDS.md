@@ -91,7 +91,7 @@ Click a position on the drawing to find the corresponding 3D model object and bi
 <a id="10-direct-grab"></a>
 ### `LFTaggerGrab` — Bind by selecting a source
 
-Select an object, section curve, or furniture block directly as the Tag source. Use it when you can clearly select the source.
+Select an object, section curve, or furniture block directly as the Tag source. Furniture must be a block in the active drawing file. Linked or unverified furniture leaves the existing binding unchanged.
 
 <a id="11-index-to-view"></a>
 ### `LFTaggerIndex` — Bind an index to a View

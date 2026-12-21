@@ -2011,6 +2011,10 @@
     "zh-TW": "結構體不綁定 Tag，Grab 不寫入。",
     "en": "Structural objects are not bound to Tags. Grab made no changes."
   },
+  "grab.022": {
+    "zh-TW": "無法確認家具屬於目前檔案。請選取出圖檔內的家具圖塊。",
+    "en": "The furniture could not be verified as local. Select a furniture block in the active drawing file."
+  },
   "index.001": {
     "zh-TW": "「TAG_ELEV_0」請用 Layout ID 寫目前頁圖號，Index 不寫入。",
     "en": "Use Layout ID to write the current page's drawing number to \"TAG_ELEV_0\". Index made no changes."

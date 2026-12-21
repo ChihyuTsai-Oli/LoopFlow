@@ -1114,6 +1114,13 @@ class LiveSession:
         zs = [float(pt.Z) for pt in box]
         return (min(xs), min(ys), min(zs), max(xs), max(ys), max(zs))
 
+    def is_local_object(self, object_id: str) -> bool:
+        try:
+            obj = self._rhino_object(object_id)
+            return obj is not None and obj.IsReference is False
+        except Exception:
+            return False
+
     def is_block_instance(self, object_id: str) -> bool:
         return bool(self._rs.IsBlockInstance(object_id))
 

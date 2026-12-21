@@ -154,6 +154,11 @@ def bind_tag(
                 ("source_not_block",),
                 command_id=COMMAND_ID,
             )
+        local = getattr(session, "is_local_object", None)
+        if not callable(local) or local(source_id) is not True:
+            return results.blocked(
+                "bind_tag", t("grab.022"), ("nonlocal_furniture",), command_id=COMMAND_ID,
+            )
         source_name = session.block_definition_name(source_id) or ""
         pattern = template.source_block_name_pattern or r"^([A-Za-z]+)-([0-9]+)__(.+)$"
         if not re.match(pattern, source_name):
