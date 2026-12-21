@@ -17,6 +17,7 @@ from loopflow.features.registry.changes import (
     KIND_MASS_REMOVAL,
     KIND_SOURCE_CHANGED,
     KIND_SOURCE_RENAMED,
+    KIND_SOURCE_UNRECORDED,
     SOURCE_KEY,
     summarize_changes,
 )
@@ -83,6 +84,13 @@ def _change_message(summary: Mapping) -> str:
             summary["previous"],
             _removed_list(summary),
         )
+    if kind == KIND_SOURCE_UNRECORDED:
+        return t("registry.070") % (
+            summary["removed"],
+            summary["previous"],
+            _removed_list(summary),
+            summary.get("source") or "?",
+        )
     if kind == KIND_SOURCE_RENAMED:
         return (
             t("registry.066") % (summary.get("previous_source") or "?", summary.get("source") or "?")
@@ -101,11 +109,12 @@ _GATE_REASONS = {
     KIND_SOURCE_CHANGED: "publish_source_changed",
     KIND_MASS_REMOVAL: "mass_removal_needs_confirmation",
     KIND_SOURCE_RENAMED: "publish_source_needs_confirmation",
+    KIND_SOURCE_UNRECORDED: "publish_source_needs_confirmation",
 }
 
 
 def _change_gate(summary: Mapping, command_id: str) -> Optional[results.Result]:
-    """清空或換來源 → 停止；大量消失或來源改名 → 需要確認。正常變動回 None。"""
+    """清空或換來源 → 停止；大量消失、來源改名或沒有來源紀錄 → 需要確認。正常變動回 None。"""
     reason = _GATE_REASONS.get(summary["kind"])
     if reason is None:
         return None
@@ -129,7 +138,7 @@ def _changed_since_verify(expected: int, current: int, command_id: str) -> resul
 
 
 def change_question(summary: Mapping) -> str:
-    """大量消失或來源改名時給使用者看的確認句。"""
+    """大量消失、來源改名或沒有來源紀錄時給使用者看的確認句。"""
     return _change_message(summary) + " " + t("registry.064")
 
 

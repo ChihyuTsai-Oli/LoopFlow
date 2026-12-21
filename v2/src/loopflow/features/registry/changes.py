@@ -12,9 +12,10 @@ KIND_EMPTIED = "emptied"
 KIND_MASS_REMOVAL = "mass_removal"
 KIND_SOURCE_CHANGED = "source_changed"
 KIND_SOURCE_RENAMED = "source_renamed"
+KIND_SOURCE_UNRECORDED = "source_unrecorded"
 
 # 需要使用者確認的情況；其餘非 normal 的情況一律停止。
-CONFIRM_KINDS = (KIND_MASS_REMOVAL, KIND_SOURCE_RENAMED)
+CONFIRM_KINDS = (KIND_MASS_REMOVAL, KIND_SOURCE_RENAMED, KIND_SOURCE_UNRECORDED)
 STOP_KINDS = (KIND_EMPTIED, KIND_SOURCE_CHANGED)
 
 # 決定 C：發布來源檔名記在 Registry extension。
@@ -48,8 +49,9 @@ def summarize_changes(previous: Optional[Mapping], new: Mapping, *, source: str 
     """回傳新增、保留、移除件數與判斷結果。
 
     原本有物件、這次 0 件 → emptied（停止）；
-    來源與紀錄不同（舊 Registry 沒有紀錄時以物件是否相符判斷），且原有 UUID
-    消失 MASS_REMOVAL_RATIO 以上 → source_changed（停止）；
+    來源與紀錄不同，且原有 UUID 消失 MASS_REMOVAL_RATIO 以上 → source_changed（停止）；
+    舊 Registry 沒有來源紀錄，且原有 UUID 消失 MASS_REMOVAL_RATIO 以上
+    → source_unrecorded（列出後詢問，可選擇繼續；2026-12-21 使用者決定）；
     同一來源、原有 UUID 消失 MASS_REMOVAL_RATIO 以上 → mass_removal（另外確認）；
     來源檔名改了但物件仍相符 → source_renamed（確認後更新來源紀錄）；
     其他 → normal（只顯示件數）。
@@ -69,6 +71,8 @@ def summarize_changes(previous: Optional[Mapping], new: Mapping, *, source: str 
     )
     if before and not after:
         kind = KIND_EMPTIED
+    elif source_differs and mass and previous_source is None:
+        kind = KIND_SOURCE_UNRECORDED
     elif source_differs and mass:
         kind = KIND_SOURCE_CHANGED
     elif mass:

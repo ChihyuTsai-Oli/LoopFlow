@@ -498,6 +498,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.067` | （未記錄） | (not recorded) |
 | `registry.068` | …等，另有 %s 件 | … and %s more |
 | `registry.069` | extension 的 publish_source_v1 格式無效。 | extension.publish_source_v1 is invalid. |
+| `registry.070` | 這份 Registry 沒有發布來源紀錄，而且原有物件會消失 %s 件（原有 %s 件），可能是在不同的 3D 檔發布。會消失的物件：%s。只有確定 %s 就是這個專案的 3D 主模型時才繼續；繼續後會記下它為發布來源。 | This Registry has no publishing source record, and %s existing objects would disappear (out of %s), so this may be a different 3D file. Objects that would disappear: %s. Continue only if you are sure %s is this project's 3D main model; continuing records it as the publishing source. |
 
 ## Duplicate Layout
 

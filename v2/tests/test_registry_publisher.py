@@ -421,16 +421,36 @@ class PublishSourceTests(unittest.TestCase):
             ids = _uuids(4)
             info["folder"].mkdir(parents=True)
             info["registry"].write_text(json.dumps(_payload_with(ids)), encoding="utf-8")
-            other = _publish(info, _payload_with(_uuids(4)), document_path=self._doc(info, "B.3dm"),
-                             confirm_changes=lambda s: True)
-            self.assertFalse(other.ok)
-            self.assertEqual(other.blocking, ("publish_source_changed",))
-            asked = []
             same = _publish(info, _payload_with(ids), document_path=self._doc(info, "A.3dm"),
-                            confirm_changes=lambda s: asked.append(s) or True)
+                            confirm_changes=lambda s: self.fail("物件相符不應詢問"))
             self.assertTrue(same.ok, same.message)
-            self.assertEqual(asked, [])
             self.assertEqual(self._source(info["registry"]), {"filename": "A.3dm"})
+
+    def test_unrecorded_source_with_most_objects_missing_asks_and_can_continue(self):
+        """2026-12-21 使用者決定：沒有來源紀錄且一半以上物件對不上時，列出後詢問，可選擇繼續。"""
+        with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:
+            info = _paths(Path(raw))
+            ids = _uuids(4)
+            info["folder"].mkdir(parents=True)
+            info["registry"].write_text(json.dumps(_payload_with(ids)), encoding="utf-8")
+            before = info["registry"].read_bytes()
+            new_ids = _uuids(4)
+            doc = self._doc(info, "B.3dm")
+            no_callback = _publish(info, _payload_with(new_ids), document_path=doc)
+            self.assertFalse(no_callback.ok)
+            self.assertEqual(no_callback.blocking, ("publish_source_needs_confirmation",))
+            self.assertIn(ids[0], no_callback.message)
+            declined = _publish(info, _payload_with(new_ids), document_path=doc, confirm_changes=lambda s: False)
+            self.assertEqual(declined.status, "cancelled")
+            self.assertEqual(info["registry"].read_bytes(), before)
+            asked = []
+            accepted = _publish(info, _payload_with(new_ids), document_path=doc,
+                                confirm_changes=lambda s: asked.append(s) or True)
+            self.assertTrue(accepted.ok, accepted.message)
+            self.assertEqual([item["kind"] for item in asked], ["source_unrecorded"])
+            self.assertEqual(sorted(asked[0]["removed_ids"]), sorted(ids))
+            self.assertEqual(self._source(info["registry"]), {"filename": "B.3dm"})
+            self.assertEqual(read_json(info["registry"]).details["payload"]["registry_revision"], 2)
 
     def test_invalid_source_record_is_blocked(self):
         bad = _min_payload(extension={"publish_source_v1": {"filename": 5}})

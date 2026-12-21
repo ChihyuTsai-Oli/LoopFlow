@@ -1675,6 +1675,10 @@
     "zh-TW": "extension 的 publish_source_v1 格式無效。",
     "en": "extension.publish_source_v1 is invalid."
   },
+  "registry.070": {
+    "zh-TW": "這份 Registry 沒有發布來源紀錄，而且原有物件會消失 %s 件（原有 %s 件），可能是在不同的 3D 檔發布。會消失的物件：%s。只有確定 %s 就是這個專案的 3D 主模型時才繼續；繼續後會記下它為發布來源。",
+    "en": "This Registry has no publishing source record, and %s existing objects would disappear (out of %s), so this may be a different 3D file. Objects that would disappear: %s. Continue only if you are sure %s is this project's 3D main model; continuing records it as the publishing source."
+  },
   "duplicate_layout.001": {
     "zh-TW": "要複製幾份？",
     "en": "How many copies?"
