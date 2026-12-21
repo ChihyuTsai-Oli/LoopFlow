@@ -416,6 +416,12 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.086` | 請檢查相關 Tag，再執行 Nexus 6。 | Check the affected Tags, then run Nexus 6. |
 | `nexus_metadata.087` | 搜尋空間名稱或編號 | Search by space name or ID |
 | `nexus_metadata.088` | 尚未選取空間。請點選對應的空間框。 | No space selected. Choose the matching space boundary. |
+| `nexus_metadata.089` | 找不到空間框圖層 | Space boundary layer not found |
+| `nexus_metadata.090` | 圖層沒有已登記的空間框 | No registered boundaries on the space layer |
+| `nexus_metadata.091` | 取不到物件外接框 | Object bounding box unavailable |
+| `nexus_metadata.092` | 未命中任何空間框 | Outside all space boundaries |
+| `nexus_metadata.093` | 勾選要在模型中選取的物件。取消可保留原選取。 | Check objects to select in the model. Cancel to keep the current selection. |
+| `nexus_metadata.094` | EXT 共 %s 件，接著可查看原因並選取物件。 | EXT objects: %s. Review the reasons and select objects next. |
 
 ## Nexus
 

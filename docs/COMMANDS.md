@@ -39,6 +39,8 @@ Usually, register the frames before writing and validating object data. Validati
 
 Option 5 lists objects with uncertain IDs. Choose No to skip them and update the other objects. After assigning new IDs, check existing Grab/Laser Tags and run option 6. Resolve all ID conflicts before publishing.
 
+Spaces with the same name have numbered entries. Select an entry to preview its boundary. If options 5 or 6 report EXT objects, review the reasons after the summary and check objects to select them in the model.
+
 ### `LFPublishExchange` — Publish exchange data
 
 Publish validated model data for use in 2D drawings. Publish again after model data changes so Tags can use the latest information.

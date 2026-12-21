@@ -107,6 +107,29 @@ def compose_scan_apply_message(mode: str, identity, placement) -> str:
     return "%s %s" % (message, t("nexus.008"))
 
 
+def _select_ext_objects(session, rows):
+    from loopflow.features.model_data.placement import (
+        EXT_EMPTY_LAYER, EXT_MISS, EXT_NO_BBOX, EXT_NO_LAYER,
+    )
+    from loopflow.features.model_data.verify import select_only
+    from loopflow.platform.rhino.prompts import ask_checklist
+
+    reasons = {
+        EXT_NO_LAYER: t("nexus_metadata.089"),
+        EXT_EMPTY_LAYER: t("nexus_metadata.090"),
+        EXT_NO_BBOX: t("nexus_metadata.091"),
+        EXT_MISS: t("nexus_metadata.092"),
+    }
+    options = {}
+    for index, row in enumerate(rows, 1):
+        oid = row["rhino_id"]
+        label = session.object_name(oid) or (session.object_layer(oid) or "").split("::")[-1]
+        options["%s. %s — %s [%s]" % (index, reasons[row["reason"]], label, oid)] = oid
+    selected = ask_checklist(tuple(options), t("nexus_metadata.093"), title="EXT")
+    if selected:
+        select_only(session, tuple(options[label] for label in selected))
+
+
 def run_open_check(
     session: Optional[RhinoSession],
     *,
@@ -453,13 +476,15 @@ def open_console(
     if session is None:
         return run_open_check(None, cancel=cancel, command_id=command_id)
     outcome = run_guarded(session, action, command_id=command_id)
+    ext = ((outcome.details or {}).get("placement") or {}).get("ext") or ()
+    summary = ("\n" + t("nexus_metadata.094") % len(ext)) if ext else ""
     if identity_action in ("verify", "verify_identity") and step in (
         "scan_apply_verify",
         "verify_identity",
     ):
         from loopflow.features.model_data.verify import format_verify_popup
 
-        popup = format_verify_popup(outcome)
+        popup = format_verify_popup(outcome) + summary
         if callable(show_message):
             show_message(popup)
         elif outcome.ok:
@@ -471,8 +496,14 @@ def open_console(
 
         if outcome.details.get("conflict_ids"):
             select_only(session, outcome.details["conflict_ids"])
-        (show_message or live_popup)(outcome.message)
+        (show_message or live_popup)(outcome.message + summary)
     mismatch_ids = (outcome.details or {}).get("mismatch_object_ids")
     if mismatch_ids:
         select_only(session, mismatch_ids)
+    if outcome.ok and ext and step == "scan_apply_verify":
+        if identity_action == "scan":
+            from loopflow.platform.rhino.prompts import show_message as live_popup
+
+            (show_message or live_popup)(outcome.message)
+        _select_ext_objects(session, ext)
     return outcome
