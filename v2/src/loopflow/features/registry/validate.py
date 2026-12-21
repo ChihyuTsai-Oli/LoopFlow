@@ -18,10 +18,16 @@ UUID_V4_RE = re.compile(
 COMMAND_ID = schema.COMMAND_ID
 
 
-def _blocked(reason: str, message: str, **kwargs) -> results.Result:
+def _blocked(reason: str, message: str, *, report=True, **kwargs) -> results.Result:
+    details = dict(kwargs.pop("details", None) or {})
+    # 發布與讀取端會依情境提供復原操作，單獨檢核時才提示回報。
+    if report:
+        details["diagnostic"] = message
+        message = t("registry.082") % message
     return results.blocked(
         "validate_registry",
         message,
+        details=details,
         blocking=(reason,),
         command_id=COMMAND_ID,
         **kwargs,
@@ -96,7 +102,7 @@ def _field_types(item: Mapping, kinds: Mapping, *, label: str):
 def validate_payload(payload) -> results.Result:
     """檢查 canonical 根欄、陣列形狀、EXT 與 objects 不得帶尺寸。"""
     if not isinstance(payload, dict):
-        return _blocked("invalid_payload", t("registry.013"))
+        return _blocked("invalid_payload", t("registry.013"), report=False)
     extra = tuple(key for key in payload if key not in schema.REQUIRED_ROOT)
     if extra:
         return _blocked(
@@ -118,7 +124,7 @@ def validate_payload(payload) -> results.Result:
     checked = check_schema(str(schema_id or ""), schema_version)
     if not checked.ok:
         reason = "unknown_schema_id" if "schema_id" in checked.message else "unknown_schema_version"
-        return _blocked(reason, checked.message, details=checked.details)
+        return _blocked(reason, checked.message, report=False, details=checked.details)
 
     project_id = str(payload.get("project_id") or "").strip()
     if not normalize_project_id(project_id):

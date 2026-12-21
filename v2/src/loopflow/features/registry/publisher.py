@@ -129,12 +129,14 @@ def _change_gate(summary: Mapping, command_id: str) -> Optional[results.Result]:
 
 def _invalid_new_data(checked: results.Result, command_id: str) -> results.Result:
     """這次的資料沒過驗證：保留原因與 blocking，補上下一步。"""
+    details = dict(checked.details or {})
+    reason = details.get("diagnostic")
     return results.blocked(
         checked.stage or "validate_registry",
-        t("registry.072") % checked.message,
+        t("registry.072") % reason if reason else checked.message,
         blocking=checked.blocking or ("invalid_registry",),
         command_id=command_id,
-        details=dict(checked.details or {}),
+        details=details,
     )
 
 
@@ -307,9 +309,9 @@ def publish_registry(
             if not loaded.ok:
                 return results.failed(
                     "read_registry",
-                    t("registry.020") % loaded.message,
+                    t("registry.020"),
                     command_id=command_id,
-                    details={"filename": official.name},
+                    details={"filename": official.name, "diagnostic": loaded.message},
                 )
             current = loaded.details["payload"]
             # 現有正式檔要通過同一套驗證，才可延續版次並在成功後成為備份。
@@ -317,10 +319,10 @@ def publish_registry(
             if not existing.ok:
                 return results.blocked(
                     "validate_registry",
-                    t("registry.057") % existing.message,
+                    t("registry.057"),
                     blocking=existing.blocking or ("invalid_registry",),
                     command_id=command_id,
-                    details={"filename": official.name, "existing_registry": True},
+                    details={"filename": official.name, "existing_registry": True, "diagnostic": existing.message},
                 )
             if str(current.get("project_id") or "") != project_id:
                 return results.blocked(
@@ -374,8 +376,9 @@ def publish_registry(
         if not from_disk.ok:
             return results.failed(
                 "validate_registry",
-                t("registry.018") % from_disk.message,
+                t("registry.018"),
                 command_id=command_id,
+                details={"diagnostic": from_disk.message},
             )
         rechecked = validate_payload(from_disk.details["payload"])
         if not rechecked.ok:
@@ -391,9 +394,9 @@ def publish_registry(
             except OSError as exc:
                 return results.failed(
                     "read_registry",
-                    t("registry.020") % exc,
+                    t("registry.020"),
                     command_id=command_id,
-                    details={"filename": official.name},
+                    details={"filename": official.name, "diagnostic": str(exc)},
                 )
 
         try:

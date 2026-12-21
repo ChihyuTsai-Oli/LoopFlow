@@ -185,6 +185,8 @@ class SharedValidationTests(unittest.TestCase):
             self.assertFalse(result.ok)
             self.assertEqual(result.stage, "validate_registry")
             self.assertIn(reason, result.blocking)
+            self.assertEqual(result.message.count("請"), 1)
+            self.assertTrue(result.details["diagnostic"])
             self.assertIn("last-good", result.message)
             self.assertEqual(info["registry"].read_bytes(), before)
             self.assertEqual(info["last_good"].read_bytes(), good)
@@ -469,6 +471,11 @@ class NextStepMessageTests(unittest.TestCase):
             result = _publish(info, pid=1000, host="test-host", pid_alive=lambda pid: True)
             self.assertEqual(result.blocking, ("registry_locked",))
             self.assertIn("等它發布完成", result.message)
+
+    def test_missing_timestamp_reports_once(self):
+        checked = validate_payload(_min_payload(published_at=""))
+        self.assertIn("published_at", checked.message)
+        self.assertEqual(checked.message.count("請回報"), 1)
 
     def test_invalid_new_data_says_run_nexus(self):
         with tempfile.TemporaryDirectory(prefix="loopflow-reg-") as raw:

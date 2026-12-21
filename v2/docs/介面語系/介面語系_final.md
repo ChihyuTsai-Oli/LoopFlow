@@ -59,7 +59,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | id | 繁中 | English |
 |---|---|---|
 | `dispatch.001` | 警告：%s | Warning: %s |
-| `dispatch.002` | 未知指令：%s | Unknown command: %s |
+| `dispatch.002` | 未知指令：%s。請回報。 | Unknown command: %s. Report this issue. |
 
 ## Catalog（圖目錄）
 
@@ -128,12 +128,12 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 
 | id | 繁中 | English |
 |---|---|---|
-| `dictionary.001` | Dictionary 含有禁止的 _CB.* 欄，已停止。 | The Dictionary contains a prohibited _CB.* column. Operation stopped. |
-| `dictionary.002` | Dictionary 欄名與 schema 1 不符，已停止。不靠欄名前綴猜測。 | The Dictionary columns do not match schema 1. Operation stopped; column prefixes will not be used to guess the schema. |
+| `dictionary.001` | Dictionary 含有禁止的 _CB.* 欄。請依範本修正字典後重新載入。 | The Dictionary contains a prohibited _CB.* column. Correct the Dictionary using the template and reload it. |
+| `dictionary.002` | Dictionary 欄名與 schema 1 不符。請依範本修正字典後重新載入。 | The Dictionary columns do not match schema 1. Correct the Dictionary using the template and reload it. |
 | `dictionary.003` | 已載入 Dictionary，%s 筆 Type。 | Dictionary loaded with %s Types. |
-| `dictionary.004` | Dictionary 應為 15 欄，實際為 %s 欄。已停止。 | The Dictionary must have 15 columns; %s were found. Operation stopped. |
-| `dictionary.005` | 未知 Dictionary 版本標題：%s。已停止，不猜測解析。 | Unknown Dictionary version header: %s. Operation stopped; the format will not be guessed. |
-| `dictionary.006` | Dictionary 驗證失敗 %s 項，已停止。 | Dictionary validation failed with %s issues. Operation stopped. |
+| `dictionary.004` | Dictionary 應為 15 欄，實際為 %s 欄。請依範本修正字典後重新載入。 | The Dictionary must have 15 columns; %s were found. Correct the Dictionary using the template and reload it. |
+| `dictionary.005` | 未知 Dictionary 版本標題：%s。請依範本修正字典後重新載入。 | Unknown Dictionary version header: %s. Correct the Dictionary using the template and reload it. |
+| `dictionary.006` | Dictionary 驗證失敗 %s 項。請修正列出的問題後重新載入。 | Dictionary validation failed with %s issues. Fix the listed issues and reload the Dictionary. |
 | `dictionary.007` | 已載入 Dictionary，%s 筆 Type，%s 則警告。 | Dictionary loaded with %s Types and %s warnings. |
 | `dictionary.008` | 找不到 Dictionary 檔案 %s。請把它放回 .3dm 所在的資料夾，或改用該資料夾內的其他 .xlsx。不建立檔案。 | Dictionary file %s was not found. Put it back in the same folder as the .3dm file, or choose another .xlsx file in that folder. No file was created. |
 | `dictionary.009` | (空白) | (blank) |
@@ -152,25 +152,25 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `dictionary.022` | 已找到 %s | Found %s. |
 | `dictionary.023` | 已開啟匯出字典 %s。 | Opened exported Dictionary %s. |
 | `dictionary.024` | 已開啟原字典 %s。 | Opened source Dictionary %s. |
-| `dictionary.025` | 未知的字典檔種類：%s | Unknown Dictionary file type: %s |
-| `dictionary.026` | 無法開啟 %s：%s | Could not open %s: %s |
-| `dictionary.027` | 缺少 type_id。 | Missing type_id. |
-| `dictionary.028` | 未知 type_category，無法拆分 type_id：%s | Unknown type_category; cannot split type_id: %s |
+| `dictionary.025` | 未知的字典檔種類：%s。請回報。 | Unknown Dictionary file type: %s. Report this issue. |
+| `dictionary.026` | 無法開啟 %s：%s。請確認檔案位置與內容後重試。 | Could not open %s: %s. Check the file location and contents and retry. |
+| `dictionary.027` | 缺少 type_id。請依字典範本修正 Type 資料。 | Missing type_id. Correct the Type data using the Dictionary template. |
+| `dictionary.028` | 未知 type_category，無法拆分 type_id：%s。請依字典範本修正 Type 資料。 | Unknown type_category; cannot split type_id: %s. Correct the Type data using the Dictionary template. |
 | `dictionary.029` | 已拆分 type_id | type_id split successfully. |
-| `dictionary.030` | type_id 缺少序號：%s | type_id is missing a sequence number: %s |
+| `dictionary.030` | type_id 缺少序號：%s。請依字典範本修正 Type 資料。 | type_id is missing a sequence number: %s. Correct the Type data using the Dictionary template. |
 | `dictionary.031` | 此檔只供核對，不能當正式字典開啟，也不可覆寫 %s。藍字 added_in_rhino 合併時必須給新的 _03_ID編號，不可沿用舊圖層編號。 | This file is for review only. It cannot be opened as the project Dictionary or overwrite %s. When merging blue added_in_rhino entries, assign each one a new _03_Type ID; do not reuse an old layer number. |
 | `dictionary.032` | layer 已同步，可存檔。Scan／Apply／發布尚未實作。 | Layers are in sync and the file can be saved. Scan, Apply, and Publish are not implemented yet. |
 | `dictionary.033` | Type layer 同步完成（%s）：新建 %s、保留 %s。 | Type Layer sync complete (%s): %s created, %s retained. |
 | `dictionary.034` | 找不到字典 %s。請把字典移回 .3dm 所在的資料夾（字典可以改名），接著在開啟的視窗選這份專案要用的 .xlsx。 | Dictionary %s was not found. Put it back in the same folder as the .3dm file (the Dictionary may be renamed), then choose the .xlsx file for this project in the window that opens. |
 | `dictionary.035` | 已匯出 layer 差異，未改正式 Dictionary。 | Layer differences exported. The project Dictionary was not changed. |
 | `dictionary.036` | 使用者取消 Type layer 同步。 | Type Layer sync cancelled. |
-| `dictionary.037` | 反向匯出不得覆寫正式 Dictionary。 | A reverse export cannot overwrite the project Dictionary. |
-| `dictionary.038` | 匯出目錄不存在，不建立。 | The export folder does not exist and will not be created. |
+| `dictionary.037` | 反向匯出不得覆寫正式 Dictionary。請改用其他匯出檔名。 | A reverse export cannot overwrite the project Dictionary. Choose another export filename. |
+| `dictionary.038` | 匯出目錄不存在，不建立。請先建立輸出資料夾。 | The export folder does not exist and will not be created. Create the output folder first. |
 | `dictionary.039` | 已在 .3dm 同資料夾匯出 %s，未改正式 Dictionary。 | Exported %s to the same folder as the .3dm file. The project Dictionary was not changed. |
-| `dictionary.040` | Type layer 同步失敗，已還原本次新增圖層與參考線。 | Type Layer sync failed. Layers and reference lines created during this run were removed. |
+| `dictionary.040` | Type layer 同步失敗，已還原本次新增圖層與參考線。請回報。 | Type Layer sync failed. Layers and reference lines created during this run were removed. Report this issue. |
 | `dictionary.041` | 已排除 %s 個 20_DW 子圖層，不建 Type。 | Excluded %s sublayers under 20_DW; no Types were created for them. |
 | `dictionary.042` | 專案名稱空白或含無效字元。請重新輸入專案名稱。 | The project name is blank or invalid. Enter a valid project name. |
-| `dictionary.043` | 匯出 Type Layers 不得覆寫正式 Dictionary。 | Export Type Layers cannot overwrite the project Dictionary. |
+| `dictionary.043` | 匯出 Type Layers 不得覆寫正式 Dictionary。請改用其他匯出檔名。 | Export Type Layers cannot overwrite the project Dictionary. Choose another export filename. |
 | `dictionary.044` | 使用者取消輸入專案名稱。 | Project-name entry cancelled. |
 | `dictionary.045` | 使用者取消選擇 Dictionary。 | Dictionary selection cancelled. |
 | `dictionary.046` | 字典 %s 無法讀取：%s 請選擇要使用的字典檔。 | The Dictionary %s could not be read: %s Choose the Dictionary file to use. |
@@ -186,11 +186,11 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `document.003` | 介面語言已設為 English。 | Interface language set to English. |
 | `document.004` | 已取消選擇語系。尚未記住，下次仍會詢問。 | Language choice cancelled. Nothing was saved; you will be asked again next time. |
 | `document.005` | 已取消切換語系。 | Language switch cancelled. |
-| `document.006` | 找不到語系選單介面。 | Language menu is not available. |
+| `document.006` | 找不到語系選單介面。請回報。 | Language menu is not available. Report this issue. |
 | `document.007` | 已開啟 LoopFlow 使用說明。 | Opened the LoopFlow documentation. |
-| `document.008` | 無法開啟 LoopFlow 文件頁。 / %s | Could not open the LoopFlow documentation page. / %s |
+| `document.008` | 無法開啟 LoopFlow 文件頁。 / %s。請確認網路連線後重試。 | Could not open the LoopFlow documentation page. / %s. Check the network connection and retry. |
 | `document.009` | 已開啟 LoopFlow 使用說明與文件\LoopFlow 範本資料夾。 | Opened the LoopFlow documentation and the Documents\LoopFlow templates folder. |
-| `document.010` | 無法開啟文件\LoopFlow 範本資料夾。 / %s | Could not open the Documents\LoopFlow templates folder. / %s |
+| `document.010` | 無法開啟文件\LoopFlow 範本資料夾。 / %s。請確認範本資料夾位置。 | Could not open the Documents\LoopFlow templates folder. / %s. Check the template folder location. |
 
 ## Extract CP
 
@@ -209,11 +209,11 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `extract_cp.011` | 複製 %s 個物件到 %s。 | Copied %s objects to %s. |
 | `extract_cp.012` | 來源索引：唯一 %s、無法辨識 %s、多來源 %s。 | Source index: %s unique, %s unidentified, %s with multiple sources. |
 | `extract_cp.013` | 索引不完整仍已產出，不阻擋。 | Output was created despite an incomplete index. |
-| `extract_cp.014` | 沒有 Rhino session。 | No Rhino session is available. |
+| `extract_cp.014` | 沒有 Rhino session。請在 Rhino 開啟專案後重試。 | No Rhino session is available. Open the project in Rhino and retry. |
 | `extract_cp.015` | 剖面圖層「%s」對到多個 View。請核對框名後重新擷取。 | Section layer "%s" matches multiple Views. Check the frame names and extract again. |
 | `extract_cp.016` | 略過 %s 個已有產出的剖面。 | Skipped %s sections with existing output. |
 | `extract_cp.017` | 請在 2D 模型空間執行 Extract，不要在 Layout 頁。 | Run Extract in 2D model space, not on a Layout page. |
-| `extract_cp.018` | 找不到 Clipping Drawing 的 Visible／Hatch／Curve 圖層。 | No Visible, Hatch, or Curve layers were found for the Clipping Drawing. |
+| `extract_cp.018` | 找不到 Clipping Drawing 的 Visible／Hatch／Curve 圖層。請重新建立剖面圖再擷取。 | No Visible, Hatch, or Curve layers were found for the Clipping Drawing. Recreate the Clipping Drawing and run Extract again. |
 | `extract_cp.019` | 已取消抽出。 | Extraction cancelled. |
 | `extract_cp.020` | 沒有勾選剖面圖層。 | No section layers are selected. |
 | `extract_cp.021` | 已略過「%s」的前次產出。 | Skipped the previous output for "%s". |
@@ -249,7 +249,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `tag_o.012` | 活著 %s。 | Active: %s. |
 | `tag_o.013` | 過期未同步 | Out of date and not synced |
 | `tag_o.014` | 過期／歧義 | Out of date / ambiguous |
-| `tag_o.015` | 這份檔案沒有 Layout 頁，已停止，不寫入。 | This file has no Layout pages. Operation stopped; no changes were made. |
+| `tag_o.015` | 這份檔案沒有 Layout 頁。請先建立 Layout 頁。 | This file has no Layout pages. Create a Layout page first. |
 | `tag_o.016` | 檔案：%s | File: %s |
 | `tag_o.017` | 掃描：%s | Scan: %s |
 | `tag_o.018` | 已掃描 %s 個 Tag | Scanned %s Tags |
@@ -285,11 +285,11 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.005` | 已從目標 View 對到 Sheet。 | Matched the target View to a Sheet. |
 | `infuser.006` | 已解析家具名稱。 | Furniture name resolved. |
 | `infuser.007` | 目標 View 的頁沒有 Sheet metadata。請先跑 Layout ID。 | The target View's page has no Sheet metadata. Run Layout ID first. |
-| `infuser.008` | 目標 View 對到兩個以上 Sheet，不猜測。 | The target View matches more than one Sheet. No match was guessed. |
-| `infuser.009` | 目標 Sheet 沒有圖號資料。 | The target Sheet has no drawing-number data. |
-| `infuser.010` | Index Tag 沒有目標 View。 | The Index Tag has no target View. |
+| `infuser.008` | 目標 View 對到兩個以上 Sheet，不猜測。請用 Index 重新綁定唯一目標。 | The target View matches more than one Sheet. No match was guessed. Use Index to bind a unique target. |
+| `infuser.009` | 目標 Sheet 沒有圖號資料。請先跑 Layout ID。 | The target Sheet has no drawing-number data. Run Layout ID first. |
+| `infuser.010` | Index Tag 沒有目標 View。請用 Index 重新綁定唯一目標。 | The Index Tag has no target View. Use Index to bind a unique target. |
 | `infuser.011` | 綁定的目標頁已沒有對應的 Detail。請重新用 Index 綁定。 | The target page no longer has a matching Detail. Rebind with Index. |
-| `infuser.012` | 家具 Tag 沒有來源 Block 名稱。 | The furniture Tag has no source Block name. |
+| `infuser.012` | 家具 Tag 沒有來源 Block 名稱。請用 Grab 重新綁定目前檔案的家具圖塊。 | The furniture Tag has no source Block name. Use Grab to rebind a furniture Block in this file. |
 | `infuser.013` | 已處理 Layout 頁「%s」。 | Processed Layout page "%s". |
 | `infuser.014` | 已注入 %s 個 Tag。 | Updated %s Tags. |
 | `infuser.015` | 鎖定 | Locked |
@@ -304,19 +304,19 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.024` | 目標消失 | Target no longer exists |
 | `infuser.025` | 斷連未灌回 | Disconnected; values not updated |
 | `infuser.026` | 請在 Layout 頁執行 Infuser Part。已停止，不寫入。 | Run Infuser Part on a Layout page. Operation stopped; no changes were made. |
-| `infuser.027` | 無法判斷目前 Layout 頁，已停止，不寫入。 | The current Layout page could not be identified. Operation stopped; no changes were made. |
+| `infuser.027` | 無法判斷目前 Layout 頁。請切到目標 Layout 後重試。 | The current Layout page could not be identified. Activate the target Layout and retry. |
 | `infuser.028` | 已從目標頁名讀到圖號。 | Drawing number read from the target page name. |
 | `infuser.029` | 綁定的目標頁已不在。請重新用 Index 綁定。 | The bound target page no longer exists. Rebind with Index. |
 | `infuser.030` | 已用目標 Sheet。 | Used the target Sheet. |
-| `infuser.031` | 家具 Block 名稱「%s」不符合 FF-01__Chair-1。 | Furniture Block name "%s" does not match the expected format FF-01__Chair-1. |
+| `infuser.031` | 家具 Block 名稱「%s」不符合 FF-01__Chair-1。請修正圖塊名稱後重新跑 Grab。 | Furniture Block name "%s" does not match the expected format FF-01__Chair-1. Correct the Block name and run Grab again. |
 | `infuser.032` | 跳過：%s。 | Skipped: %s. |
 | `infuser.033` | 警告：%s。 | Warning: %s. |
 | `infuser.034` | …另有 %s 則。 | …and %s more. |
 | `infuser.035` | 找不到 Registry，將只注入不需 Registry 的 Tag。 | No Registry was found. Only Tags that do not require the Registry will be updated. |
 | `infuser.036` | 已讀取 Registry revision %s。 | Registry revision %s loaded. |
 | `infuser.037` | 尚未填專案名稱，無法讀 Registry。請先跑 Nexus 選單 2 從字典同步 Type Layers。 | The project name has not been set, so the Registry cannot be read. Run Nexus menu 2 to sync Type Layers from the Dictionary first. |
-| `infuser.038` | Registry 無法讀取：%s 請等雲端同步結束再試；仍不行時，用 last-good 取代 Project_Registry.json。 | Could not read the Registry: %s Wait for cloud sync and try again; if it still fails, replace Project_Registry.json with last-good. |
-| `infuser.039` | Registry 有問題，未更新 Tag。%s 請在 3D 主模型重新發布，或用 last-good 取代 Project_Registry.json。 | The Registry has a problem; no Tags were updated. %s Publish again from the 3D main model, or replace Project_Registry.json with last-good. |
+| `infuser.038` | 正式 Registry 無法讀取。請等同步結束再試，仍無法讀取時用 last-good 還原 Project_Registry.json。 | The Registry could not be read. Retry after sync finishes and restore Project_Registry.json from last-good if the problem persists. |
+| `infuser.039` | Registry 未通過驗證。請在 3D 主模型重新發布，或用 last-good 還原 Project_Registry.json。 | The Registry failed validation. Publish from the main 3D model or restore Project_Registry.json from last-good. |
 | `infuser.040` | 正式 Registry 不在，改用 last-good revision %s。 | The primary Registry is unavailable. Using last-good revision %s. |
 | `infuser.041` | Registry 的專案名稱（%s）與目前專案（%s）不符，未更新 Tag。請用 Nexus 選單 2 確認專案名稱，或用 last-good 取代 Project_Registry.json。 | The Registry's project name (%s) does not match the current project (%s); no Tags were updated. Check the project name in Nexus menu 2, or replace Project_Registry.json with last-good. |
 | `infuser.042` | 有兩頁的圖框編號相同（常見於直接複製頁面），未更新 Index。請先跑 Layout ID。 | Two pages share the same title-block ID (usually from copying a page); Index Tags were not updated. Run Layout ID first. |
@@ -337,9 +337,9 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.007` | 使用者取消 Apply。 | Apply cancelled. |
 | `nexus_metadata.008` | Verify 仍有 %s 項未完成。不可發布。 | Verification still has %s unresolved issues. Publishing is unavailable. |
 | `nexus_metadata.009` | 使用者取消 rollback。 | Rollback cancelled. |
-| `nexus_metadata.010` | 沒有 ID mapping 可還原。 | No ID mapping to roll back. |
+| `nexus_metadata.010` | 沒有 ID mapping 可還原。請先確認是否已執行換號。 | No ID mapping to roll back. Check whether IDs have been reassigned. |
 | `nexus_metadata.011` | 已還原 %s 個 object_id。 | Restored %s object_id values. |
-| `nexus_metadata.012` | mapping 的新 ID 必須是小寫 UUID v4。 | The mapping's new ID must be a lowercase UUID v4. |
+| `nexus_metadata.012` | mapping 的新 ID 必須是小寫 UUID v4。請回報。 | The mapping's new ID must be a lowercase UUID v4. Report this issue. |
 | `nexus_metadata.013` | Apply 後仍會發生 object_id 碰撞，已停止，不靜默換號。 | Applying this mapping would still create duplicate object_id values. Operation stopped; IDs were not reassigned automatically. |
 | `nexus_metadata.014` | 有 %s 件物件無法寫入。請核對圖層與字典後重跑 Nexus 5。 | Cannot update %s objects. Check the layers and dictionary, then rerun Nexus 5. |
 | `nexus_metadata.015` | 剩餘 %s 項。 | %s items remaining. |
@@ -352,14 +352,14 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.022` | 已登記 %s 個 Space Boundary。未改模型物件空間欄。 | Registered %s Space Boundaries. Model object Space fields were not changed. |
 | `nexus_metadata.023` | 使用者取消高程框。 | Level-boundary selection cancelled. |
 | `nexus_metadata.024` | 高程框請選 FFL 或 FL。 | Choose FFL or FL for the level boundary. |
-| `nexus_metadata.025` | 高程必須是數字，例如 0 或 320。 | Elevation must be a number, e.g. 0 or 320. |
+| `nexus_metadata.025` | 高程必須是數字。請輸入 0 或 320 等數值。 | Elevation must be numeric. Enter a number such as 0 or 320. |
 | `nexus_metadata.026` | 沒有選取高程框。請選取封閉曲線後按 Enter。 | No level boundaries are selected. Select closed curves, then press Enter. |
 | `nexus_metadata.027` | 已登記 %s 個 %s 高程框（高程 %s）。 | Registered %s %s level boundaries at elevation %s. |
 | `nexus_metadata.028` | 使用者取消 Space Boundary。 | Space Boundary registration cancelled. |
 | `nexus_metadata.029` | 沒有選取 Space Boundary。請選取封閉曲線後再執行。 | No Space Boundaries are selected. Select closed curves, then run the command again. |
-| `nexus_metadata.030` | 同一個 space_id 出現在多條 boundary，已停止，不靜默換號。 | The same space_id appears on multiple boundaries. Operation stopped; IDs were not reassigned automatically. |
+| `nexus_metadata.030` | 同一個 space_id 出現在多條 boundary。請檢查重複的空間邊界後重新登記。 | The same space_id appears on multiple boundaries. Check for duplicate space boundaries and register again. |
 | `nexus_metadata.031` | 平面重疊但樓層不同（已允許）：%s。同樓層請對到同一個樓層框。 | Plan overlap on different levels is allowed: %s. For the same level, use the same level boundary. |
-| `nexus_metadata.032` | 有 %s 條無效曲線（未封閉或頂點不足）。 | %s curves are invalid (open or too few vertices). |
+| `nexus_metadata.032` | 有 %s 條無效曲線（未封閉或頂點不足）。請修正曲線與資料後重新登記。 | %s curves are invalid (open or too few vertices). Correct the curves and their data and register again. |
 | `nexus_metadata.033` | 高程框類型 | Level boundary type |
 | `nexus_metadata.034` | 請選擇高程框類型 | Choose the level boundary type |
 | `nexus_metadata.035` | 使用者取消高程框類型。 | Level boundary type selection cancelled. |
@@ -369,8 +369,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.039` | 使用者取消選取空間框。 | Space-boundary selection cancelled. |
 | `nexus_metadata.040` | 空間名稱 | Space name |
 | `nexus_metadata.041` | 使用者取消輸入空間名稱。 | Space-name entry cancelled. |
-| `nexus_metadata.042` | 有 %s 條無效曲線（未封閉、頂點不足、或缺名稱／樓層）。 | %s curves are invalid (open, too few vertices, or missing a name or level). |
-| `nexus_metadata.043` | 有 %s 個空間同時對到多個同高程樓層框，已停止。 | %s spaces match multiple level boundaries at the same elevation. Operation stopped. |
+| `nexus_metadata.042` | 有 %s 條無效曲線（未封閉、頂點不足、或缺名稱／樓層）。請修正曲線與資料後重新登記。 | %s curves are invalid (open, too few vertices, or missing a name or level). Correct the curves and their data and register again. |
+| `nexus_metadata.043` | 有 %s 個空間同時對到多個同高程樓層框。請調整重疊的樓層框後重試。 | %s spaces match multiple level boundaries at the same elevation. Adjust overlapping level boundaries and retry. |
 | `nexus_metadata.044` | 有 %s 個空間超出高程框或高差過大。請將整圈移入框內，高差保持在 ±%s 內。 | %s spaces extend outside the level boundary or exceed the elevation tolerance. Keep each entire boundary inside and the elevation difference within ±%s. |
 | `nexus_metadata.045` | 同樓層空間重疊（%s）。請調整空間框後重新登記。 | Spaces overlap on the same level (%s). Adjust the boundaries and register them again. |
 | `nexus_metadata.046` | 請執行 Nexus 5 寫入模型 Metadata，把正確資料寫回。 | Run Nexus 5 — Write Model Metadata to write the correct data back to the model. |
@@ -439,13 +439,13 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus.010` | 空間／高程 | Space/elevation |
 | `nexus.011` | 已寫入 %s 個物件的 %s。 | Updated %s objects with %s. |
 | `nexus.012` | 使用者取消開案檢查。 | Open-project check cancelled. |
-| `nexus.013` | 目前不在 Rhino 內，無法讀取專案名稱與文件單位。不修改檔案。 | Rhino is not available, so the project name and document units cannot be read. No files were changed. |
+| `nexus.013` | 目前不在 Rhino 內，無法讀取專案名稱與文件單位。不修改檔案。請在 Rhino 開啟專案後重試。 | Rhino is not available, so the project name and document units cannot be read. Open the project in Rhino and retry. |
 | `nexus.014` | 尚未填專案名稱。請用選單 2 從字典同步 Type Layers。 | The project name has not been set. Use menu 2 to sync Type Layers from the Dictionary. |
 | `nexus.015` | 找不到 Dictionary 檔案 %s。請把字典放回 .3dm 所在的資料夾，或用選單 2 重新指定。 | Dictionary file %s was not found. Put it back in the same folder as the .3dm file, or use menu 2 to choose it again. |
 | `nexus.016` | 文件單位為 %s，不是 cm。可繼續，但量綱尚未保證安全，建議切換為 cm。 | The document unit is %s, not cm. You can continue, but dimension handling is not yet guaranteed to be safe. Switching to cm is recommended. |
-| `nexus.017` | Console 步驟尚未實作：%s | Console step not implemented yet: %s |
-| `nexus.018` | 未知 schema_version：%s。已停止，不猜測解析。 | Unknown schema_version: %s. Operation stopped; the format will not be guessed. |
-| `nexus.019` | 未知 Identity 動作：%s | Unknown Identity action: %s |
+| `nexus.017` | Console 步驟尚未實作：%s。請回報。 | Console step not implemented yet: %s. Report this issue. |
+| `nexus.018` | 未知 schema_version：%s。請用支援此資料的版本開啟。 | Unknown schema_version: %s. Open with a compatible version of LoopFlow. |
+| `nexus.019` | 未知 Identity 動作：%s。請回報。 | Unknown Identity action: %s. Report this issue. |
 | `nexus.020` | 請先登記高程框（3）與空間框（4）。 | Register level boundaries (3) and space boundaries (4) first. |
 | `nexus.021` | 1  開案檢查 | 1  Open-project check |
 | `nexus.022` | 2  從字典同步 Type Layers | 2  Sync Type Layers from Dictionary |
@@ -475,7 +475,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.007` | 沒有 lock 可釋放 | No lock to release. |
 | `registry.008` | lock 已易主，不刪除。 | The lock is now owned by another process and will not be deleted. |
 | `registry.009` | 無法清除過期 lock：%s 請等雲端同步結束後再發布。 | Could not clear the stale lock: %s Wait for cloud sync to finish, then publish again. |
-| `registry.010` | 無法釋放 lock：%s | Could not release the lock: %s |
+| `registry.010` | 無法釋放 lock：%s。請確認寫入權限與檔案占用情形。 | Could not release the lock: %s. Check write access and whether the file is in use. |
 | `registry.011` | 無法建立 lock：%s 請等雲端同步結束後再發布。 | Could not create the lock: %s Wait for cloud sync to finish, then publish again. |
 | `registry.012` | 正式 Registry 檔被佔用（常見是雲端同步還在寫檔）。請等同步結束後再開 Rhino 發一次，不要刪 Project_Registry.json。 | The primary Registry file is in use, usually because cloud sync is still writing it. Wait for syncing to finish, then reopen Rhino and publish again. Do not delete Project_Registry.json. |
 | `registry.013` | Registry payload 必須是 object。這是程式內部錯誤，請回報。 | The Registry payload must be an object. This is an internal error; please report it. |
@@ -483,9 +483,9 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.015` | 已發布 Registry revision %s。 | Published Registry revision %s. |
 | `registry.016` | 無法建立 Registry 資料夾：%s 請確認 .3dm 所在資料夾可寫入後再發布。 | Could not create the Registry folder: %s Make sure the .3dm folder is writable, then publish again. |
 | `registry.017` | Registry 的專案名稱與目前檔案不符，未發布。請用 Nexus 選單 2 確認專案名稱；名稱正確時，用 last-good 取代 Project_Registry.json 後再發布。 | The Registry's project name does not match this file. Nothing was published. Check the project name in Nexus menu 2; if it is correct, replace Project_Registry.json with last-good and publish again. |
-| `registry.018` | 暫存檔寫入後無法讀回：%s 請確認資料夾可寫入後再發布。 | The temporary file could not be read back: %s Make sure the folder is writable, then publish again. |
+| `registry.018` | 暫存檔無法讀回。請確認資料夾可寫入後再發布。 | The temporary file could not be read back. Check folder permissions and publish again. |
 | `registry.019` | 發布中斷：%s 未發布，請再發布一次。 | Publishing was interrupted: %s Nothing was published. Publish again. |
-| `registry.020` | 正式 Registry 無法讀取，未發布。%s 請等雲端同步結束再試；仍不行時，用 last-good 取代 Project_Registry.json。 | The primary Registry could not be read. Nothing was published. %s Wait for cloud sync to finish and try again; if it still fails, replace Project_Registry.json with last-good. |
+| `registry.020` | 正式 Registry 無法讀取。請等同步結束再試，仍無法讀取時用 last-good 還原 Project_Registry.json。 | The Registry could not be read. Retry after sync finishes and restore Project_Registry.json from last-good if the problem persists. |
 | `registry.022` | 正式檔與備份都沒有變動，同步結束後再發布即可。 | The primary file and backup were not changed. Publish again after syncing finishes. |
 | `registry.023` | 無法替換正式檔：%s 正式檔與備份都沒有變動，請等雲端同步結束後再發布一次。 | Could not replace the primary file: %s The primary file and backup were not changed. Wait for cloud sync to finish and publish again. |
 | `registry.024` | 已發布 revision %s，但備份未更新，下次發布會補上。 | Published revision %s, but the backup was not updated. It will be updated next time you publish. |
@@ -503,7 +503,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.036` | %s[%s] 必須是 object。 | %s[%s] must be an object. |
 | `registry.037` | %s[%s] 含未知核心欄：%s。 | %s[%s] contains unknown core fields: %s. |
 | `registry.038` | %s[%s] 缺少核心欄：%s。 | %s[%s] is missing core fields: %s. |
-| `registry.039` | Registry 含未知核心欄：%s。非核心資料只放 extension。 | The Registry contains unknown core fields: %s. Store non-core data under extension only. |
+| `registry.039` | Registry 含未知核心欄（%s）。 | Unknown Registry fields (%s). |
 | `registry.040` | Registry 缺少核心欄：%s。 | The Registry is missing core fields: %s. |
 | `registry.041` | types[%s] 缺少 type_id。 | types[%s] is missing type_id. |
 | `registry.042` | EXT 的 level_id 必須為 null。 | EXT's level_id must be null. |
@@ -521,7 +521,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.054` | Registry 被另一台電腦鎖定（%s，%s UTC）。確定那台沒在發布才解除。要解除並繼續嗎？ | The Registry is locked by another computer (%s, %s UTC). Release it only if that computer is not publishing. Release and continue? |
 | `registry.055` | %s 的 %s 型別錯誤。 | %s: %s has the wrong type. |
 | `registry.056` | spaces[] 的 space_id 重複：%s。 | Duplicate space_id in spaces[]: %s. |
-| `registry.057` | 現有的 Registry 檔有問題，未發布。%s 請用 last-good 或雲端歷史版本取代 Project_Registry.json 後再發布；若是新版 LoopFlow 寫的，請改用新版。 | The existing Registry file has a problem. Nothing was published. %s Replace Project_Registry.json with last-good or an earlier cloud version, then publish again. If it was written by a newer LoopFlow, use that version. |
+| `registry.057` | 現有的正式 Registry 沒有通過驗證，未發布。請改用寫入此檔的版本，或用 last-good 或雲端歷史版本還原 Project_Registry.json。 | The existing Registry failed validation and was not replaced. Use the version that wrote it or restore Project_Registry.json from last-good or cloud history. |
 | `registry.058` | 檢核後 Registry 已被更新（revision %s → %s），未發布。請等雲端同步結束，重跑 Nexus 選單 6 後再發布。 | The Registry changed after Verify (revision %s → %s). Nothing was published. Wait for cloud sync, run Nexus menu 6 again, then publish. |
 | `registry.059` | 這次要發布 0 件（原本 %s 件），未發布。來源檔：%s。請在 3D 主模型發布。 | This publication has 0 objects (previously %s). Nothing was published. Source file: %s. Publish from the 3D main model. |
 | `registry.060` | 這次發布會讓原有物件消失 %s 件（原有 %s 件的 %s%%）。 | This publication would remove %s existing objects (out of %s, %s%%). |
@@ -536,7 +536,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.069` | extension 的 publish_source_v1 格式無效。 | extension.publish_source_v1 is invalid. |
 | `registry.070` | 這份 Registry 沒有來源紀錄，原有 %s 件會消失（共 %s 件）。會消失的物件：%s。確定 %s 是主模型才繼續。 | This Registry has no source record, and %s of %s existing objects would disappear. Objects that would disappear: %s. Continue only if %s is the main model. |
 | `registry.071` | 正式檔已更新為 revision %s，但後續中斷：%s 請重跑 Nexus 選單 6 確認。 | The primary file was updated to revision %s, but a later step was interrupted: %s Run Nexus menu 6 to check. |
-| `registry.072` | 要發布的資料有問題，未發布。%s 請跑 Nexus 選單 5、選單 6 檢核後再發布。 | The data to publish has a problem. Nothing was published. %s Run Nexus menu 5, then menu 6 Verify, and publish again. |
+| `registry.072` | %s請跑 Nexus 選單 5、選單 6 檢核後再發布。 | %s Run Nexus menu 5, then menu 6 Verify, and publish again. |
 | `registry.073` | 物件身分有問題，未發布。%s 請跑 Nexus 選單 6，依列出的物件處理後再發布。 | There is a problem with object identities. Nothing was published. %s Run Nexus menu 6, fix the listed objects, then publish again. |
 | `registry.074` | 物件已發布過（版次 %s），但找不到這個專案的 Registry，未寫入。請把 Project_Registry.json 從 last-good 或雲端歷史版本放回後再執行。 | These objects were published before (revision %s), but this project's Registry was not found. Nothing was written. Restore Project_Registry.json from last-good or cloud history, then run again. |
 | `registry.075` | 專案名稱可能改過：舊專案「%s」的紀錄與目前物件相符，未發布。請跑 Nexus 選單 5，選擇沿用原紀錄或當成新案。 | The project may have been renamed: the record of the old project "%s" matches these objects. Nothing was published. Run Nexus menu 5 and choose to continue the old record or start as a new project. |
@@ -546,6 +546,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.079` | 已取消，物件沒有變動。 | Cancelled. No objects were changed. |
 | `registry.080` | 無法沿用原紀錄：%s 請確認資料夾可寫入後再執行。 | Could not continue the old record: %s Make sure the folder is writable, then run again. |
 | `registry.081` | 已沿用舊專案「%s」的紀錄。 | Continued the record of the old project "%s". |
+| `registry.082` | %s請回報。 | %s Report this issue. |
 
 ## Duplicate Layout
 
@@ -554,44 +555,44 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `duplicate_layout.001` | 要複製幾份？ | How many copies? |
 | `duplicate_layout.002` | 請重新綁定新頁 Tag，並視需要跑 Layout ID。 | Rebind the Tags on the new pages, then run Layout ID if needed. |
 | `duplicate_layout.003` | 已複製 %s 份 Layout。 | Created %s Layout copies. |
-| `duplicate_layout.004` | 來源 Layout 沒有物件。 | The source Layout has no objects. |
-| `duplicate_layout.005` | 此 Rhino session 不能複製 Layout 頁。 | This Rhino session cannot duplicate Layout pages. |
+| `duplicate_layout.004` | 來源 Layout 沒有物件。請選取有物件的 Layout。 | The source Layout has no objects. Select a Layout containing objects. |
+| `duplicate_layout.005` | 此 Rhino session 不能複製 Layout 頁。請回報。 | This Rhino session cannot duplicate Layout pages. Report this issue. |
 | `duplicate_layout.006` | 來源：%s | Source: %s |
-| `duplicate_layout.007` | 找不到 Layout「%s」。 | Layout "%s" was not found. |
+| `duplicate_layout.007` | 找不到 Layout「%s」。請重新選取來源頁。 | Layout "%s" was not found. Reselect the source page. |
 | `duplicate_layout.008` | 目前文件沒有 Layout。請先建立至少一頁。 | This document has no Layouts. Create at least one page first. |
 | `duplicate_layout.009` | 已取消複製 Layout。 | Duplicate Layout cancelled. |
-| `duplicate_layout.010` | 來源 Layout 沒有物件：%s。整批未複製。 | Source Layout has no objects: %s. No copies were created. |
-| `duplicate_layout.011` | 份數須為 %s 到 %s。 | The number of copies must be between %s and %s. |
-| `duplicate_layout.012` | 無法建立 Layout「%s」。 | Could not create Layout "%s". |
-| `duplicate_layout.013` | 複製「%s」的物件失敗。 | Could not copy objects from "%s". |
-| `duplicate_layout.014` | 未定義的 Sheet 欄位：%s | Undefined Sheet field: %s |
-| `duplicate_layout.015` | 無法遞增的圖編號：%s | Drawing number cannot be incremented: %s |
+| `duplicate_layout.010` | 來源 Layout 沒有物件：%s。整批未複製。請選取有物件的 Layout。 | Source Layout has no objects: %s. No copies were created. Select a Layout containing objects. |
+| `duplicate_layout.011` | 份數須為 %s 到 %s。請重新輸入份數。 | The number of copies must be between %s and %s. Enter a valid copy count. |
+| `duplicate_layout.012` | 無法建立 Layout「%s」。請確認頁名與物件後重試。 | Could not create Layout "%s". Check the page name and objects and retry. |
+| `duplicate_layout.013` | 複製「%s」的物件失敗。請確認頁名與物件後重試。 | Could not copy objects from "%s". Check the page name and objects and retry. |
+| `duplicate_layout.014` | 未定義的 Sheet 欄位：%s。請回報。 | Undefined Sheet field: %s. Report this issue. |
+| `duplicate_layout.015` | 無法遞增的圖編號：%s。請改用可遞增的數字圖號。 | Drawing number cannot be incremented: %s. Use a drawing number that can be incremented. |
 
 ## Grab
 
 | id | 繁中 | English |
 |---|---|---|
-| `grab.001` | 「%s」不是 Grab 可用的標籤，已停止，不寫入。 | "%s" is not supported by Grab. Operation stopped; no changes were made. |
+| `grab.001` | 「%s」不是 Grab 可用的標籤。請選取支援 Grab 的標籤。 | "%s" is not supported by Grab. Select a Tag supported by Grab. |
 | `grab.002` | 選取要綁定的 Tag（Esc 取消） | Select the Tag to bind (Esc to cancel) |
 | `grab.003` | 選取模型來源（Esc 取消） | Select the source model object (Esc to cancel) |
 | `grab.004` | 選取家具圖塊來源（Esc 取消） | Select the source furniture Block (Esc to cancel) |
-| `grab.005` | 「%s」是純手動標籤，不接受 Grab 綁定。 | "%s" is a manual-only Tag and cannot be bound with Grab. |
+| `grab.005` | 「%s」是純手動標籤，不接受 Grab 綁定。請手動填寫標籤。 | "%s" is a manual-only Tag and cannot be bound with Grab. Fill in the Tag manually. |
 | `grab.006` | 「%s」請用 Laser 綁定，Grab 不寫入。 | Use Laser to bind "%s". Grab made no changes. |
 | `grab.007` | 「%s」請用 Index 綁定，Grab 不寫入。 | Use Index to bind "%s". Grab made no changes. |
-| `grab.008` | 「%s」不綁模型來源，Grab 不寫入。 | "%s" does not bind to a model source. Grab made no changes. |
+| `grab.008` | 「%s」不綁模型來源，Grab 不寫入。請選取支援 Grab 的標籤。 | "%s" does not bind to a model source. Grab made no changes. Select a Tag supported by Grab. |
 | `grab.009` | 請選 Tag 圖塊。已停止，不寫入。 | Select a Tag Block. Operation stopped; no changes were made. |
 | `grab.010` | 此 Tag 已鎖定，請先解除鎖定再綁定。 | This Tag is locked. Unlock it before binding. |
 | `grab.011` | 已綁定來源 UUID。 | Source UUID bound. |
 | `grab.012` | 已綁定家具圖塊名稱。 | Furniture Block name bound. |
-| `grab.013` | 未知圖塊「%s」，已停止，不寫入。 | Unknown Block "%s". Operation stopped; no changes were made. |
-| `grab.014` | 來源對到兩個以上 3D 物件，已停止，不猜測。 | The source matches more than one 3D object. Operation stopped; no match was guessed. |
+| `grab.013` | 未知圖塊「%s」。請選取支援 Grab 的標籤。 | Unknown Block "%s". Select a Tag supported by Grab. |
+| `grab.014` | 來源對到兩個以上 3D 物件。請重新選取單一來源。 | The source matches more than one 3D object. Select a single source. |
 | `grab.015` | 來源物件尚未寫入 UUID。請先跑 Nexus 寫入模型 Metadata。 | The source object does not have a UUID. Run Nexus — Write Model Metadata first. |
 | `grab.016` | 家具 Tag 請選家具圖塊當來源。已停止，不寫入。 | For a furniture Tag, select a furniture Block as the source. Operation stopped; no changes were made. |
 | `grab.017` | 已取消 Grab。 | Grab cancelled. |
-| `grab.018` | 找不到選取的 Tag。 | The selected Tag was not found. |
+| `grab.018` | 找不到選取的 Tag。請選取支援 Grab 的標籤。 | The selected Tag was not found. Select a Tag supported by Grab. |
 | `grab.019` | （未命名） | (unnamed) |
-| `grab.020` | 家具圖塊名稱格式不正確：%s。應為 FF-01__Chair-1。 | Invalid furniture Block name: %s. Expected format: FF-01__Chair-1. |
-| `grab.021` | 結構體不綁定 Tag，Grab 不寫入。 | Structural objects are not bound to Tags. Grab made no changes. |
+| `grab.020` | 家具圖塊名稱格式不正確（%s）。請依 FF-01__Chair-1 格式改名。 | Invalid furniture Block name (%s). Rename it using the FF-01__Chair-1 format. |
+| `grab.021` | 結構體不綁定 Tag，Grab 不寫入。請改選非結構體的來源。 | Structural objects are not bound to Tags. Grab made no changes. Select a nonstructural source. |
 | `grab.022` | 無法確認家具屬於目前檔案。請選取出圖檔內的家具圖塊。 | The furniture could not be verified as local. Select a furniture block in the active drawing file. |
 
 ## Index
@@ -600,7 +601,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 |---|---|---|
 | `index.001` | 「TAG_ELEV_0」請用 Layout ID 寫目前頁圖號，Index 不寫入。 | Use Layout ID to write the current page's drawing number to "TAG_ELEV_0". Index made no changes. |
 | `index.002` | 家具 Tag 請用 Grab 綁定，Index 不寫入。 | Use Grab to bind furniture Tags. Index made no changes. |
-| `index.003` | 「%s」不是 Index 可用的標籤，已停止，不寫入。 | "%s" is not supported by Index. Operation stopped; no changes were made. |
+| `index.003` | 「%s」不是 Index 可用的標籤。請選取 Index 標籤。 | "%s" is not supported by Index. Select an Index Tag. |
 | `index.004` | （未命名 View） | (unnamed View) |
 | `index.005` | （未命名 Detail） | (unnamed Detail) |
 | `index.006` | 已對到目標 View。 | Target View found. |
@@ -608,14 +609,14 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `index.008` | 已綁定目標 View。 | Target View bound. |
 | `index.009` | 「%s」請用 Laser 綁定，Index 不寫入。 | Use Laser to bind "%s". Index made no changes. |
 | `index.010` | 「%s」請用 Grab 綁定，Index 不寫入。 | Use Grab to bind "%s". Index made no changes. |
-| `index.011` | 「%s」是純手動標籤，不接受 Index 綁定。 | "%s" is a manual-only Tag and cannot be bound with Index. |
-| `index.012` | 「%s」不綁目標圖面，Index 不寫入。 | "%s" does not bind to a target drawing. Index made no changes. |
+| `index.011` | 「%s」是純手動標籤，不接受 Index 綁定。請手動填寫標籤。 | "%s" is a manual-only Tag and cannot be bound with Index. Fill in the Tag manually. |
+| `index.012` | 「%s」不綁目標圖面，Index 不寫入。請選取 Index 標籤。 | "%s" does not bind to a target drawing. Index made no changes. Select an Index Tag. |
 | `index.013` | 這個 Detail 對不到已登記 View。請先執行 Anchor Frame。 | This Detail does not match a registered View. Run Anchor Frame first. |
-| `index.014` | 這個 Detail 對到兩個以上已登記 View，已停止，不猜測。 | This Detail matches more than one registered View. Operation stopped; no match was guessed. |
+| `index.014` | 這個 Detail 對到兩個以上已登記 View。請選取只對應一個 View 的 Detail。 | This Detail matches more than one registered View. Select a Detail with a single matching View. |
 | `index.015` | 目標 View 沒有合法的 lf_view_id。請先執行 Anchor Frame。 | The target View has no valid lf_view_id. Run Anchor Frame first. |
 | `index.016` | 請在 Layout 執行 Index。 | Run Index on a Layout. |
 | `index.017` | 已取消 Index。 | Index cancelled. |
-| `index.018` | 沒有 Detail View 可綁定。 | No Detail View to bind. |
+| `index.018` | 沒有 Detail View 可綁定。請先在 Layout 建立 Detail。 | No Detail View to bind. Create a Detail on the Layout first. |
 
 ## 其他
 
@@ -625,41 +626,41 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `other.002` | x為不更新 | x = Do not update |
 | `other.003` | 不更新 | Do not update |
 | `other.004` | 已載入 %s 份 Tag template。 | Loaded %s Tag templates. |
-| `other.005` | 找不到 Tag template manifest：%s | Tag template manifest not found: %s |
-| `other.006` | 未知 schema_id：%s。應為 %s。已停止，不猜測解析。 | Unknown schema_id: %s. Expected %s. Operation stopped; the format will not be guessed. |
+| `other.005` | 找不到 Tag template manifest：%s。請回報。 | Tag template manifest not found: %s. Report this issue. |
+| `other.006` | 未知 schema_id：%s。應為 %s。請用支援此資料的版本開啟。 | Unknown schema_id: %s. Expected %s. Open with a compatible version of LoopFlow. |
 | `other.007` | 微軟正黑體 | Microsoft JhengHei |
 | `other.008` | 已讀取工作表 | Worksheet loaded. |
 | `other.009` | 已寫入工作表 | Worksheet saved. |
 | `other.010` | xlsx 沒有工作表 | The .xlsx file contains no worksheets. |
 | `other.011` | 找不到第一張工作表路徑 | The first worksheet path was not found. |
-| `other.012` | xlsx 缺少標題列或欄名列。 | The .xlsx file is missing a title row or column-name row. |
+| `other.012` | xlsx 缺少標題列或欄名列。請依範本修正字典後重新載入。 | The .xlsx file is missing a title row or column-name row. Correct the Dictionary using the template and reload it. |
 | `other.013` | 一般 | General |
-| `other.014` | 輸出目錄不存在，不建立。 | The output folder does not exist and will not be created. |
-| `other.015` | 找不到 Dictionary 檔案 %s。不建立檔案。 | Dictionary file %s was not found. No file was created. |
-| `other.016` | 無法讀取 xlsx：%s | Could not read the .xlsx file: %s |
-| `other.017` | 無法寫入 xlsx：%s | Could not write the .xlsx file: %s |
+| `other.014` | 輸出目錄不存在，不建立。請先建立輸出資料夾。 | The output folder does not exist and will not be created. Create the output folder first. |
+| `other.015` | 找不到 Dictionary 檔案 %s。不建立檔案。請確認檔案位置與內容後重試。 | Dictionary file %s was not found. No file was created. Check the file location and contents and retry. |
+| `other.016` | 無法讀取 xlsx：%s。請確認檔案位置與內容後重試。 | Could not read the .xlsx file: %s. Check the file location and contents and retry. |
+| `other.017` | 無法寫入 xlsx：%s。請確認寫入權限與檔案占用情形。 | Could not write the .xlsx file: %s. Check write access and whether the file is in use. |
 
 ## Laser
 
 | id | 繁中 | English |
 |---|---|---|
 | `laser.001` | 家具 Tag 請用 Grab 綁定，Laser 不寫入。 | Use Grab to bind furniture Tags. Laser made no changes. |
-| `laser.002` | 「%s」不是 Laser 可用的標籤，已停止，不寫入。 | "%s" is not supported by Laser. Operation stopped; no changes were made. |
+| `laser.002` | 「%s」不是 Laser 可用的標籤。請選取支援 Laser 的標籤。 | "%s" is not supported by Laser. Select a Tag supported by Laser. |
 | `laser.003` | 選取要綁定的 Laser Tag（Esc 取消） | Select the Laser Tag to bind (Esc to cancel) |
 | `laser.004` | （無圖層） | (no layer) |
 | `laser.005` | 多個重疊物件，請選要標註的來源 | Multiple objects overlap here. Choose the source to tag. |
 | `laser.006` | 「%s」請用 Grab 綁定，Laser 不寫入。 | Use Grab to bind "%s". Laser made no changes. |
-| `laser.007` | 「%s」是純手動標籤，不接受 Laser 綁定。 | "%s" is a manual-only Tag and cannot be bound with Laser. |
+| `laser.007` | 「%s」是純手動標籤，不接受 Laser 綁定。請手動填寫標籤。 | "%s" is a manual-only Tag and cannot be bound with Laser. Fill in the Tag manually. |
 | `laser.008` | 「%s」請用 Index 綁定，Laser 不寫入。 | Use Index to bind "%s". Laser made no changes. |
-| `laser.009` | 「%s」不綁模型來源，Laser 不寫入。 | "%s" does not bind to a model source. Laser made no changes. |
+| `laser.009` | 「%s」不綁模型來源，Laser 不寫入。請選取支援 Laser 的標籤。 | "%s" does not bind to a model source. Laser made no changes. Select a Tag supported by Laser. |
 | `laser.010` | 已取消 Laser。 | Laser cancelled. |
 | `laser.011` | 這一點不在任何已登記的 View 框內。請先執行 Anchor Frame。 | This point is not inside any registered View frame. Run Anchor Frame first. |
 | `laser.012` | View 框沒有合法的固定 transform。請重新執行 Anchor Frame。 | The View frame has no valid fixed transform. Run Anchor Frame again. |
-| `laser.013` | 射線沒有打到帶 UUID 的 3D 物件。 | The ray did not hit a 3D object with a UUID. |
-| `laser.014` | 射線命中沒有物件 ID，已停止，不寫入。 | The object hit by the ray has no object ID. Operation stopped; no changes were made. |
-| `laser.015` | 這一點落在 %s 個重疊的 View 框內，已停止，不猜測。 | This point is inside %s overlapping View frames. Operation stopped; no View was guessed. |
+| `laser.013` | 射線沒有打到帶 UUID 的 3D 物件。請對準已寫入身分的模型物件再試。 | The ray did not hit a 3D object with a UUID. Aim at a model object with an assigned ID and retry. |
+| `laser.014` | 射線命中沒有物件 ID。請對準已寫入身分的模型物件再試。 | The object hit by the ray has no object ID. Aim at a model object with an assigned ID and retry. |
+| `laser.015` | 這一點落在 %s 個重疊的 View 框內。請改點 View 框不重疊的位置。 | This point is inside %s overlapping View frames. Pick a point outside the overlap. |
 | `laser.016` | 已畫出射線。沒打到帶 UUID 的 3D 物件。請到 3D 視窗查看。 | Ray drawn. It did not hit a 3D object with a UUID. Check the 3D viewport. |
-| `laser.017` | 結構體不綁定 Tag，Laser 不寫入。 | Structural objects are not bound to Tags. Laser made no changes. |
+| `laser.017` | 結構體不綁定 Tag，Laser 不寫入。請改選非結構體的來源。 | Structural objects are not bound to Tags. Laser made no changes. Select a nonstructural source. |
 | `laser.018` | 多張平面圖重疊，請選要用的 Anchor Frame | Several plan views overlap. Choose the Anchor Frame to use. |
 | `laser.019` | （未命名） | (unnamed) |
 
@@ -675,8 +676,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `layout_id.006` | 這一頁沒有圖框 | This page has no title block |
 | `layout_id.007` | 這一頁有 %s 個圖框，無法決定身分 | This page has %s title blocks, so its identity cannot be determined |
 | `layout_id.008` | 沒有可寫入的 Layout 頁。請確認每一頁只有一個已登錄的圖框。 | No Layout pages to write. Make sure each page has exactly one registered title block. |
-| `layout_id.009` | 沒有可寫入的 Layout 頁。 | No Layout pages to write. |
-| `layout_id.010` | 這份檔案沒有可編號的 Layout 頁。 | This file has no Layout pages that can be numbered. |
+| `layout_id.009` | 沒有可寫入的 Layout 頁。請檢查圖框與頁名後重跑 Layout ID。 | No Layout pages to write. Check the title frames and page names and rerun Layout ID. |
+| `layout_id.010` | 這份檔案沒有可編號的 Layout 頁。請檢查圖框與頁名後重跑 Layout ID。 | This file has no Layout pages that can be numbered. Check the title frames and page names and rerun Layout ID. |
 | `layout_id.011` | 系列起點 | Series start |
 | `layout_id.012` | 手動頁，不編號 | Manual page; not numbered |
 | `layout_id.013` | 重複的系列起點，已接續目前系列 | Duplicate series start; continuing the current series |
@@ -688,12 +689,12 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `layout_id.019` | 圖號 %s → %s | Drawing number: %s → %s |
 | `layout_id.020` | 圖名 %s → %s | Drawing name: %s → %s |
 | `layout_id.021` | 跳過：%s | Skipped: %s |
-| `layout_id.022` | 這份檔案沒有 Layout 分頁，已停止，不寫入。 | This file has no Layout tabs. Operation stopped; no changes were made. |
+| `layout_id.022` | 這份檔案沒有 Layout 分頁。請先建立 Layout 頁。 | This file has no Layout tabs. Create a Layout page first. |
 | `layout_id.023` | 已取消 Layout ID，未寫入。 | Layout ID cancelled. No changes were made. |
 | `layout_id.024` | 跳過 %s 頁，詳見報告。 | Skipped %s pages. See the report for details. |
 | `layout_id.025` | 頁名是空的 | Page name is blank |
 | `layout_id.026` | 手動頁格式不正確，需 //圖類別__圖號__圖名 | Invalid manual-page format. Use //DrawingType__DrawingNumber__DrawingName. |
-| `layout_id.027` | 這些頁的頁名沒有改成新圖號：%s。 | These page names were not changed to the new drawing number: %s. |
+| `layout_id.027` | 這些頁的頁名沒有改成新圖號：%s。請檢查頁名是否重複後重跑 Layout ID。 | These page names were not changed to the new drawing number: %s. Check for duplicate page names and rerun Layout ID. |
 | `layout_id.028` | 圖號重複：%s（要修改請按取消返回） | Duplicate drawing number: %s (press Cancel to go back and fix it) |
 
 ## Anchor Frame
@@ -704,12 +705,12 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `anchor_frame.002` | 已登記 View。 | View registered. |
 | `anchor_frame.003` | 輸入框線外擴距離 | Enter frame offset distance |
 | `anchor_frame.004` | 請恰好選一個 Text Dot，或一個與剖面同名的圖塊。已停止，不寫入。 | Select exactly one Text Dot, or one block with the section name. Operation stopped; no changes were made. |
-| `anchor_frame.005` | Text Dot 沒有文字，已停止，不寫入。 | The Text Dot is blank. Operation stopped; no changes were made. |
+| `anchor_frame.005` | Text Dot 沒有文字。請輸入剖面名稱。 | The Text Dot is blank. Enter the section name. |
 | `anchor_frame.006` | 選到了多個既有框。請只選一個框再試。 | Multiple frames selected. Select only one frame and try again. |
-| `anchor_frame.007` | 沒有可用的剖面幾何，已停止，不寫入。 | No usable section geometry was found. Operation stopped; no changes were made. |
-| `anchor_frame.008` | 無法計算剖面範圍，已停止，不寫入。 | The section bounds could not be calculated. Operation stopped; no changes were made. |
-| `anchor_frame.009` | 找不到與 Clipping Plane 相交的 3D 模型，無法寫入固定 transform。 | No 3D model geometry intersects the Clipping Plane, so the fixed transform could not be written. |
-| `anchor_frame.010` | 計算出的 View transform 不合法，已停止，不寫入。 | The calculated View transform is invalid. Operation stopped; no changes were made. |
+| `anchor_frame.007` | 沒有可用的剖面幾何。請重新選取剖面物件與文字點。 | No usable section geometry was found. Reselect the section geometry and Text Dot. |
+| `anchor_frame.008` | 無法計算剖面範圍。請重新選取剖面物件與文字點。 | The section bounds could not be calculated. Reselect the section geometry and Text Dot. |
+| `anchor_frame.009` | 找不到與 Clipping Plane 相交的 3D 模型。請確認剖切位置再試。 | No 3D model intersects the Clipping Plane. Check the section position and retry. |
+| `anchor_frame.010` | 計算出的 View transform 不合法。請回報。 | The calculated View transform is invalid. Report this issue. |
 | `anchor_frame.011` | 找不到符合「%s」的剖切面。請核對名稱後重跑 Anchor Frame。 | No Clipping Plane matches "%s". Check the name and rerun Anchor Frame. |
 | `anchor_frame.012` | 「%s」符合 %s 個剖切面。請改用唯一的完整名稱。 | "%s" matches %s Clipping Planes. Use a unique full name. |
 | `anchor_frame.013` | 已取消登記 View。 | View registration cancelled. |
@@ -732,7 +733,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 
 | id | 繁中 | English |
 |---|---|---|
-| `data_viewer.001` | 找不到物件。 | Object not found. |
+| `data_viewer.001` | 找不到物件。請重新選取物件。 | Object not found. Select the object again. |
 | `data_viewer.002` | 已結束檢視。 | Viewer closed. |
 | `data_viewer.003` | 已檢視 %s 個物件。 | Viewed %s objects. |
 | `data_viewer.004` | （缺） | (missing) |
@@ -741,15 +742,15 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `data_viewer.007` | 圖層：%s | Layer: %s |
 | `data_viewer.008` | 名稱：%s | Name: %s |
 | `data_viewer.009` | 專案：%s | Project: %s |
-| `data_viewer.010` | 專案 schema 不完整：schema_id=%s，schema_version=%s。已停止，不猜測解析。 | The project schema is incomplete: schema_id=%s, schema_version=%s. Operation stopped; the format will not be guessed. |
-| `data_viewer.011` | 未知 schema_id：%s。專案設定應為 %s。已停止，不猜測解析。 | Unknown schema_id: %s. Expected %s in the project settings. Operation stopped; the format will not be guessed. |
+| `data_viewer.010` | 專案 schema 不完整：schema_id=%s，schema_version=%s。請用支援此資料的版本開啟。 | The project schema is incomplete: schema_id=%s, schema_version=%s. Open with a compatible version of LoopFlow. |
+| `data_viewer.011` | 未知 schema_id：%s。專案設定應為 %s。請用支援此資料的版本開啟。 | Unknown schema_id: %s. Expected %s in the project settings. Open with a compatible version of LoopFlow. |
 | `data_viewer.012` | 圖塊：%s | Block: %s |
 | `data_viewer.013` | 文件 schema：%s %s | Document schema: %s %s |
 | `data_viewer.014` | 文件 schema：%s | Document schema: %s |
 | `data_viewer.015` | 字典名稱：%s | Dictionary name: %s |
 | `data_viewer.016` | 缺值：%s | Missing values: %s |
 | `data_viewer.017` | 殘留（不屬 2.0）：%s | Legacy fields (not part of 2.0): %s |
-| `data_viewer.018` | 未知 schema_version：%s 的 %s。已停止，不猜測解析。 | Unknown schema_version: %s for %s. Operation stopped; the format will not be guessed. |
+| `data_viewer.018` | 未知 schema_version：%s 的 %s。請用支援此資料的版本開啟。 | Unknown schema_version: %s for %s. Open with a compatible version of LoopFlow. |
 | `data_viewer.019` | 來源：物件名稱（舊檔相容） | Source: object name (legacy-file compatibility) |
 | `data_viewer.020` | 覆寫（字典預設 %s） | Override (Dictionary default: %s) |
 | `data_viewer.021` | 字典找不到 Type %s。 | Type %s was not found in the Dictionary. |
@@ -773,45 +774,45 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | id | 繁中 | English |
 |---|---|---|
 | `foundation.001` | 已讀取 JSON | JSON loaded. |
-| `foundation.002` | 輸出目錄不存在，不建立正式檔。 | The output folder does not exist, so the final file was not created. |
+| `foundation.002` | 輸出目錄不存在，不建立正式檔。請先建立輸出資料夾。 | The output folder does not exist, so the final file was not created. Create the output folder first. |
 | `foundation.003` | 已寫入 %s | Wrote %s. |
-| `foundation.004` | JSON 根物件必須是 object。 | The JSON root must be an object. |
-| `foundation.005` | 找不到要複製的檔案。 | The file to copy was not found. |
-| `foundation.006` | 找不到 JSON：%s | JSON file not found: %s |
-| `foundation.007` | 無法寫入檔案：%s | Could not write the file: %s |
-| `foundation.008` | 無法讀取 JSON：%s | Could not read the JSON file: %s |
-| `foundation.009` | 無法讀取來源：%s | Could not read the source: %s |
+| `foundation.004` | JSON 根物件必須是 object。請從備份還原檔案。 | The JSON root must be an object. Restore the file from a backup. |
+| `foundation.005` | 找不到要複製的檔案。請確認檔案位置與內容後重試。 | The file to copy was not found. Check the file location and contents and retry. |
+| `foundation.006` | 找不到 JSON：%s。請確認檔案位置與內容後重試。 | JSON file not found: %s. Check the file location and contents and retry. |
+| `foundation.007` | 無法寫入檔案：%s。請確認寫入權限與檔案占用情形。 | Could not write the file: %s. Check write access and whether the file is in use. |
+| `foundation.008` | 無法讀取 JSON：%s。請確認檔案位置與內容後重試。 | Could not read the JSON file: %s. Check the file location and contents and retry. |
+| `foundation.009` | 無法讀取來源：%s。請確認檔案位置與內容後重試。 | Could not read the source: %s. Check the file location and contents and retry. |
 | `foundation.010` | 使用內建進階設定 | Using built-in advanced settings. |
 | `foundation.011` | 未知語系：%s | Unknown language: %s |
 | `foundation.012` | 使用專案設定資料夾的 log 路徑 | Using the log path from the project-settings folder. |
 | `foundation.013` | 已寫入 log | Log written. |
 | `foundation.014` | 使用指定 log 路徑 | Using the specified log path. |
-| `foundation.015` | 寫入 log 失敗：%s | Could not write the log: %s |
+| `foundation.015` | 寫入 log 失敗：%s。請確認寫入權限與檔案占用情形。 | Could not write the log: %s. Check write access and whether the file is in use. |
 | `foundation.016` | 未知結果狀態：%s | Unknown result status: %s |
-| `foundation.017` | 未知 schema_id：%s。已停止，不猜測解析。 | Unknown schema_id: %s. Operation stopped; the format will not be guessed. |
-| `foundation.018` | 未知 schema_version：%s 的 %s（目前為 %s）。已停止，不猜測解析。 | Unknown schema_version: %s for %s (current: %s). Operation stopped; the format will not be guessed. |
-| `foundation.019` | 暫存檔讀回後內容不符，未替換 %s。 | The temporary file did not read back correctly, so %s was not replaced. |
+| `foundation.017` | 未知 schema_id：%s。請用支援此資料的版本開啟。 | Unknown schema_id: %s. Open with a compatible version of LoopFlow. |
+| `foundation.018` | 未知 schema_version：%s 的 %s（目前為 %s）。請用支援此資料的版本開啟。 | Unknown schema_version: %s for %s (current: %s). Open with a compatible version of LoopFlow. |
+| `foundation.019` | 暫存檔讀回後內容不符，未替換 %s。請回報。 | The temporary file did not read back correctly, so %s was not replaced. Report this issue. |
 
 ## 路徑與工作資料夾
 
 | id | 繁中 | English |
 |---|---|---|
-| `paths.001` | 目前不在 Rhino 內，無法取得 .3dm 位置。不修改檔案。 | Rhino is not available, so the .3dm location cannot be determined. No files were changed. |
+| `paths.001` | 目前不在 Rhino 內，無法取得 .3dm 位置。不修改檔案。請在 Rhino 開啟專案後重試。 | Rhino is not available, so the .3dm location cannot be determined. Open the project in Rhino and retry. |
 | `paths.002` | 請先把這份檔案存成 .3dm。工作資料夾就是 .3dm 所在的資料夾；尚未存檔就沒有資料夾，無法建立設定、字典位置與 %s。 | Save this file as a .3dm first. The working folder is the folder containing the .3dm file; without it, settings, the Dictionary location, and %s cannot be created. |
 | `paths.003` | 已確認 Dictionary 檔名 | Dictionary filename confirmed |
 | `paths.004` | 已確認檔案所在資料夾 | File folder confirmed |
 | `paths.005` | 已解析 .3dm 工作資料夾 | .3dm working folder resolved |
 | `paths.006` | 已解析 Registry 路徑 | Registry path resolved |
-| `paths.007` | Dictionary 檔名不能空白。 | The Dictionary filename cannot be blank. |
+| `paths.007` | Dictionary 檔名不能空白。請在 Nexus 選單 2 選取與 .3dm 同層的正式字典。 | The Dictionary filename cannot be blank. Use Nexus menu 2 to select the project Dictionary beside the .3dm. |
 | `paths.008` | 字典檔名含無效字元。請重新命名後再選取。 | The Dictionary filename contains invalid characters. Rename the file and select it again. |
-| `paths.009` | 不能把匯出檔當正式 Dictionary。 | An export file cannot be used as the project Dictionary. |
+| `paths.009` | 不能把匯出檔當正式 Dictionary。請在 Nexus 選單 2 選取與 .3dm 同層的正式字典。 | An export file cannot be used as the project Dictionary. Use Nexus menu 2 to select the project Dictionary beside the .3dm. |
 | `paths.010` | 已解析 %s 資料夾 | %s folder resolved |
 | `paths.011` | 缺少專案名稱，停止解析 Registry。請先跑 Nexus 選單 2 填專案名稱。 | Project name is missing, so the Registry cannot be resolved. Run Nexus menu 2 and enter the project name first. |
 | `paths.012` | 專案名稱含無效字元或路徑。請在 Nexus 選單 2 改用單一名稱。 | The project name contains invalid characters or a path. Enter a single name in Nexus option 2. |
 | `paths.013` | 請只輸入檔名。完整路徑須先知道 .3dm 所在資料夾。 | Enter a filename only. The full path cannot be resolved until the .3dm folder is known. |
-| `paths.014` | Dictionary 須和 .3dm 同一層，不能放在子資料夾。 | The Dictionary must be in the same folder as the .3dm, not a subfolder. |
+| `paths.014` | Dictionary 須和 .3dm 同一層，不能放在子資料夾。請在 Nexus 選單 2 選取與 .3dm 同層的正式字典。 | The Dictionary must be in the same folder as the .3dm, not a subfolder. Use Nexus menu 2 to select the project Dictionary beside the .3dm. |
 | `paths.015` | 請只輸入檔名，不可含資料夾路徑。 | Enter a filename only, without a folder path. |
-| `paths.016` | Dictionary 必須是 .xlsx 檔。 | The Dictionary must be an .xlsx file. |
+| `paths.016` | Dictionary 必須是 .xlsx 檔。請在 Nexus 選單 2 選取與 .3dm 同層的正式字典。 | The Dictionary must be an .xlsx file. Use Nexus menu 2 to select the project Dictionary beside the .3dm. |
 | `paths.017` | 字典位置不符（%s）。請改選 %s 裡的字典。 | The selected Dictionary is outside the project (%s). Choose one in %s. |
 
 ## 專案設定
@@ -821,8 +822,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `project_config.001` | 已讀取專案設定 | Project settings loaded. |
 | `project_config.002` | 已更新專案設定 | Project settings updated. |
 | `project_config.003` | 尚無專案設定檔 | No project settings file exists yet. |
-| `project_config.004` | %s 內容不是設定物件。已停止，不猜測內容。 | %s does not contain a settings object. Operation stopped; the contents will not be guessed. |
-| `project_config.005` | %s 無法解析：%s。已停止，不猜測內容。 | Could not parse %s: %s. Operation stopped; the contents will not be guessed. |
+| `project_config.004` | %s 內容不是設定物件。請從備份還原檔案。 | %s does not contain a settings object. Restore the file from a backup. |
+| `project_config.005` | %s 無法解析：%s。請從備份還原檔案。 | Could not parse %s: %s. Restore the file from a backup. |
 | `project_config.006` | 無法寫入 %s：%s 設定沒有變動，請等雲端同步結束後再試。 | Could not write %s: %s Settings were not changed. Wait for cloud sync to finish and try again. |
 
 ## Rhino 平台訊息
@@ -830,17 +831,17 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | id | 繁中 | English |
 |---|---|---|
 | `rhino.001` | 已連接 Rhino 文件。live adapter 尚未實機驗證。 | Connected to the Rhino document. The live adapter has not yet been tested in Rhino. |
-| `rhino.002` | 沒有作用中的 Rhino 文件 | No active Rhino document |
+| `rhino.002` | 沒有作用中的 Rhino 文件。請在 Rhino 開啟專案後重試。 | No active Rhino document. Open the project in Rhino and retry. |
 | `rhino.003` | 已連接 Rhino 文件。 | Connected to the Rhino document. |
-| `rhino.004` | 無法載入 Rhino | Could not load Rhino |
+| `rhino.004` | 無法載入 Rhino。請在 Rhino 開啟專案後重試。 | Could not load Rhino. Open the project in Rhino and retry. |
 | `rhino.005` | 無法建立目錄文字 | Could not create drawing-index text |
 | `rhino.006` | 封閉框至少需要 3 點 | A closed boundary needs at least 3 points |
-| `rhino.007` | 目前不在 Rhino 內：%s | Rhino is not available: %s |
+| `rhino.007` | 目前不在 Rhino 內：%s。請在 Rhino 開啟專案後重試。 | Rhino is not available: %s. Open the project in Rhino and retry. |
 | `rhino.008` | 未知圖層：%s | Unknown layer: %s |
 | `rhino.009` | 未知物件：%s | Unknown object: %s |
 | `rhino.010` | 已還原 Rhino 視圖狀態 | Rhino view state restored |
-| `rhino.011` | 指令未回傳 Result，已還原 Rhino 狀態。 | The command returned no Result. Rhino state was restored. |
-| `rhino.012` | 還原時找不到 %s 個快照物件，其餘狀態已寫回。 | %s objects from the snapshot could not be found during restore. All other state was restored. |
+| `rhino.011` | 指令未回傳 Result，已還原 Rhino 狀態。請回報。 | The command returned no Result. Rhino state was restored. Report this issue. |
+| `rhino.012` | 還原時找不到 %s 個快照物件，其餘狀態已寫回。請回報。 | %s objects from the snapshot could not be found during restore. All other state was restored. Report this issue. |
 | `rhino.013` | 無法記錄 Rhino 狀態（%s）。請回報。 | Could not capture Rhino state (%s). Please report this issue. |
 | `rhino.014` | 執行中發生錯誤（%s）。請回報。 | The command failed (%s). Please report this issue. |
 
@@ -865,10 +866,10 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `prompts.015` | 全選 | Select all |
 | `prompts.016` | 清除選取 | Clear selection |
 | `prompts.017` | 請在 Layout 執行 Grab。 | Run Grab on a Layout. |
-| `prompts.018` | 點擊位置不在任何 Detail 內。 | The click point is not inside any Detail. |
+| `prompts.018` | 點擊位置不在任何 Detail 內。請在目標 Detail 內點一下。 | The click point is not inside any Detail. Click inside the target Detail. |
 | `prompts.019` | 請在 Layout 執行 Laser。 | Run Laser on a Layout. |
 | `prompts.020` | 關閉 | Close |
-| `prompts.021` | 距離不可小於 %s。 | Distance cannot be less than %s. |
+| `prompts.021` | 距離不可小於 %s。請重新輸入距離。 | Distance cannot be less than %s. Enter a valid distance. |
 | `prompts.022` | 請先選一個 Detail。 | Select a Detail first. |
 | `prompts.023` | 頁序 | Page order |
 | `prompts.024` | 頁名 | Page name |
@@ -877,7 +878,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 
 | id | 繁中 | English |
 |---|---|---|
-| `runners.001` | 這是 2.0 測試入口「%s」，功能尚未實作（%s）。 | This is the 2.0 test entry point "%s"; the feature is not implemented yet (%s). |
+| `runners.001` | 這是 2.0 測試入口「%s」，功能尚未實作（%s）。請回報。 | This is the 2.0 test entry point "%s"; the feature is not implemented yet (%s). Report this issue. |
 | `runners.002` | 待排程 | To be scheduled |
 
 ## 物件身分與設定搬移

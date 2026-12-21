@@ -35,6 +35,29 @@ class I18nCatalogTests(unittest.TestCase):
             os.environ[locale_store.PREFS_ENV] = self._old
         self._dir.cleanup()
 
+    def test_stop_messages_give_an_action_in_both_languages(self):
+        catalog = i18n.load_catalog()
+        for key, zh, en in (
+            ("anchor_frame.005", "輸入", "enter"),
+            ("data_viewer.018", "版本", "version"),
+            ("dictionary.002", "範本", "template"),
+            ("duplicate_layout.010", "選", "select"),
+            ("extract_cp.018", "建立", "create"),
+            ("grab.001", "選", "select"),
+            ("index.003", "選", "select"),
+            ("laser.015", "重疊", "overlap"),
+            ("infuser.012", "Grab", "grab"),
+            ("layout_id.009", "圖框", "frame"),
+            ("nexus_metadata.025", "輸入", "enter"),
+            ("registry.082", "回報", "report"),
+            ("rhino.011", "回報", "report"),
+            ("tag_o.015", "建立", "create"),
+        ):
+            with self.subTest(key=key):
+                self.assertIn("請", catalog[key]["zh-TW"])
+                self.assertIn(zh, catalog[key]["zh-TW"].split("請")[-1])
+                self.assertIn(en, catalog[key]["en"].lower().split(". ")[-1])
+
     def test_catalog_matches_final_markdown(self):
         i18n._CACHE = None
         rows = build_i18n_catalog.build()

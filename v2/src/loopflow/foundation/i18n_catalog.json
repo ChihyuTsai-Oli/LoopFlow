@@ -100,8 +100,8 @@
     "en": "Warning: %s"
   },
   "dispatch.002": {
-    "zh-TW": "未知指令：%s",
-    "en": "Unknown command: %s"
+    "zh-TW": "未知指令：%s。請回報。",
+    "en": "Unknown command: %s. Report this issue."
   },
   "catalog.001": {
     "zh-TW": "目錄定位點是持久控制物件，建立目錄後請勿刪除；移動目錄時請連同定位點一起移動。",
@@ -336,28 +336,28 @@
     "en": "Drawing index selection cancelled."
   },
   "dictionary.001": {
-    "zh-TW": "Dictionary 含有禁止的 _CB.* 欄，已停止。",
-    "en": "The Dictionary contains a prohibited _CB.* column. Operation stopped."
+    "zh-TW": "Dictionary 含有禁止的 _CB.* 欄。請依範本修正字典後重新載入。",
+    "en": "The Dictionary contains a prohibited _CB.* column. Correct the Dictionary using the template and reload it."
   },
   "dictionary.002": {
-    "zh-TW": "Dictionary 欄名與 schema 1 不符，已停止。不靠欄名前綴猜測。",
-    "en": "The Dictionary columns do not match schema 1. Operation stopped; column prefixes will not be used to guess the schema."
+    "zh-TW": "Dictionary 欄名與 schema 1 不符。請依範本修正字典後重新載入。",
+    "en": "The Dictionary columns do not match schema 1. Correct the Dictionary using the template and reload it."
   },
   "dictionary.003": {
     "zh-TW": "已載入 Dictionary，%s 筆 Type。",
     "en": "Dictionary loaded with %s Types."
   },
   "dictionary.004": {
-    "zh-TW": "Dictionary 應為 15 欄，實際為 %s 欄。已停止。",
-    "en": "The Dictionary must have 15 columns; %s were found. Operation stopped."
+    "zh-TW": "Dictionary 應為 15 欄，實際為 %s 欄。請依範本修正字典後重新載入。",
+    "en": "The Dictionary must have 15 columns; %s were found. Correct the Dictionary using the template and reload it."
   },
   "dictionary.005": {
-    "zh-TW": "未知 Dictionary 版本標題：%s。已停止，不猜測解析。",
-    "en": "Unknown Dictionary version header: %s. Operation stopped; the format will not be guessed."
+    "zh-TW": "未知 Dictionary 版本標題：%s。請依範本修正字典後重新載入。",
+    "en": "Unknown Dictionary version header: %s. Correct the Dictionary using the template and reload it."
   },
   "dictionary.006": {
-    "zh-TW": "Dictionary 驗證失敗 %s 項，已停止。",
-    "en": "Dictionary validation failed with %s issues. Operation stopped."
+    "zh-TW": "Dictionary 驗證失敗 %s 項。請修正列出的問題後重新載入。",
+    "en": "Dictionary validation failed with %s issues. Fix the listed issues and reload the Dictionary."
   },
   "dictionary.007": {
     "zh-TW": "已載入 Dictionary，%s 筆 Type，%s 則警告。",
@@ -432,28 +432,28 @@
     "en": "Opened source Dictionary %s."
   },
   "dictionary.025": {
-    "zh-TW": "未知的字典檔種類：%s",
-    "en": "Unknown Dictionary file type: %s"
+    "zh-TW": "未知的字典檔種類：%s。請回報。",
+    "en": "Unknown Dictionary file type: %s. Report this issue."
   },
   "dictionary.026": {
-    "zh-TW": "無法開啟 %s：%s",
-    "en": "Could not open %s: %s"
+    "zh-TW": "無法開啟 %s：%s。請確認檔案位置與內容後重試。",
+    "en": "Could not open %s: %s. Check the file location and contents and retry."
   },
   "dictionary.027": {
-    "zh-TW": "缺少 type_id。",
-    "en": "Missing type_id."
+    "zh-TW": "缺少 type_id。請依字典範本修正 Type 資料。",
+    "en": "Missing type_id. Correct the Type data using the Dictionary template."
   },
   "dictionary.028": {
-    "zh-TW": "未知 type_category，無法拆分 type_id：%s",
-    "en": "Unknown type_category; cannot split type_id: %s"
+    "zh-TW": "未知 type_category，無法拆分 type_id：%s。請依字典範本修正 Type 資料。",
+    "en": "Unknown type_category; cannot split type_id: %s. Correct the Type data using the Dictionary template."
   },
   "dictionary.029": {
     "zh-TW": "已拆分 type_id",
     "en": "type_id split successfully."
   },
   "dictionary.030": {
-    "zh-TW": "type_id 缺少序號：%s",
-    "en": "type_id is missing a sequence number: %s"
+    "zh-TW": "type_id 缺少序號：%s。請依字典範本修正 Type 資料。",
+    "en": "type_id is missing a sequence number: %s. Correct the Type data using the Dictionary template."
   },
   "dictionary.031": {
     "zh-TW": "此檔只供核對，不能當正式字典開啟，也不可覆寫 %s。藍字 added_in_rhino 合併時必須給新的 _03_ID編號，不可沿用舊圖層編號。",
@@ -480,20 +480,20 @@
     "en": "Type Layer sync cancelled."
   },
   "dictionary.037": {
-    "zh-TW": "反向匯出不得覆寫正式 Dictionary。",
-    "en": "A reverse export cannot overwrite the project Dictionary."
+    "zh-TW": "反向匯出不得覆寫正式 Dictionary。請改用其他匯出檔名。",
+    "en": "A reverse export cannot overwrite the project Dictionary. Choose another export filename."
   },
   "dictionary.038": {
-    "zh-TW": "匯出目錄不存在，不建立。",
-    "en": "The export folder does not exist and will not be created."
+    "zh-TW": "匯出目錄不存在，不建立。請先建立輸出資料夾。",
+    "en": "The export folder does not exist and will not be created. Create the output folder first."
   },
   "dictionary.039": {
     "zh-TW": "已在 .3dm 同資料夾匯出 %s，未改正式 Dictionary。",
     "en": "Exported %s to the same folder as the .3dm file. The project Dictionary was not changed."
   },
   "dictionary.040": {
-    "zh-TW": "Type layer 同步失敗，已還原本次新增圖層與參考線。",
-    "en": "Type Layer sync failed. Layers and reference lines created during this run were removed."
+    "zh-TW": "Type layer 同步失敗，已還原本次新增圖層與參考線。請回報。",
+    "en": "Type Layer sync failed. Layers and reference lines created during this run were removed. Report this issue."
   },
   "dictionary.041": {
     "zh-TW": "已排除 %s 個 20_DW 子圖層，不建 Type。",
@@ -504,8 +504,8 @@
     "en": "The project name is blank or invalid. Enter a valid project name."
   },
   "dictionary.043": {
-    "zh-TW": "匯出 Type Layers 不得覆寫正式 Dictionary。",
-    "en": "Export Type Layers cannot overwrite the project Dictionary."
+    "zh-TW": "匯出 Type Layers 不得覆寫正式 Dictionary。請改用其他匯出檔名。",
+    "en": "Export Type Layers cannot overwrite the project Dictionary. Choose another export filename."
   },
   "dictionary.044": {
     "zh-TW": "使用者取消輸入專案名稱。",
@@ -548,24 +548,24 @@
     "en": "Language switch cancelled."
   },
   "document.006": {
-    "zh-TW": "找不到語系選單介面。",
-    "en": "Language menu is not available."
+    "zh-TW": "找不到語系選單介面。請回報。",
+    "en": "Language menu is not available. Report this issue."
   },
   "document.007": {
     "zh-TW": "已開啟 LoopFlow 使用說明。",
     "en": "Opened the LoopFlow documentation."
   },
   "document.008": {
-    "zh-TW": "無法開啟 LoopFlow 文件頁。 / %s",
-    "en": "Could not open the LoopFlow documentation page. / %s"
+    "zh-TW": "無法開啟 LoopFlow 文件頁。 / %s。請確認網路連線後重試。",
+    "en": "Could not open the LoopFlow documentation page. / %s. Check the network connection and retry."
   },
   "document.009": {
     "zh-TW": "已開啟 LoopFlow 使用說明與文件\\LoopFlow 範本資料夾。",
     "en": "Opened the LoopFlow documentation and the Documents\\LoopFlow templates folder."
   },
   "document.010": {
-    "zh-TW": "無法開啟文件\\LoopFlow 範本資料夾。 / %s",
-    "en": "Could not open the Documents\\LoopFlow templates folder. / %s"
+    "zh-TW": "無法開啟文件\\LoopFlow 範本資料夾。 / %s。請確認範本資料夾位置。",
+    "en": "Could not open the Documents\\LoopFlow templates folder. / %s. Check the template folder location."
   },
   "extract_cp.001": {
     "zh-TW": "沒有對到 View。",
@@ -620,8 +620,8 @@
     "en": "Output was created despite an incomplete index."
   },
   "extract_cp.014": {
-    "zh-TW": "沒有 Rhino session。",
-    "en": "No Rhino session is available."
+    "zh-TW": "沒有 Rhino session。請在 Rhino 開啟專案後重試。",
+    "en": "No Rhino session is available. Open the project in Rhino and retry."
   },
   "extract_cp.015": {
     "zh-TW": "剖面圖層「%s」對到多個 View。請核對框名後重新擷取。",
@@ -636,8 +636,8 @@
     "en": "Run Extract in 2D model space, not on a Layout page."
   },
   "extract_cp.018": {
-    "zh-TW": "找不到 Clipping Drawing 的 Visible／Hatch／Curve 圖層。",
-    "en": "No Visible, Hatch, or Curve layers were found for the Clipping Drawing."
+    "zh-TW": "找不到 Clipping Drawing 的 Visible／Hatch／Curve 圖層。請重新建立剖面圖再擷取。",
+    "en": "No Visible, Hatch, or Curve layers were found for the Clipping Drawing. Recreate the Clipping Drawing and run Extract again."
   },
   "extract_cp.019": {
     "zh-TW": "已取消抽出。",
@@ -760,8 +760,8 @@
     "en": "Out of date / ambiguous"
   },
   "tag_o.015": {
-    "zh-TW": "這份檔案沒有 Layout 頁，已停止，不寫入。",
-    "en": "This file has no Layout pages. Operation stopped; no changes were made."
+    "zh-TW": "這份檔案沒有 Layout 頁。請先建立 Layout 頁。",
+    "en": "This file has no Layout pages. Create a Layout page first."
   },
   "tag_o.016": {
     "zh-TW": "檔案：%s",
@@ -884,24 +884,24 @@
     "en": "The target View's page has no Sheet metadata. Run Layout ID first."
   },
   "infuser.008": {
-    "zh-TW": "目標 View 對到兩個以上 Sheet，不猜測。",
-    "en": "The target View matches more than one Sheet. No match was guessed."
+    "zh-TW": "目標 View 對到兩個以上 Sheet，不猜測。請用 Index 重新綁定唯一目標。",
+    "en": "The target View matches more than one Sheet. No match was guessed. Use Index to bind a unique target."
   },
   "infuser.009": {
-    "zh-TW": "目標 Sheet 沒有圖號資料。",
-    "en": "The target Sheet has no drawing-number data."
+    "zh-TW": "目標 Sheet 沒有圖號資料。請先跑 Layout ID。",
+    "en": "The target Sheet has no drawing-number data. Run Layout ID first."
   },
   "infuser.010": {
-    "zh-TW": "Index Tag 沒有目標 View。",
-    "en": "The Index Tag has no target View."
+    "zh-TW": "Index Tag 沒有目標 View。請用 Index 重新綁定唯一目標。",
+    "en": "The Index Tag has no target View. Use Index to bind a unique target."
   },
   "infuser.011": {
     "zh-TW": "綁定的目標頁已沒有對應的 Detail。請重新用 Index 綁定。",
     "en": "The target page no longer has a matching Detail. Rebind with Index."
   },
   "infuser.012": {
-    "zh-TW": "家具 Tag 沒有來源 Block 名稱。",
-    "en": "The furniture Tag has no source Block name."
+    "zh-TW": "家具 Tag 沒有來源 Block 名稱。請用 Grab 重新綁定目前檔案的家具圖塊。",
+    "en": "The furniture Tag has no source Block name. Use Grab to rebind a furniture Block in this file."
   },
   "infuser.013": {
     "zh-TW": "已處理 Layout 頁「%s」。",
@@ -960,8 +960,8 @@
     "en": "Run Infuser Part on a Layout page. Operation stopped; no changes were made."
   },
   "infuser.027": {
-    "zh-TW": "無法判斷目前 Layout 頁，已停止，不寫入。",
-    "en": "The current Layout page could not be identified. Operation stopped; no changes were made."
+    "zh-TW": "無法判斷目前 Layout 頁。請切到目標 Layout 後重試。",
+    "en": "The current Layout page could not be identified. Activate the target Layout and retry."
   },
   "infuser.028": {
     "zh-TW": "已從目標頁名讀到圖號。",
@@ -976,8 +976,8 @@
     "en": "Used the target Sheet."
   },
   "infuser.031": {
-    "zh-TW": "家具 Block 名稱「%s」不符合 FF-01__Chair-1。",
-    "en": "Furniture Block name \"%s\" does not match the expected format FF-01__Chair-1."
+    "zh-TW": "家具 Block 名稱「%s」不符合 FF-01__Chair-1。請修正圖塊名稱後重新跑 Grab。",
+    "en": "Furniture Block name \"%s\" does not match the expected format FF-01__Chair-1. Correct the Block name and run Grab again."
   },
   "infuser.032": {
     "zh-TW": "跳過：%s。",
@@ -1004,12 +1004,12 @@
     "en": "The project name has not been set, so the Registry cannot be read. Run Nexus menu 2 to sync Type Layers from the Dictionary first."
   },
   "infuser.038": {
-    "zh-TW": "Registry 無法讀取：%s 請等雲端同步結束再試；仍不行時，用 last-good 取代 Project_Registry.json。",
-    "en": "Could not read the Registry: %s Wait for cloud sync and try again; if it still fails, replace Project_Registry.json with last-good."
+    "zh-TW": "正式 Registry 無法讀取。請等同步結束再試，仍無法讀取時用 last-good 還原 Project_Registry.json。",
+    "en": "The Registry could not be read. Retry after sync finishes and restore Project_Registry.json from last-good if the problem persists."
   },
   "infuser.039": {
-    "zh-TW": "Registry 有問題，未更新 Tag。%s 請在 3D 主模型重新發布，或用 last-good 取代 Project_Registry.json。",
-    "en": "The Registry has a problem; no Tags were updated. %s Publish again from the 3D main model, or replace Project_Registry.json with last-good."
+    "zh-TW": "Registry 未通過驗證。請在 3D 主模型重新發布，或用 last-good 還原 Project_Registry.json。",
+    "en": "The Registry failed validation. Publish from the main 3D model or restore Project_Registry.json from last-good."
   },
   "infuser.040": {
     "zh-TW": "正式 Registry 不在，改用 last-good revision %s。",
@@ -1072,16 +1072,16 @@
     "en": "Rollback cancelled."
   },
   "nexus_metadata.010": {
-    "zh-TW": "沒有 ID mapping 可還原。",
-    "en": "No ID mapping to roll back."
+    "zh-TW": "沒有 ID mapping 可還原。請先確認是否已執行換號。",
+    "en": "No ID mapping to roll back. Check whether IDs have been reassigned."
   },
   "nexus_metadata.011": {
     "zh-TW": "已還原 %s 個 object_id。",
     "en": "Restored %s object_id values."
   },
   "nexus_metadata.012": {
-    "zh-TW": "mapping 的新 ID 必須是小寫 UUID v4。",
-    "en": "The mapping's new ID must be a lowercase UUID v4."
+    "zh-TW": "mapping 的新 ID 必須是小寫 UUID v4。請回報。",
+    "en": "The mapping's new ID must be a lowercase UUID v4. Report this issue."
   },
   "nexus_metadata.013": {
     "zh-TW": "Apply 後仍會發生 object_id 碰撞，已停止，不靜默換號。",
@@ -1132,8 +1132,8 @@
     "en": "Choose FFL or FL for the level boundary."
   },
   "nexus_metadata.025": {
-    "zh-TW": "高程必須是數字，例如 0 或 320。",
-    "en": "Elevation must be a number, e.g. 0 or 320."
+    "zh-TW": "高程必須是數字。請輸入 0 或 320 等數值。",
+    "en": "Elevation must be numeric. Enter a number such as 0 or 320."
   },
   "nexus_metadata.026": {
     "zh-TW": "沒有選取高程框。請選取封閉曲線後按 Enter。",
@@ -1152,16 +1152,16 @@
     "en": "No Space Boundaries are selected. Select closed curves, then run the command again."
   },
   "nexus_metadata.030": {
-    "zh-TW": "同一個 space_id 出現在多條 boundary，已停止，不靜默換號。",
-    "en": "The same space_id appears on multiple boundaries. Operation stopped; IDs were not reassigned automatically."
+    "zh-TW": "同一個 space_id 出現在多條 boundary。請檢查重複的空間邊界後重新登記。",
+    "en": "The same space_id appears on multiple boundaries. Check for duplicate space boundaries and register again."
   },
   "nexus_metadata.031": {
     "zh-TW": "平面重疊但樓層不同（已允許）：%s。同樓層請對到同一個樓層框。",
     "en": "Plan overlap on different levels is allowed: %s. For the same level, use the same level boundary."
   },
   "nexus_metadata.032": {
-    "zh-TW": "有 %s 條無效曲線（未封閉或頂點不足）。",
-    "en": "%s curves are invalid (open or too few vertices)."
+    "zh-TW": "有 %s 條無效曲線（未封閉或頂點不足）。請修正曲線與資料後重新登記。",
+    "en": "%s curves are invalid (open or too few vertices). Correct the curves and their data and register again."
   },
   "nexus_metadata.033": {
     "zh-TW": "高程框類型",
@@ -1200,12 +1200,12 @@
     "en": "Space-name entry cancelled."
   },
   "nexus_metadata.042": {
-    "zh-TW": "有 %s 條無效曲線（未封閉、頂點不足、或缺名稱／樓層）。",
-    "en": "%s curves are invalid (open, too few vertices, or missing a name or level)."
+    "zh-TW": "有 %s 條無效曲線（未封閉、頂點不足、或缺名稱／樓層）。請修正曲線與資料後重新登記。",
+    "en": "%s curves are invalid (open, too few vertices, or missing a name or level). Correct the curves and their data and register again."
   },
   "nexus_metadata.043": {
-    "zh-TW": "有 %s 個空間同時對到多個同高程樓層框，已停止。",
-    "en": "%s spaces match multiple level boundaries at the same elevation. Operation stopped."
+    "zh-TW": "有 %s 個空間同時對到多個同高程樓層框。請調整重疊的樓層框後重試。",
+    "en": "%s spaces match multiple level boundaries at the same elevation. Adjust overlapping level boundaries and retry."
   },
   "nexus_metadata.044": {
     "zh-TW": "有 %s 個空間超出高程框或高差過大。請將整圈移入框內，高差保持在 ±%s 內。",
@@ -1460,8 +1460,8 @@
     "en": "Open-project check cancelled."
   },
   "nexus.013": {
-    "zh-TW": "目前不在 Rhino 內，無法讀取專案名稱與文件單位。不修改檔案。",
-    "en": "Rhino is not available, so the project name and document units cannot be read. No files were changed."
+    "zh-TW": "目前不在 Rhino 內，無法讀取專案名稱與文件單位。不修改檔案。請在 Rhino 開啟專案後重試。",
+    "en": "Rhino is not available, so the project name and document units cannot be read. Open the project in Rhino and retry."
   },
   "nexus.014": {
     "zh-TW": "尚未填專案名稱。請用選單 2 從字典同步 Type Layers。",
@@ -1476,16 +1476,16 @@
     "en": "The document unit is %s, not cm. You can continue, but dimension handling is not yet guaranteed to be safe. Switching to cm is recommended."
   },
   "nexus.017": {
-    "zh-TW": "Console 步驟尚未實作：%s",
-    "en": "Console step not implemented yet: %s"
+    "zh-TW": "Console 步驟尚未實作：%s。請回報。",
+    "en": "Console step not implemented yet: %s. Report this issue."
   },
   "nexus.018": {
-    "zh-TW": "未知 schema_version：%s。已停止，不猜測解析。",
-    "en": "Unknown schema_version: %s. Operation stopped; the format will not be guessed."
+    "zh-TW": "未知 schema_version：%s。請用支援此資料的版本開啟。",
+    "en": "Unknown schema_version: %s. Open with a compatible version of LoopFlow."
   },
   "nexus.019": {
-    "zh-TW": "未知 Identity 動作：%s",
-    "en": "Unknown Identity action: %s"
+    "zh-TW": "未知 Identity 動作：%s。請回報。",
+    "en": "Unknown Identity action: %s. Report this issue."
   },
   "nexus.020": {
     "zh-TW": "請先登記高程框（3）與空間框（4）。",
@@ -1584,8 +1584,8 @@
     "en": "Could not clear the stale lock: %s Wait for cloud sync to finish, then publish again."
   },
   "registry.010": {
-    "zh-TW": "無法釋放 lock：%s",
-    "en": "Could not release the lock: %s"
+    "zh-TW": "無法釋放 lock：%s。請確認寫入權限與檔案占用情形。",
+    "en": "Could not release the lock: %s. Check write access and whether the file is in use."
   },
   "registry.011": {
     "zh-TW": "無法建立 lock：%s 請等雲端同步結束後再發布。",
@@ -1616,16 +1616,16 @@
     "en": "The Registry's project name does not match this file. Nothing was published. Check the project name in Nexus menu 2; if it is correct, replace Project_Registry.json with last-good and publish again."
   },
   "registry.018": {
-    "zh-TW": "暫存檔寫入後無法讀回：%s 請確認資料夾可寫入後再發布。",
-    "en": "The temporary file could not be read back: %s Make sure the folder is writable, then publish again."
+    "zh-TW": "暫存檔無法讀回。請確認資料夾可寫入後再發布。",
+    "en": "The temporary file could not be read back. Check folder permissions and publish again."
   },
   "registry.019": {
     "zh-TW": "發布中斷：%s 未發布，請再發布一次。",
     "en": "Publishing was interrupted: %s Nothing was published. Publish again."
   },
   "registry.020": {
-    "zh-TW": "正式 Registry 無法讀取，未發布。%s 請等雲端同步結束再試；仍不行時，用 last-good 取代 Project_Registry.json。",
-    "en": "The primary Registry could not be read. Nothing was published. %s Wait for cloud sync to finish and try again; if it still fails, replace Project_Registry.json with last-good."
+    "zh-TW": "正式 Registry 無法讀取。請等同步結束再試，仍無法讀取時用 last-good 還原 Project_Registry.json。",
+    "en": "The Registry could not be read. Retry after sync finishes and restore Project_Registry.json from last-good if the problem persists."
   },
   "registry.022": {
     "zh-TW": "正式檔與備份都沒有變動，同步結束後再發布即可。",
@@ -1696,8 +1696,8 @@
     "en": "%s[%s] is missing core fields: %s."
   },
   "registry.039": {
-    "zh-TW": "Registry 含未知核心欄：%s。非核心資料只放 extension。",
-    "en": "The Registry contains unknown core fields: %s. Store non-core data under extension only."
+    "zh-TW": "Registry 含未知核心欄（%s）。",
+    "en": "Unknown Registry fields (%s)."
   },
   "registry.040": {
     "zh-TW": "Registry 缺少核心欄：%s。",
@@ -1768,8 +1768,8 @@
     "en": "Duplicate space_id in spaces[]: %s."
   },
   "registry.057": {
-    "zh-TW": "現有的 Registry 檔有問題，未發布。%s 請用 last-good 或雲端歷史版本取代 Project_Registry.json 後再發布；若是新版 LoopFlow 寫的，請改用新版。",
-    "en": "The existing Registry file has a problem. Nothing was published. %s Replace Project_Registry.json with last-good or an earlier cloud version, then publish again. If it was written by a newer LoopFlow, use that version."
+    "zh-TW": "現有的正式 Registry 沒有通過驗證，未發布。請改用寫入此檔的版本，或用 last-good 或雲端歷史版本還原 Project_Registry.json。",
+    "en": "The existing Registry failed validation and was not replaced. Use the version that wrote it or restore Project_Registry.json from last-good or cloud history."
   },
   "registry.058": {
     "zh-TW": "檢核後 Registry 已被更新（revision %s → %s），未發布。請等雲端同步結束，重跑 Nexus 選單 6 後再發布。",
@@ -1828,8 +1828,8 @@
     "en": "The primary file was updated to revision %s, but a later step was interrupted: %s Run Nexus menu 6 to check."
   },
   "registry.072": {
-    "zh-TW": "要發布的資料有問題，未發布。%s 請跑 Nexus 選單 5、選單 6 檢核後再發布。",
-    "en": "The data to publish has a problem. Nothing was published. %s Run Nexus menu 5, then menu 6 Verify, and publish again."
+    "zh-TW": "%s請跑 Nexus 選單 5、選單 6 檢核後再發布。",
+    "en": "%s Run Nexus menu 5, then menu 6 Verify, and publish again."
   },
   "registry.073": {
     "zh-TW": "物件身分有問題，未發布。%s 請跑 Nexus 選單 6，依列出的物件處理後再發布。",
@@ -1867,6 +1867,10 @@
     "zh-TW": "已沿用舊專案「%s」的紀錄。",
     "en": "Continued the record of the old project \"%s\"."
   },
+  "registry.082": {
+    "zh-TW": "%s請回報。",
+    "en": "%s Report this issue."
+  },
   "duplicate_layout.001": {
     "zh-TW": "要複製幾份？",
     "en": "How many copies?"
@@ -1880,20 +1884,20 @@
     "en": "Created %s Layout copies."
   },
   "duplicate_layout.004": {
-    "zh-TW": "來源 Layout 沒有物件。",
-    "en": "The source Layout has no objects."
+    "zh-TW": "來源 Layout 沒有物件。請選取有物件的 Layout。",
+    "en": "The source Layout has no objects. Select a Layout containing objects."
   },
   "duplicate_layout.005": {
-    "zh-TW": "此 Rhino session 不能複製 Layout 頁。",
-    "en": "This Rhino session cannot duplicate Layout pages."
+    "zh-TW": "此 Rhino session 不能複製 Layout 頁。請回報。",
+    "en": "This Rhino session cannot duplicate Layout pages. Report this issue."
   },
   "duplicate_layout.006": {
     "zh-TW": "來源：%s",
     "en": "Source: %s"
   },
   "duplicate_layout.007": {
-    "zh-TW": "找不到 Layout「%s」。",
-    "en": "Layout \"%s\" was not found."
+    "zh-TW": "找不到 Layout「%s」。請重新選取來源頁。",
+    "en": "Layout \"%s\" was not found. Reselect the source page."
   },
   "duplicate_layout.008": {
     "zh-TW": "目前文件沒有 Layout。請先建立至少一頁。",
@@ -1904,32 +1908,32 @@
     "en": "Duplicate Layout cancelled."
   },
   "duplicate_layout.010": {
-    "zh-TW": "來源 Layout 沒有物件：%s。整批未複製。",
-    "en": "Source Layout has no objects: %s. No copies were created."
+    "zh-TW": "來源 Layout 沒有物件：%s。整批未複製。請選取有物件的 Layout。",
+    "en": "Source Layout has no objects: %s. No copies were created. Select a Layout containing objects."
   },
   "duplicate_layout.011": {
-    "zh-TW": "份數須為 %s 到 %s。",
-    "en": "The number of copies must be between %s and %s."
+    "zh-TW": "份數須為 %s 到 %s。請重新輸入份數。",
+    "en": "The number of copies must be between %s and %s. Enter a valid copy count."
   },
   "duplicate_layout.012": {
-    "zh-TW": "無法建立 Layout「%s」。",
-    "en": "Could not create Layout \"%s\"."
+    "zh-TW": "無法建立 Layout「%s」。請確認頁名與物件後重試。",
+    "en": "Could not create Layout \"%s\". Check the page name and objects and retry."
   },
   "duplicate_layout.013": {
-    "zh-TW": "複製「%s」的物件失敗。",
-    "en": "Could not copy objects from \"%s\"."
+    "zh-TW": "複製「%s」的物件失敗。請確認頁名與物件後重試。",
+    "en": "Could not copy objects from \"%s\". Check the page name and objects and retry."
   },
   "duplicate_layout.014": {
-    "zh-TW": "未定義的 Sheet 欄位：%s",
-    "en": "Undefined Sheet field: %s"
+    "zh-TW": "未定義的 Sheet 欄位：%s。請回報。",
+    "en": "Undefined Sheet field: %s. Report this issue."
   },
   "duplicate_layout.015": {
-    "zh-TW": "無法遞增的圖編號：%s",
-    "en": "Drawing number cannot be incremented: %s"
+    "zh-TW": "無法遞增的圖編號：%s。請改用可遞增的數字圖號。",
+    "en": "Drawing number cannot be incremented: %s. Use a drawing number that can be incremented."
   },
   "grab.001": {
-    "zh-TW": "「%s」不是 Grab 可用的標籤，已停止，不寫入。",
-    "en": "\"%s\" is not supported by Grab. Operation stopped; no changes were made."
+    "zh-TW": "「%s」不是 Grab 可用的標籤。請選取支援 Grab 的標籤。",
+    "en": "\"%s\" is not supported by Grab. Select a Tag supported by Grab."
   },
   "grab.002": {
     "zh-TW": "選取要綁定的 Tag（Esc 取消）",
@@ -1944,8 +1948,8 @@
     "en": "Select the source furniture Block (Esc to cancel)"
   },
   "grab.005": {
-    "zh-TW": "「%s」是純手動標籤，不接受 Grab 綁定。",
-    "en": "\"%s\" is a manual-only Tag and cannot be bound with Grab."
+    "zh-TW": "「%s」是純手動標籤，不接受 Grab 綁定。請手動填寫標籤。",
+    "en": "\"%s\" is a manual-only Tag and cannot be bound with Grab. Fill in the Tag manually."
   },
   "grab.006": {
     "zh-TW": "「%s」請用 Laser 綁定，Grab 不寫入。",
@@ -1956,8 +1960,8 @@
     "en": "Use Index to bind \"%s\". Grab made no changes."
   },
   "grab.008": {
-    "zh-TW": "「%s」不綁模型來源，Grab 不寫入。",
-    "en": "\"%s\" does not bind to a model source. Grab made no changes."
+    "zh-TW": "「%s」不綁模型來源，Grab 不寫入。請選取支援 Grab 的標籤。",
+    "en": "\"%s\" does not bind to a model source. Grab made no changes. Select a Tag supported by Grab."
   },
   "grab.009": {
     "zh-TW": "請選 Tag 圖塊。已停止，不寫入。",
@@ -1976,12 +1980,12 @@
     "en": "Furniture Block name bound."
   },
   "grab.013": {
-    "zh-TW": "未知圖塊「%s」，已停止，不寫入。",
-    "en": "Unknown Block \"%s\". Operation stopped; no changes were made."
+    "zh-TW": "未知圖塊「%s」。請選取支援 Grab 的標籤。",
+    "en": "Unknown Block \"%s\". Select a Tag supported by Grab."
   },
   "grab.014": {
-    "zh-TW": "來源對到兩個以上 3D 物件，已停止，不猜測。",
-    "en": "The source matches more than one 3D object. Operation stopped; no match was guessed."
+    "zh-TW": "來源對到兩個以上 3D 物件。請重新選取單一來源。",
+    "en": "The source matches more than one 3D object. Select a single source."
   },
   "grab.015": {
     "zh-TW": "來源物件尚未寫入 UUID。請先跑 Nexus 寫入模型 Metadata。",
@@ -1996,20 +2000,20 @@
     "en": "Grab cancelled."
   },
   "grab.018": {
-    "zh-TW": "找不到選取的 Tag。",
-    "en": "The selected Tag was not found."
+    "zh-TW": "找不到選取的 Tag。請選取支援 Grab 的標籤。",
+    "en": "The selected Tag was not found. Select a Tag supported by Grab."
   },
   "grab.019": {
     "zh-TW": "（未命名）",
     "en": "(unnamed)"
   },
   "grab.020": {
-    "zh-TW": "家具圖塊名稱格式不正確：%s。應為 FF-01__Chair-1。",
-    "en": "Invalid furniture Block name: %s. Expected format: FF-01__Chair-1."
+    "zh-TW": "家具圖塊名稱格式不正確（%s）。請依 FF-01__Chair-1 格式改名。",
+    "en": "Invalid furniture Block name (%s). Rename it using the FF-01__Chair-1 format."
   },
   "grab.021": {
-    "zh-TW": "結構體不綁定 Tag，Grab 不寫入。",
-    "en": "Structural objects are not bound to Tags. Grab made no changes."
+    "zh-TW": "結構體不綁定 Tag，Grab 不寫入。請改選非結構體的來源。",
+    "en": "Structural objects are not bound to Tags. Grab made no changes. Select a nonstructural source."
   },
   "grab.022": {
     "zh-TW": "無法確認家具屬於目前檔案。請選取出圖檔內的家具圖塊。",
@@ -2024,8 +2028,8 @@
     "en": "Use Grab to bind furniture Tags. Index made no changes."
   },
   "index.003": {
-    "zh-TW": "「%s」不是 Index 可用的標籤，已停止，不寫入。",
-    "en": "\"%s\" is not supported by Index. Operation stopped; no changes were made."
+    "zh-TW": "「%s」不是 Index 可用的標籤。請選取 Index 標籤。",
+    "en": "\"%s\" is not supported by Index. Select an Index Tag."
   },
   "index.004": {
     "zh-TW": "（未命名 View）",
@@ -2056,20 +2060,20 @@
     "en": "Use Grab to bind \"%s\". Index made no changes."
   },
   "index.011": {
-    "zh-TW": "「%s」是純手動標籤，不接受 Index 綁定。",
-    "en": "\"%s\" is a manual-only Tag and cannot be bound with Index."
+    "zh-TW": "「%s」是純手動標籤，不接受 Index 綁定。請手動填寫標籤。",
+    "en": "\"%s\" is a manual-only Tag and cannot be bound with Index. Fill in the Tag manually."
   },
   "index.012": {
-    "zh-TW": "「%s」不綁目標圖面，Index 不寫入。",
-    "en": "\"%s\" does not bind to a target drawing. Index made no changes."
+    "zh-TW": "「%s」不綁目標圖面，Index 不寫入。請選取 Index 標籤。",
+    "en": "\"%s\" does not bind to a target drawing. Index made no changes. Select an Index Tag."
   },
   "index.013": {
     "zh-TW": "這個 Detail 對不到已登記 View。請先執行 Anchor Frame。",
     "en": "This Detail does not match a registered View. Run Anchor Frame first."
   },
   "index.014": {
-    "zh-TW": "這個 Detail 對到兩個以上已登記 View，已停止，不猜測。",
-    "en": "This Detail matches more than one registered View. Operation stopped; no match was guessed."
+    "zh-TW": "這個 Detail 對到兩個以上已登記 View。請選取只對應一個 View 的 Detail。",
+    "en": "This Detail matches more than one registered View. Select a Detail with a single matching View."
   },
   "index.015": {
     "zh-TW": "目標 View 沒有合法的 lf_view_id。請先執行 Anchor Frame。",
@@ -2084,8 +2088,8 @@
     "en": "Index cancelled."
   },
   "index.018": {
-    "zh-TW": "沒有 Detail View 可綁定。",
-    "en": "No Detail View to bind."
+    "zh-TW": "沒有 Detail View 可綁定。請先在 Layout 建立 Detail。",
+    "en": "No Detail View to bind. Create a Detail on the Layout first."
   },
   "other.001": {
     "zh-TW": "attr_Lock_不更新>寫入x或X",
@@ -2104,12 +2108,12 @@
     "en": "Loaded %s Tag templates."
   },
   "other.005": {
-    "zh-TW": "找不到 Tag template manifest：%s",
-    "en": "Tag template manifest not found: %s"
+    "zh-TW": "找不到 Tag template manifest：%s。請回報。",
+    "en": "Tag template manifest not found: %s. Report this issue."
   },
   "other.006": {
-    "zh-TW": "未知 schema_id：%s。應為 %s。已停止，不猜測解析。",
-    "en": "Unknown schema_id: %s. Expected %s. Operation stopped; the format will not be guessed."
+    "zh-TW": "未知 schema_id：%s。應為 %s。請用支援此資料的版本開啟。",
+    "en": "Unknown schema_id: %s. Expected %s. Open with a compatible version of LoopFlow."
   },
   "other.007": {
     "zh-TW": "微軟正黑體",
@@ -2132,36 +2136,36 @@
     "en": "The first worksheet path was not found."
   },
   "other.012": {
-    "zh-TW": "xlsx 缺少標題列或欄名列。",
-    "en": "The .xlsx file is missing a title row or column-name row."
+    "zh-TW": "xlsx 缺少標題列或欄名列。請依範本修正字典後重新載入。",
+    "en": "The .xlsx file is missing a title row or column-name row. Correct the Dictionary using the template and reload it."
   },
   "other.013": {
     "zh-TW": "一般",
     "en": "General"
   },
   "other.014": {
-    "zh-TW": "輸出目錄不存在，不建立。",
-    "en": "The output folder does not exist and will not be created."
+    "zh-TW": "輸出目錄不存在，不建立。請先建立輸出資料夾。",
+    "en": "The output folder does not exist and will not be created. Create the output folder first."
   },
   "other.015": {
-    "zh-TW": "找不到 Dictionary 檔案 %s。不建立檔案。",
-    "en": "Dictionary file %s was not found. No file was created."
+    "zh-TW": "找不到 Dictionary 檔案 %s。不建立檔案。請確認檔案位置與內容後重試。",
+    "en": "Dictionary file %s was not found. No file was created. Check the file location and contents and retry."
   },
   "other.016": {
-    "zh-TW": "無法讀取 xlsx：%s",
-    "en": "Could not read the .xlsx file: %s"
+    "zh-TW": "無法讀取 xlsx：%s。請確認檔案位置與內容後重試。",
+    "en": "Could not read the .xlsx file: %s. Check the file location and contents and retry."
   },
   "other.017": {
-    "zh-TW": "無法寫入 xlsx：%s",
-    "en": "Could not write the .xlsx file: %s"
+    "zh-TW": "無法寫入 xlsx：%s。請確認寫入權限與檔案占用情形。",
+    "en": "Could not write the .xlsx file: %s. Check write access and whether the file is in use."
   },
   "laser.001": {
     "zh-TW": "家具 Tag 請用 Grab 綁定，Laser 不寫入。",
     "en": "Use Grab to bind furniture Tags. Laser made no changes."
   },
   "laser.002": {
-    "zh-TW": "「%s」不是 Laser 可用的標籤，已停止，不寫入。",
-    "en": "\"%s\" is not supported by Laser. Operation stopped; no changes were made."
+    "zh-TW": "「%s」不是 Laser 可用的標籤。請選取支援 Laser 的標籤。",
+    "en": "\"%s\" is not supported by Laser. Select a Tag supported by Laser."
   },
   "laser.003": {
     "zh-TW": "選取要綁定的 Laser Tag（Esc 取消）",
@@ -2180,16 +2184,16 @@
     "en": "Use Grab to bind \"%s\". Laser made no changes."
   },
   "laser.007": {
-    "zh-TW": "「%s」是純手動標籤，不接受 Laser 綁定。",
-    "en": "\"%s\" is a manual-only Tag and cannot be bound with Laser."
+    "zh-TW": "「%s」是純手動標籤，不接受 Laser 綁定。請手動填寫標籤。",
+    "en": "\"%s\" is a manual-only Tag and cannot be bound with Laser. Fill in the Tag manually."
   },
   "laser.008": {
     "zh-TW": "「%s」請用 Index 綁定，Laser 不寫入。",
     "en": "Use Index to bind \"%s\". Laser made no changes."
   },
   "laser.009": {
-    "zh-TW": "「%s」不綁模型來源，Laser 不寫入。",
-    "en": "\"%s\" does not bind to a model source. Laser made no changes."
+    "zh-TW": "「%s」不綁模型來源，Laser 不寫入。請選取支援 Laser 的標籤。",
+    "en": "\"%s\" does not bind to a model source. Laser made no changes. Select a Tag supported by Laser."
   },
   "laser.010": {
     "zh-TW": "已取消 Laser。",
@@ -2204,24 +2208,24 @@
     "en": "The View frame has no valid fixed transform. Run Anchor Frame again."
   },
   "laser.013": {
-    "zh-TW": "射線沒有打到帶 UUID 的 3D 物件。",
-    "en": "The ray did not hit a 3D object with a UUID."
+    "zh-TW": "射線沒有打到帶 UUID 的 3D 物件。請對準已寫入身分的模型物件再試。",
+    "en": "The ray did not hit a 3D object with a UUID. Aim at a model object with an assigned ID and retry."
   },
   "laser.014": {
-    "zh-TW": "射線命中沒有物件 ID，已停止，不寫入。",
-    "en": "The object hit by the ray has no object ID. Operation stopped; no changes were made."
+    "zh-TW": "射線命中沒有物件 ID。請對準已寫入身分的模型物件再試。",
+    "en": "The object hit by the ray has no object ID. Aim at a model object with an assigned ID and retry."
   },
   "laser.015": {
-    "zh-TW": "這一點落在 %s 個重疊的 View 框內，已停止，不猜測。",
-    "en": "This point is inside %s overlapping View frames. Operation stopped; no View was guessed."
+    "zh-TW": "這一點落在 %s 個重疊的 View 框內。請改點 View 框不重疊的位置。",
+    "en": "This point is inside %s overlapping View frames. Pick a point outside the overlap."
   },
   "laser.016": {
     "zh-TW": "已畫出射線。沒打到帶 UUID 的 3D 物件。請到 3D 視窗查看。",
     "en": "Ray drawn. It did not hit a 3D object with a UUID. Check the 3D viewport."
   },
   "laser.017": {
-    "zh-TW": "結構體不綁定 Tag，Laser 不寫入。",
-    "en": "Structural objects are not bound to Tags. Laser made no changes."
+    "zh-TW": "結構體不綁定 Tag，Laser 不寫入。請改選非結構體的來源。",
+    "en": "Structural objects are not bound to Tags. Laser made no changes. Select a nonstructural source."
   },
   "laser.018": {
     "zh-TW": "多張平面圖重疊，請選要用的 Anchor Frame",
@@ -2264,12 +2268,12 @@
     "en": "No Layout pages to write. Make sure each page has exactly one registered title block."
   },
   "layout_id.009": {
-    "zh-TW": "沒有可寫入的 Layout 頁。",
-    "en": "No Layout pages to write."
+    "zh-TW": "沒有可寫入的 Layout 頁。請檢查圖框與頁名後重跑 Layout ID。",
+    "en": "No Layout pages to write. Check the title frames and page names and rerun Layout ID."
   },
   "layout_id.010": {
-    "zh-TW": "這份檔案沒有可編號的 Layout 頁。",
-    "en": "This file has no Layout pages that can be numbered."
+    "zh-TW": "這份檔案沒有可編號的 Layout 頁。請檢查圖框與頁名後重跑 Layout ID。",
+    "en": "This file has no Layout pages that can be numbered. Check the title frames and page names and rerun Layout ID."
   },
   "layout_id.011": {
     "zh-TW": "系列起點",
@@ -2316,8 +2320,8 @@
     "en": "Skipped: %s"
   },
   "layout_id.022": {
-    "zh-TW": "這份檔案沒有 Layout 分頁，已停止，不寫入。",
-    "en": "This file has no Layout tabs. Operation stopped; no changes were made."
+    "zh-TW": "這份檔案沒有 Layout 分頁。請先建立 Layout 頁。",
+    "en": "This file has no Layout tabs. Create a Layout page first."
   },
   "layout_id.023": {
     "zh-TW": "已取消 Layout ID，未寫入。",
@@ -2336,8 +2340,8 @@
     "en": "Invalid manual-page format. Use //DrawingType__DrawingNumber__DrawingName."
   },
   "layout_id.027": {
-    "zh-TW": "這些頁的頁名沒有改成新圖號：%s。",
-    "en": "These page names were not changed to the new drawing number: %s."
+    "zh-TW": "這些頁的頁名沒有改成新圖號：%s。請檢查頁名是否重複後重跑 Layout ID。",
+    "en": "These page names were not changed to the new drawing number: %s. Check for duplicate page names and rerun Layout ID."
   },
   "layout_id.028": {
     "zh-TW": "圖號重複：%s（要修改請按取消返回）",
@@ -2360,28 +2364,28 @@
     "en": "Select exactly one Text Dot, or one block with the section name. Operation stopped; no changes were made."
   },
   "anchor_frame.005": {
-    "zh-TW": "Text Dot 沒有文字，已停止，不寫入。",
-    "en": "The Text Dot is blank. Operation stopped; no changes were made."
+    "zh-TW": "Text Dot 沒有文字。請輸入剖面名稱。",
+    "en": "The Text Dot is blank. Enter the section name."
   },
   "anchor_frame.006": {
     "zh-TW": "選到了多個既有框。請只選一個框再試。",
     "en": "Multiple frames selected. Select only one frame and try again."
   },
   "anchor_frame.007": {
-    "zh-TW": "沒有可用的剖面幾何，已停止，不寫入。",
-    "en": "No usable section geometry was found. Operation stopped; no changes were made."
+    "zh-TW": "沒有可用的剖面幾何。請重新選取剖面物件與文字點。",
+    "en": "No usable section geometry was found. Reselect the section geometry and Text Dot."
   },
   "anchor_frame.008": {
-    "zh-TW": "無法計算剖面範圍，已停止，不寫入。",
-    "en": "The section bounds could not be calculated. Operation stopped; no changes were made."
+    "zh-TW": "無法計算剖面範圍。請重新選取剖面物件與文字點。",
+    "en": "The section bounds could not be calculated. Reselect the section geometry and Text Dot."
   },
   "anchor_frame.009": {
-    "zh-TW": "找不到與 Clipping Plane 相交的 3D 模型，無法寫入固定 transform。",
-    "en": "No 3D model geometry intersects the Clipping Plane, so the fixed transform could not be written."
+    "zh-TW": "找不到與 Clipping Plane 相交的 3D 模型。請確認剖切位置再試。",
+    "en": "No 3D model intersects the Clipping Plane. Check the section position and retry."
   },
   "anchor_frame.010": {
-    "zh-TW": "計算出的 View transform 不合法，已停止，不寫入。",
-    "en": "The calculated View transform is invalid. Operation stopped; no changes were made."
+    "zh-TW": "計算出的 View transform 不合法。請回報。",
+    "en": "The calculated View transform is invalid. Report this issue."
   },
   "anchor_frame.011": {
     "zh-TW": "找不到符合「%s」的剖切面。請核對名稱後重跑 Anchor Frame。",
@@ -2452,8 +2456,8 @@
     "en": "Skipped \"%s\" because the frame could belong to drawing A or B. Run Anchor Frame on the intended drawing."
   },
   "data_viewer.001": {
-    "zh-TW": "找不到物件。",
-    "en": "Object not found."
+    "zh-TW": "找不到物件。請重新選取物件。",
+    "en": "Object not found. Select the object again."
   },
   "data_viewer.002": {
     "zh-TW": "已結束檢視。",
@@ -2488,12 +2492,12 @@
     "en": "Project: %s"
   },
   "data_viewer.010": {
-    "zh-TW": "專案 schema 不完整：schema_id=%s，schema_version=%s。已停止，不猜測解析。",
-    "en": "The project schema is incomplete: schema_id=%s, schema_version=%s. Operation stopped; the format will not be guessed."
+    "zh-TW": "專案 schema 不完整：schema_id=%s，schema_version=%s。請用支援此資料的版本開啟。",
+    "en": "The project schema is incomplete: schema_id=%s, schema_version=%s. Open with a compatible version of LoopFlow."
   },
   "data_viewer.011": {
-    "zh-TW": "未知 schema_id：%s。專案設定應為 %s。已停止，不猜測解析。",
-    "en": "Unknown schema_id: %s. Expected %s in the project settings. Operation stopped; the format will not be guessed."
+    "zh-TW": "未知 schema_id：%s。專案設定應為 %s。請用支援此資料的版本開啟。",
+    "en": "Unknown schema_id: %s. Expected %s in the project settings. Open with a compatible version of LoopFlow."
   },
   "data_viewer.012": {
     "zh-TW": "圖塊：%s",
@@ -2520,8 +2524,8 @@
     "en": "Legacy fields (not part of 2.0): %s"
   },
   "data_viewer.018": {
-    "zh-TW": "未知 schema_version：%s 的 %s。已停止，不猜測解析。",
-    "en": "Unknown schema_version: %s for %s. Operation stopped; the format will not be guessed."
+    "zh-TW": "未知 schema_version：%s 的 %s。請用支援此資料的版本開啟。",
+    "en": "Unknown schema_version: %s for %s. Open with a compatible version of LoopFlow."
   },
   "data_viewer.019": {
     "zh-TW": "來源：物件名稱（舊檔相容）",
@@ -2576,36 +2580,36 @@
     "en": "JSON loaded."
   },
   "foundation.002": {
-    "zh-TW": "輸出目錄不存在，不建立正式檔。",
-    "en": "The output folder does not exist, so the final file was not created."
+    "zh-TW": "輸出目錄不存在，不建立正式檔。請先建立輸出資料夾。",
+    "en": "The output folder does not exist, so the final file was not created. Create the output folder first."
   },
   "foundation.003": {
     "zh-TW": "已寫入 %s",
     "en": "Wrote %s."
   },
   "foundation.004": {
-    "zh-TW": "JSON 根物件必須是 object。",
-    "en": "The JSON root must be an object."
+    "zh-TW": "JSON 根物件必須是 object。請從備份還原檔案。",
+    "en": "The JSON root must be an object. Restore the file from a backup."
   },
   "foundation.005": {
-    "zh-TW": "找不到要複製的檔案。",
-    "en": "The file to copy was not found."
+    "zh-TW": "找不到要複製的檔案。請確認檔案位置與內容後重試。",
+    "en": "The file to copy was not found. Check the file location and contents and retry."
   },
   "foundation.006": {
-    "zh-TW": "找不到 JSON：%s",
-    "en": "JSON file not found: %s"
+    "zh-TW": "找不到 JSON：%s。請確認檔案位置與內容後重試。",
+    "en": "JSON file not found: %s. Check the file location and contents and retry."
   },
   "foundation.007": {
-    "zh-TW": "無法寫入檔案：%s",
-    "en": "Could not write the file: %s"
+    "zh-TW": "無法寫入檔案：%s。請確認寫入權限與檔案占用情形。",
+    "en": "Could not write the file: %s. Check write access and whether the file is in use."
   },
   "foundation.008": {
-    "zh-TW": "無法讀取 JSON：%s",
-    "en": "Could not read the JSON file: %s"
+    "zh-TW": "無法讀取 JSON：%s。請確認檔案位置與內容後重試。",
+    "en": "Could not read the JSON file: %s. Check the file location and contents and retry."
   },
   "foundation.009": {
-    "zh-TW": "無法讀取來源：%s",
-    "en": "Could not read the source: %s"
+    "zh-TW": "無法讀取來源：%s。請確認檔案位置與內容後重試。",
+    "en": "Could not read the source: %s. Check the file location and contents and retry."
   },
   "foundation.010": {
     "zh-TW": "使用內建進階設定",
@@ -2628,28 +2632,28 @@
     "en": "Using the specified log path."
   },
   "foundation.015": {
-    "zh-TW": "寫入 log 失敗：%s",
-    "en": "Could not write the log: %s"
+    "zh-TW": "寫入 log 失敗：%s。請確認寫入權限與檔案占用情形。",
+    "en": "Could not write the log: %s. Check write access and whether the file is in use."
   },
   "foundation.016": {
     "zh-TW": "未知結果狀態：%s",
     "en": "Unknown result status: %s"
   },
   "foundation.017": {
-    "zh-TW": "未知 schema_id：%s。已停止，不猜測解析。",
-    "en": "Unknown schema_id: %s. Operation stopped; the format will not be guessed."
+    "zh-TW": "未知 schema_id：%s。請用支援此資料的版本開啟。",
+    "en": "Unknown schema_id: %s. Open with a compatible version of LoopFlow."
   },
   "foundation.018": {
-    "zh-TW": "未知 schema_version：%s 的 %s（目前為 %s）。已停止，不猜測解析。",
-    "en": "Unknown schema_version: %s for %s (current: %s). Operation stopped; the format will not be guessed."
+    "zh-TW": "未知 schema_version：%s 的 %s（目前為 %s）。請用支援此資料的版本開啟。",
+    "en": "Unknown schema_version: %s for %s (current: %s). Open with a compatible version of LoopFlow."
   },
   "foundation.019": {
-    "zh-TW": "暫存檔讀回後內容不符，未替換 %s。",
-    "en": "The temporary file did not read back correctly, so %s was not replaced."
+    "zh-TW": "暫存檔讀回後內容不符，未替換 %s。請回報。",
+    "en": "The temporary file did not read back correctly, so %s was not replaced. Report this issue."
   },
   "paths.001": {
-    "zh-TW": "目前不在 Rhino 內，無法取得 .3dm 位置。不修改檔案。",
-    "en": "Rhino is not available, so the .3dm location cannot be determined. No files were changed."
+    "zh-TW": "目前不在 Rhino 內，無法取得 .3dm 位置。不修改檔案。請在 Rhino 開啟專案後重試。",
+    "en": "Rhino is not available, so the .3dm location cannot be determined. Open the project in Rhino and retry."
   },
   "paths.002": {
     "zh-TW": "請先把這份檔案存成 .3dm。工作資料夾就是 .3dm 所在的資料夾；尚未存檔就沒有資料夾，無法建立設定、字典位置與 %s。",
@@ -2672,16 +2676,16 @@
     "en": "Registry path resolved"
   },
   "paths.007": {
-    "zh-TW": "Dictionary 檔名不能空白。",
-    "en": "The Dictionary filename cannot be blank."
+    "zh-TW": "Dictionary 檔名不能空白。請在 Nexus 選單 2 選取與 .3dm 同層的正式字典。",
+    "en": "The Dictionary filename cannot be blank. Use Nexus menu 2 to select the project Dictionary beside the .3dm."
   },
   "paths.008": {
     "zh-TW": "字典檔名含無效字元。請重新命名後再選取。",
     "en": "The Dictionary filename contains invalid characters. Rename the file and select it again."
   },
   "paths.009": {
-    "zh-TW": "不能把匯出檔當正式 Dictionary。",
-    "en": "An export file cannot be used as the project Dictionary."
+    "zh-TW": "不能把匯出檔當正式 Dictionary。請在 Nexus 選單 2 選取與 .3dm 同層的正式字典。",
+    "en": "An export file cannot be used as the project Dictionary. Use Nexus menu 2 to select the project Dictionary beside the .3dm."
   },
   "paths.010": {
     "zh-TW": "已解析 %s 資料夾",
@@ -2700,16 +2704,16 @@
     "en": "Enter a filename only. The full path cannot be resolved until the .3dm folder is known."
   },
   "paths.014": {
-    "zh-TW": "Dictionary 須和 .3dm 同一層，不能放在子資料夾。",
-    "en": "The Dictionary must be in the same folder as the .3dm, not a subfolder."
+    "zh-TW": "Dictionary 須和 .3dm 同一層，不能放在子資料夾。請在 Nexus 選單 2 選取與 .3dm 同層的正式字典。",
+    "en": "The Dictionary must be in the same folder as the .3dm, not a subfolder. Use Nexus menu 2 to select the project Dictionary beside the .3dm."
   },
   "paths.015": {
     "zh-TW": "請只輸入檔名，不可含資料夾路徑。",
     "en": "Enter a filename only, without a folder path."
   },
   "paths.016": {
-    "zh-TW": "Dictionary 必須是 .xlsx 檔。",
-    "en": "The Dictionary must be an .xlsx file."
+    "zh-TW": "Dictionary 必須是 .xlsx 檔。請在 Nexus 選單 2 選取與 .3dm 同層的正式字典。",
+    "en": "The Dictionary must be an .xlsx file. Use Nexus menu 2 to select the project Dictionary beside the .3dm."
   },
   "paths.017": {
     "zh-TW": "字典位置不符（%s）。請改選 %s 裡的字典。",
@@ -2728,12 +2732,12 @@
     "en": "No project settings file exists yet."
   },
   "project_config.004": {
-    "zh-TW": "%s 內容不是設定物件。已停止，不猜測內容。",
-    "en": "%s does not contain a settings object. Operation stopped; the contents will not be guessed."
+    "zh-TW": "%s 內容不是設定物件。請從備份還原檔案。",
+    "en": "%s does not contain a settings object. Restore the file from a backup."
   },
   "project_config.005": {
-    "zh-TW": "%s 無法解析：%s。已停止，不猜測內容。",
-    "en": "Could not parse %s: %s. Operation stopped; the contents will not be guessed."
+    "zh-TW": "%s 無法解析：%s。請從備份還原檔案。",
+    "en": "Could not parse %s: %s. Restore the file from a backup."
   },
   "project_config.006": {
     "zh-TW": "無法寫入 %s：%s 設定沒有變動，請等雲端同步結束後再試。",
@@ -2744,16 +2748,16 @@
     "en": "Connected to the Rhino document. The live adapter has not yet been tested in Rhino."
   },
   "rhino.002": {
-    "zh-TW": "沒有作用中的 Rhino 文件",
-    "en": "No active Rhino document"
+    "zh-TW": "沒有作用中的 Rhino 文件。請在 Rhino 開啟專案後重試。",
+    "en": "No active Rhino document. Open the project in Rhino and retry."
   },
   "rhino.003": {
     "zh-TW": "已連接 Rhino 文件。",
     "en": "Connected to the Rhino document."
   },
   "rhino.004": {
-    "zh-TW": "無法載入 Rhino",
-    "en": "Could not load Rhino"
+    "zh-TW": "無法載入 Rhino。請在 Rhino 開啟專案後重試。",
+    "en": "Could not load Rhino. Open the project in Rhino and retry."
   },
   "rhino.005": {
     "zh-TW": "無法建立目錄文字",
@@ -2764,8 +2768,8 @@
     "en": "A closed boundary needs at least 3 points"
   },
   "rhino.007": {
-    "zh-TW": "目前不在 Rhino 內：%s",
-    "en": "Rhino is not available: %s"
+    "zh-TW": "目前不在 Rhino 內：%s。請在 Rhino 開啟專案後重試。",
+    "en": "Rhino is not available: %s. Open the project in Rhino and retry."
   },
   "rhino.008": {
     "zh-TW": "未知圖層：%s",
@@ -2780,12 +2784,12 @@
     "en": "Rhino view state restored"
   },
   "rhino.011": {
-    "zh-TW": "指令未回傳 Result，已還原 Rhino 狀態。",
-    "en": "The command returned no Result. Rhino state was restored."
+    "zh-TW": "指令未回傳 Result，已還原 Rhino 狀態。請回報。",
+    "en": "The command returned no Result. Rhino state was restored. Report this issue."
   },
   "rhino.012": {
-    "zh-TW": "還原時找不到 %s 個快照物件，其餘狀態已寫回。",
-    "en": "%s objects from the snapshot could not be found during restore. All other state was restored."
+    "zh-TW": "還原時找不到 %s 個快照物件，其餘狀態已寫回。請回報。",
+    "en": "%s objects from the snapshot could not be found during restore. All other state was restored. Report this issue."
   },
   "rhino.013": {
     "zh-TW": "無法記錄 Rhino 狀態（%s）。請回報。",
@@ -2864,8 +2868,8 @@
     "en": "Run Grab on a Layout."
   },
   "prompts.018": {
-    "zh-TW": "點擊位置不在任何 Detail 內。",
-    "en": "The click point is not inside any Detail."
+    "zh-TW": "點擊位置不在任何 Detail 內。請在目標 Detail 內點一下。",
+    "en": "The click point is not inside any Detail. Click inside the target Detail."
   },
   "prompts.019": {
     "zh-TW": "請在 Layout 執行 Laser。",
@@ -2876,8 +2880,8 @@
     "en": "Close"
   },
   "prompts.021": {
-    "zh-TW": "距離不可小於 %s。",
-    "en": "Distance cannot be less than %s."
+    "zh-TW": "距離不可小於 %s。請重新輸入距離。",
+    "en": "Distance cannot be less than %s. Enter a valid distance."
   },
   "prompts.022": {
     "zh-TW": "請先選一個 Detail。",
@@ -2892,8 +2896,8 @@
     "en": "Page name"
   },
   "runners.001": {
-    "zh-TW": "這是 2.0 測試入口「%s」，功能尚未實作（%s）。",
-    "en": "This is the 2.0 test entry point \"%s\"; the feature is not implemented yet (%s)."
+    "zh-TW": "這是 2.0 測試入口「%s」，功能尚未實作（%s）。請回報。",
+    "en": "This is the 2.0 test entry point \"%s\"; the feature is not implemented yet (%s). Report this issue."
   },
   "runners.002": {
     "zh-TW": "待排程",

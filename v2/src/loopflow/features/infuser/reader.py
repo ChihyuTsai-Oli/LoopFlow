@@ -33,19 +33,19 @@ def _from_file(path: Path, source: str, command_id: str, project_id: Optional[st
     if not loaded.ok:
         return results.failed(
             "read_registry",
-            t("infuser.038") % loaded.message,
+            t("infuser.038"),
             command_id=command_id,
-            details={"filename": path.name, "source": source},
+            details={"filename": path.name, "source": source, "diagnostic": loaded.message},
         )
     payload = loaded.details["payload"]
     checked = validate_payload(payload)
     if not checked.ok:
         return results.blocked(
             "validate_registry",
-            t("infuser.039") % checked.message,
+            t("infuser.039"),
             checked.blocking or ("invalid_registry",),
             command_id=command_id,
-            details={"filename": path.name, "source": source},
+            details={"filename": path.name, "source": source, "diagnostic": checked.message},
         )
     found = str(payload.get("project_id") or "")
     if project_id is not None and found != project_id:
