@@ -1019,6 +1019,14 @@
     "zh-TW": "綁定的目標頁已不在，未更新。請重新用 Index 綁定。",
     "en": "The bound target page no longer exists; nothing was updated. Rebind with Index."
   },
+  "infuser.044": {
+    "zh-TW": "目標頁的圖號已過期（插頁、刪頁或改了起點號碼），Index 未更新。請先跑 Layout ID。",
+    "en": "The target page's drawing number is out of date (pages inserted, deleted, or the start number changed); Index Tags were not updated. Run Layout ID first."
+  },
+  "infuser.045": {
+    "zh-TW": "目標頁過期",
+    "en": "Target page out of date"
+  },
   "nexus_metadata.001": {
     "zh-TW": "Identity Verify 通過。Space／高程尚未資料化，不可發布。",
     "en": "Identity verification passed. Space and elevation data are not ready, so publishing is unavailable."

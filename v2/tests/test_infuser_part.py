@@ -404,6 +404,26 @@ class InjectTests(unittest.TestCase):
         self.assertIn("Layout ID", result.message)
         self.assertNotEqual(session.get_object_user_text("tag", SHEET_REF_KEY), "101.01")
 
+    def test_inserted_page_makes_index_stale_but_height_still_updates(self):
+        """fc-18：插頁後直接跑 Infuser，Index 圖號不更新、標過期並提示 Layout ID；高程照常更新。"""
+        session = _session()
+        session.set_layout_pages([PAGE, "新插頁", OTHER])
+        _add_target_frame(session)
+        _add_block(
+            session,
+            "index",
+            "TAG_SECTION_DETAIL",
+            user_text={TARGET_SHEET_ID_KEY: TARGET_SHEET_ID, SHEET_REF_KEY: "舊值"},
+        )
+        _add_block(session, "height", "TAG_HEIGHT_GRAB", user_text={SOURCE_OBJECT_ID_KEY: OBJECT_ID})
+        result = _run(session)
+        self.assertTrue(result.ok, result.message)
+        self.assertIn("stale_sheet", result.warnings)
+        self.assertIn("Layout ID", result.message)
+        self.assertNotEqual(session.get_object_user_text("index", SHEET_REF_KEY), "101.01")
+        self.assertEqual(session.get_object_user_text("index", TARGET_SHEET_ID_KEY), TARGET_SHEET_ID)
+        self.assertEqual(session.get_object_user_text("height", TYPE_DISPLAY_NAME_KEY), "Paint")
+
     def test_index_binding_writes_target_sheet_id(self):
         from loopflow.features.tagger.index import bind_index_view
 

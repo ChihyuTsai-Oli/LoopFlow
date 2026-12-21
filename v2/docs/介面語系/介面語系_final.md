@@ -319,6 +319,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.041` | Registry 的專案名稱（%s）與目前專案（%s）不符，未更新 Tag。請用 Nexus 選單 2 確認專案名稱，或用 last-good 取代 Project_Registry.json。 | The Registry's project name (%s) does not match the current project (%s); no Tags were updated. Check the project name in Nexus menu 2, or replace Project_Registry.json with last-good. |
 | `infuser.042` | 有兩頁的圖框編號相同（常見於直接複製頁面），未更新 Index。請先跑 Layout ID。 | Two pages share the same title-block ID (usually from copying a page); Index Tags were not updated. Run Layout ID first. |
 | `infuser.043` | 綁定的目標頁已不在，未更新。請重新用 Index 綁定。 | The bound target page no longer exists; nothing was updated. Rebind with Index. |
+| `infuser.044` | 目標頁的圖號已過期（插頁、刪頁或改了起點號碼），Index 未更新。請先跑 Layout ID。 | The target page's drawing number is out of date (pages inserted, deleted, or the start number changed); Index Tags were not updated. Run Layout ID first. |
+| `infuser.045` | 目標頁過期 | Target page out of date |
 
 ## Nexus 寫入／檢核 Metadata
 

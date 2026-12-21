@@ -55,6 +55,7 @@ from loopflow.features.tagger.keys import (
 )
 from loopflow.features.view.keys import SCHEMA_ID_KEY, VIEW_ID_KEY, VIEW_SCHEMA_ID
 from loopflow.features.tagger.keys import LAST_SYNCED_PROJECT_KEY
+from loopflow.features.tagger.keys import TARGET_SHEET_ID_KEY as TARGET_SHEET_ID_KEY_
 from loopflow.platform.rhino.memory import MemorySession
 
 from test_infuser_part import (
@@ -284,6 +285,24 @@ class HealthTests(unittest.TestCase):
         self.assertTrue(run_infuser_part(session, catalog=_catalog(), registry=_payload()).ok)
         self.assertEqual(session.get_object_user_text("tag", LAST_SYNCED_PROJECT_KEY), PROJECT_ID)
         self.assertEqual(_run(session).details["counts"]["healthy"], 1)
+
+    def test_inserted_page_index_is_not_healthy(self):
+        """fc-18：插頁後直接跑 TAG-O，不會顯示正常。"""
+        from test_infuser_part import TARGET_SHEET_ID as TARGET
+        from test_infuser_part import _add_target_frame
+
+        session = _session()
+        _add_target_frame(session)
+        _add_block(
+            session,
+            "index",
+            "TAG_SECTION_DETAIL",
+            user_text={TARGET_SHEET_ID_KEY_: TARGET, SHEET_CODE_KEY: "IN", SHEET_REF_KEY: "101.01"},
+        )
+        _stamp(session, "index")
+        self.assertEqual(_run(session).details["counts"]["healthy"], 1)
+        session.set_layout_pages([PAGE, "新插頁", OTHER])
+        self.assertEqual(_run(session).details["counts"]["stale"], 1)
 
     def test_rebind_is_stale_until_infused(self):
         """fc-08：高程 000 改綁到 320 後，未灌入前 TAG-O 顯示過期；灌入後為 320 且正常。"""

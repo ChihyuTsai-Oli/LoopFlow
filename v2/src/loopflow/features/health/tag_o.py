@@ -284,6 +284,8 @@ def _classify_index_tag(
             return STATUS_UNBOUND
         if reason in ("ambiguous_sheet", "duplicate_sheet"):
             return STATUS_AMBIGUOUS
+        if reason == "sheet_stale":
+            return STATUS_STALE
         return STATUS_MISSING_TARGET
     fields = (resolved.details or {}).get("fields") or {}
     for key in infuser_keys.INDEX_RENDER_KEYS:

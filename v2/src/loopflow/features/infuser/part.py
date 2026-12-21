@@ -12,6 +12,7 @@ from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 from loopflow.features.health.appearance import (
     MODE_BROKEN,
     MODE_CLEAR,
+    MODE_STALE,
     apply_queued_appearances,
     is_broken,
     queue_appearance,
@@ -538,7 +539,33 @@ def _resolve_by_sheet_id(
     )
 
 
+def _stale_sheets(session: RhinoSession, catalog: TagTemplateSet, cache: Dict[str, object]) -> set:
+    """本次執行只算一次：目前過期的 sheet_id（頁序或應有圖號不符）。"""
+    stale = cache.get("stale_sheets")
+    if stale is None:
+        from loopflow.features.sheet.metadata import stale_sheet_ids
+
+        stale = set(stale_sheet_ids(session, catalog))
+        cache["stale_sheets"] = stale
+    return stale
+
+
 def _resolve_index_sheet(
+    session: RhinoSession,
+    catalog: TagTemplateSet,
+    tag_id: str,
+    cache: Dict[str, object],
+    host_page_name: Optional[str] = None,
+) -> results.Result:
+    """Infuser 與 TAG-O 共用：找到目標頁後再核對圖號是否過期（fc-18）。"""
+    resolved = _resolve_index_target(session, catalog, tag_id, cache, host_page_name)
+    sheet_id = (resolved.details or {}).get("sheet_id") if resolved.ok else None
+    if sheet_id and sheet_id in _stale_sheets(session, catalog, cache):
+        return results.blocked(STAGE, t("infuser.044"), ("sheet_stale",), command_id=COMMAND_ID)
+    return resolved
+
+
+def _resolve_index_target(
     session: RhinoSession,
     catalog: TagTemplateSet,
     tag_id: str,
@@ -733,6 +760,7 @@ def infuse_page(
         "missing_target": 0,
         "skipped_broken": 0,
         "missing_registry": 0,
+        "stale_sheet": 0,
     }
     notes: List[str] = []
     objects_fn = getattr(session, "objects_on_layout_page", None)
@@ -906,6 +934,13 @@ def _infuse_tag(
                 if resolved.message not in notes:
                     notes.append(resolved.message)
                 reason = "ambiguous_sheet"
+            if reason == "sheet_stale":
+                # 目標頁圖號過期：不更新圖號，標為過期並提示先跑 Layout ID；綁定保留。
+                notes = cache.setdefault("notes", [])
+                if resolved.message not in notes:
+                    notes.append(resolved.message)
+                queue_appearance(cache, tag_id, keys, MODE_STALE)
+                return "stale_sheet"
             if reason == "missing_source":
                 _write_fields(
                     session,
@@ -973,6 +1008,7 @@ def _summary(page_name: str, revision, counts: Mapping[str, int], notes: Sequenc
         ("missing_sheet", t("infuser.023")),
         ("missing_target", t("infuser.024")),
         ("skipped_broken", t("infuser.025")),
+        ("stale_sheet", t("infuser.045")),
     )
     for key, label in problem_labels:
         if counts.get(key):
@@ -1007,6 +1043,7 @@ def _result_from_counts(
         "missing_sheet",
         "missing_target",
         "skipped_broken",
+        "stale_sheet",
         "used_last_good",
         "used_live_object",
         "missing_project_id",
