@@ -409,7 +409,7 @@ def publish_registry(
                 keep_pending = True
                 return results.failed(
                     "replace_registry",
-                    t("registry.012") + " " + t("registry.022") % pending.name,
+                    t("registry.012") + " " + t("registry.022"),
                     command_id=command_id,
                     details={
                         "filename": official.name,

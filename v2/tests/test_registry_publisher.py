@@ -876,7 +876,6 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(result.stage, "replace_registry")
             self.assertIn("雲端同步", result.message)
             self.assertIn("不要刪", result.message)
-            self.assertIn("pending", result.message)
             self.assertNotIn("已寫入 last-good", result.message)
             self.assertEqual(self._rev(info["registry"]), 2)
             self.assertEqual(self._rev(info["last_good"]), 1)
