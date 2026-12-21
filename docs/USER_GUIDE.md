@@ -17,6 +17,14 @@ Data flows from the **3D model to the 2D drawing**. You still arrange sheet numb
 
 Save the `.3dm` first. Its folder is the project folder; keep the Excel Dictionary beside it. When changing computers, move the whole project folder so the model, Dictionary, and LoopFlow settings stay together.
 
+## Things to remember
+
+- Each project is published from one 3D main model only. To switch or hand over the main model, use Save As on the original; do not copy and paste into a new file.
+- After 3D dimensions change, rebuild the 2D section first, then run `LFAnchorUpdate`.
+- Text Dots from Extract are on the `LoopFlow_Extract::Text` layer.
+- Objects on `00_STR` structure layers are not Tag sources.
+- After splitting or rebuilding objects, run `LFNexus` option 5 and follow the prompts, rebind the affected Tags, then validate and publish. Do not edit `_07_UUID` by hand.
+
 ---
 
 [LoopFlow Navigation](./README.md) · Overview · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md)

@@ -39,11 +39,15 @@ Usually, register the frames before writing and validating object data. Validati
 
 Option 5 lists objects with uncertain IDs. Choose No to skip them and update the other objects. After assigning new IDs, check existing Grab/Laser Tags and run option 6. Resolve all ID conflicts before publishing.
 
-Spaces with the same name have numbered entries. Select an entry to preview its boundary. If options 5 or 6 report EXT objects, review the reasons after the summary and check objects to select them in the model.
+After splitting or rebuilding objects, their original IDs may no longer match: run option 5 and confirm new IDs when asked, rebind the Tags that pointed to those objects, then run option 6 and publish. Do not edit an object's `_07_UUID` by hand.
+
+Spaces with the same name have numbered entries. Select an entry to preview its boundary. If options 5 or 6 find objects outside registered spaces (EXT), the summary asks you to run options 3 and 4 first, and those objects stay selected.
 
 ### `LFPublishExchange` — Publish exchange data
 
 Publish validated model data for use in 2D drawings. Publish again after model data changes so Tags can use the latest information.
+
+Each project is published from one 3D main model only; do not publish from a drawing-only file. To switch or hand over the main model, use Save As on the original model and publish from the new file. Copying and pasting into a new file changes the object IDs, so existing data no longer matches.
 
 ## Sections and drawings
 
@@ -61,7 +65,9 @@ When 3D dimensions change, rebuild the 2D section first, then run Anchor Update.
 
 ### `LFExtractCP` — Extract linework
 
-Copy a Rhino section into independently editable linework for another drawing while keeping the original section.
+Copy a Rhino section into independently editable linework for another drawing while keeping the original section. Text Dots in the section are placed on the `LoopFlow_Extract::Text` layer.
+
+When run again, Add New is the default. Replace changes only the old drawing you choose, and deletes it only after the new copy is complete; manually edited drawings cannot be replaced.
 
 ## Layouts and drawing list
 
@@ -86,12 +92,12 @@ If the file contains several lists, choose one by page name and list ID. Assigni
 <a id="09-laser-projection"></a>
 ### `LFTaggerLaser` — Bind by drawing position
 
-Click a position on the drawing to find the corresponding 3D model object and bind it to a Tag. Use it with a registered section View.
+Click a position on the drawing to find the corresponding 3D model object and bind it to a Tag. Use it with a registered section View. Objects on `00_STR` structure layers are not Tag sources.
 
 <a id="10-direct-grab"></a>
 ### `LFTaggerGrab` — Bind by selecting a source
 
-Select an object, section curve, or furniture block directly as the Tag source. Furniture must be a block in the active drawing file. Linked or unverified furniture leaves the existing binding unchanged.
+Select an object, section curve, or furniture block directly as the Tag source. Objects on `00_STR` structure layers are not Tag sources. Furniture must be a block in the active drawing file. Linked or unverified furniture leaves the existing binding unchanged.
 
 <a id="11-index-to-view"></a>
 ### `LFTaggerIndex` — Bind an index to a View

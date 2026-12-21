@@ -17,6 +17,14 @@ LoopFlow 讓 Rhino 模型資料與 2D 圖面保持對應。你決定何時執行
 
 先儲存 `.3dm`。它所在的資料夾就是專案資料夾，Excel 字典也放在同一層。換電腦時，請搬移整個專案資料夾，讓模型、字典與 LoopFlow 設定一起帶走。
 
+## 使用時要記得
+
+- 一個專案只由一份 3D 主模型發布。換主模型或交給別人時，用原主模型「另存新檔」，不要複製貼上到新檔。
+- 3D 尺寸改變後，先重出 2D 剖面，再執行 `LFAnchorUpdate`。
+- Extract 擷取的文字點在 `LoopFlow_Extract::Text` 圖層。
+- `00_STR` 結構層的物件不作為 Tag 來源。
+- 切割或重建物件後，跑 `LFNexus` 選項 5 依提示處理、重新綁定相關 Tag，再檢核與發布。不要手動修改 `_07_UUID`。
+
 ---
 
 [LoopFlow 導覽](./README.md) · 使用說明總覽 · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · [指令逐項說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md)
