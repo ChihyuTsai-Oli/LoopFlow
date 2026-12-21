@@ -81,7 +81,7 @@
 - 在 **Layout** 先選 Tag 圖塊，再在目標 Detail 內點一下進入模型空間，然後選來源（剖面 2D 線、3D 物件或家具圖塊）。
 - Height／Finish 綁物件 `_07_UUID`；圖 B 已清掉 UUID 時改讀 `lf_source_object_ids`（恰好一個 UUID 或一個 3D 物件才綁；兩個以上停止、不猜測）。
 - 家具 Item 綁 Block 名稱（`FF-01__Chair-1`）**以及該實例**，之後 Infuser／TAG-O 才能跟改名與刪除。
-- **`TAG_ITEM` 與要抓的家具圖塊必須在同一個 `.3dm`**；2D／3D 分成兩個檔再用 `.rws` 連結時，不能從出圖檔去點 3D 連結檔裡的家具。
+- **`TAG_ITEM` 與要抓的家具圖塊必須在同一個 `.3dm`**：Grab 有兩條流程：點 2D 檔裡定義的家具圖塊，吸取圖塊名稱當 Tag 名稱；或點 2D 檔中由 3D 模型生成的剖面線（Height／Finish）。2D／3D 分成兩個檔再用 `.rws` 連結時，不能從出圖檔去點 3D 連結檔裡的家具（尚未在 Rhino 實測，見 `功能檢查修改計畫_2026-12.md` 第 24 項）。
 - Esc、點在 Detail 外、鎖定（`lf_00_lock_state=true`／`1`，或鎖定欄寫 `x`／`X`）、`TAG_DW`、Laser／Index／圖框圖塊都不寫入。
 - 結束後回到 Layout。
 - 不填 Infuser 顯示欄。
