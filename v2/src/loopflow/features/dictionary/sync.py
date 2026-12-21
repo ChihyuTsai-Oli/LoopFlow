@@ -181,6 +181,20 @@ def _sync_body(
     return results.ok("sync_type_layers", message, command_id=COMMAND_ID, details=payload)
 
 
+def _with_hint(result: results.Result, hint: str) -> results.Result:
+    """保留原因、blocking 與 issues，補上下一步。"""
+    return results.Result(
+        ok=result.ok,
+        status=result.status,
+        stage=result.stage,
+        message="%s %s" % (result.message, hint),
+        command_id=result.command_id,
+        warnings=result.warnings,
+        blocking=result.blocking,
+        details=dict(result.details or {}),
+    )
+
+
 def _should_ask_dictionary(session: RhinoSession, root: Path) -> bool:
     """第一次尚未記住檔名，或已記住的檔不在 .3dm 同層（改名或搬走）時才問。"""
     stored = remembered_dictionary_filename(session)
@@ -206,8 +220,23 @@ def sync_type_layers(
     ask_prefix=None,
     dictionary_filename: Optional[str] = None,
     ask_dictionary=None,
+    show_message=None,
 ) -> results.Result:
-    """Dictionary → Rhino Type layer。既有 layer 保留資料；不寫物件 instance。"""
+    """Dictionary → Rhino Type layer。既有 layer 保留資料；不寫物件 instance。
+
+    先驗證候選字典並完成圖層同步，最後才寫入專案名稱、圖層前綴與字典檔名（fc-14）。
+    已記住的字典讀不出來時，說明後讓使用者重新選檔。
+    """
+
+    def warn(message: str) -> None:
+        if callable(show_message):
+            show_message(message)
+            return
+        try:
+            from loopflow.platform.rhino.prompts import show_message as live_popup
+        except ImportError:
+            return
+        live_popup(message)
 
     def action(current: RhinoSession) -> results.Result:
         current_prefix = read_layer_prefix(current)
@@ -237,7 +266,9 @@ def sync_type_layers(
             return resolved
         root = resolved.details["paths"].root
         chosen_dict = dictionary_filename
+        asked = False
         if chosen_dict is None and callable(ask_dictionary) and _should_ask_dictionary(current, root):
+            asked = True
             chosen_dict = ask_dictionary(dictionary_filename_from_session(current))
             if chosen_dict is None:
                 return results.cancelled(
@@ -251,6 +282,36 @@ def sync_type_layers(
         if not normalized.ok:
             return normalized
         filename = str(normalized.details["filename"])
+        type_catalog = catalog
+        if type_catalog is None:
+            loaded = load_dictionary(current, dictionary_filename=filename)
+            if not loaded.ok and not asked and dictionary_filename is None and callable(ask_dictionary):
+                warn(t("dictionary.046") % (filename, loaded.message))
+                again = ask_dictionary(filename)
+                if again is None:
+                    return results.cancelled(
+                        "sync_type_layers",
+                        t("dictionary.045"),
+                        command_id=command_id,
+                    )
+                normalized = normalize_dictionary_filename(again, root=root)
+                if not normalized.ok:
+                    return normalized
+                filename = str(normalized.details["filename"])
+                loaded = load_dictionary(current, dictionary_filename=filename)
+            if not loaded.ok:
+                return _with_hint(loaded, t("dictionary.047"))
+            type_catalog = loaded.details["catalog"]
+        synced = _sync_body(
+            current,
+            type_catalog,
+            cancel=cancel,
+            export_path=export_path,
+            dictionary_path=root / filename,
+            prefix=prefix,
+        )
+        if not synced.ok:
+            return synced
         remembered = update_config(
             current,
             project_id=prefix,
@@ -258,22 +319,12 @@ def sync_type_layers(
             dictionary_filename=filename,
         )
         if not remembered.ok:
-            return remembered
-        dictionary_file = root / filename
-        type_catalog = catalog
-        if type_catalog is None:
-            loaded = load_dictionary(current, dictionary_filename=filename)
-            if not loaded.ok:
-                return loaded
-            type_catalog = loaded.details["catalog"]
-        return _sync_body(
-            current,
-            type_catalog,
-            cancel=cancel,
-            export_path=export_path,
-            dictionary_path=dictionary_file,
-            prefix=prefix,
-        )
+            return results.failed(
+                "sync_type_layers",
+                t("dictionary.048") % remembered.message,
+                command_id=command_id,
+            )
+        return synced
 
     if not guarded:
         return action(session)

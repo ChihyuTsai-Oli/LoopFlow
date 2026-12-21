@@ -231,6 +231,73 @@ class ConsoleMenuTests(unittest.TestCase):
         self.assertIsNone(parse_menu_choice(None))
         self.assertIsNone(parse_menu_choice("取消"))
 
+    def test_choosing_broken_excel_keeps_settings_and_next_open_works(self):
+        """fc-14：選到壞掉的 Excel 後，設定與同步前相同，下次可正常開案。"""
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx14-") as raw:
+            root = Path(raw)
+            _write_dictionary(root)
+            (root / "Broken.xlsx").write_bytes(b"this is not an excel file")
+            session = _session(root)
+            before_config = read_project_config(root)
+            before_layers = set(session.layer_paths())
+            result = open_console(
+                session,
+                step="sync_type_layers",
+                ask_prefix=lambda _default: "新專案",
+                ask_dictionary=lambda _default: "Broken.xlsx",
+                show_message=lambda _msg: None,
+            )
+            self.assertFalse(result.ok)
+            self.assertEqual(read_project_config(root), before_config)
+            self.assertEqual(set(session.layer_paths()), before_layers)
+            again = open_console(session)
+            self.assertTrue(again.ok, again.message)
+
+    def test_broken_remembered_dictionary_menu_can_pick_another(self):
+        """已記住的字典損壞時，選單仍要能重新選檔。"""
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx14-") as raw:
+            root = Path(raw)
+            good = root / "Good.xlsx"
+            self.assertTrue(write_table(good, schema.TITLE_ROW, schema.DISPLAY_COLUMNS, [_valid_row()]).ok)
+            (root / "Team.xlsx").write_bytes(b"broken")
+            session = _session(root, config={"project_id": PROJECT_ID, "dictionary_filename": "Team.xlsx"})
+            popups = []
+            asked = []
+            result = run_nexus_console(
+                session,
+                interactive=True,
+                chooser=lambda _labels: "2",
+                show_message=popups.append,
+                ask_prefix=lambda default: default or PROJECT_ID,
+                ask_dictionary=lambda default: asked.append(default) or "Good.xlsx",
+            )
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(asked, ["Team.xlsx"])
+            self.assertEqual(read_project_config(root)["dictionary_filename"], "Good.xlsx")
+            self.assertTrue(any("選單 2" in item for item in popups), popups)
+            self.assertTrue(open_console(session).ok)
+
+    def test_settings_are_saved_only_after_sync_succeeds(self):
+        from unittest import mock
+
+        from loopflow.features.dictionary import sync as sync_module
+
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx14-") as raw:
+            root = Path(raw)
+            _write_dictionary(root)
+            session = _session(root)
+            before_config = read_project_config(root)
+            with mock.patch.object(sync_module, "_ensure_dna_ref", side_effect=RuntimeError("layer failure")):
+                result = open_console(
+                    session,
+                    step="sync_type_layers",
+                    ask_prefix=lambda _default: "新專案",
+                    ask_dictionary=lambda _default: "LoopFlow_Dictionary.xlsx",
+                    show_message=lambda _msg: None,
+                )
+            self.assertFalse(result.ok)
+            self.assertEqual(read_project_config(root), before_config)
+
     def test_dictionary_duplicate_id_popup_lists_row(self):
         extra = _valid_row()
         extra[schema.MACHINE_KEYS.index("layer_path")] = "02_Wall_牆面::Timber.木紋_new"

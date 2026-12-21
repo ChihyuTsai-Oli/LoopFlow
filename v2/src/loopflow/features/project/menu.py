@@ -134,7 +134,9 @@ def run_nexus_console(
         from loopflow.platform.rhino.prompts import show_failure_popup
 
         show_failure_popup(first, presenter)
-    if not first.ok or not interactive:
+    # 字典讀不出來時仍讓使用者進選單，才能用選單 2 重新選檔（fc-14）。
+    dictionary_failed = bool((first.details or {}).get("dictionary_failed"))
+    if not interactive or (not first.ok and not dictionary_failed):
         return first
     picked = prompt_nexus_menu(chooser)
     if picked is None:

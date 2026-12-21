@@ -106,7 +106,9 @@ def run_open_check(
     *,
     cancel: bool = False,
     command_id: str = COMMAND_ID,
+    lenient_dictionary: bool = False,
 ) -> results.Result:
+    """開案檢查。lenient_dictionary（選單 2 用）時，字典讀不出來只警告，讓使用者重新選檔。"""
     if cancel:
         return results.cancelled(
             "open_check",
@@ -151,8 +153,21 @@ def run_open_check(
             t("nexus.015")
             % ((catalog.details or {}).get("filename") or filename),
         )
+    elif not catalog.ok and lenient_dictionary:
+        extra_warnings = (t("nexus.034") % (filename, catalog.message),)
     elif not catalog.ok:
-        return catalog
+        details = dict(catalog.details or {})
+        details["dictionary_failed"] = True
+        return results.Result(
+            ok=False,
+            status=catalog.status,
+            stage=catalog.stage,
+            message="%s %s" % (catalog.message, t("dictionary.047")),
+            command_id=catalog.command_id,
+            warnings=catalog.warnings,
+            blocking=catalog.blocking,
+            details=details,
+        )
     else:
         catalog_warnings = catalog.warnings
         type_count = catalog.details.get("type_count")
@@ -263,6 +278,7 @@ def open_console(
             current,
             cancel=cancel,
             command_id=command_id,
+            lenient_dictionary=(step == "sync_type_layers"),
         )
         if not checked.ok or step in (None, "open_check"):
             return checked
@@ -276,6 +292,7 @@ def open_console(
                 layer_prefix=layer_prefix,
                 ask_prefix=ask_prefix,
                 ask_dictionary=ask_dictionary,
+                show_message=show_message,
             )
         if step == "level_boundary":
             return register_level_boundaries_interactive(

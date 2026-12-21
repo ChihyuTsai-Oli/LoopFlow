@@ -171,6 +171,9 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `dictionary.043` | 匯出 Type Layers 不得覆寫正式 Dictionary。 | Export Type Layers cannot overwrite the project Dictionary. |
 | `dictionary.044` | 使用者取消輸入專案名稱。 | Project-name entry cancelled. |
 | `dictionary.045` | 使用者取消選擇 Dictionary。 | Dictionary selection cancelled. |
+| `dictionary.046` | 記住的字典 %s 無法讀取：%s 接下來請選擇要使用的字典檔；設定在同步成功前都不會變動。 | The remembered Dictionary %s could not be read: %s Choose the Dictionary file to use next; settings will not change until syncing succeeds. |
+| `dictionary.047` | 專案設定沒有變動。請修正字典後重跑，或在 Nexus 選單 2 改選其他字典檔。 | Project settings were not changed. Fix the Dictionary and run again, or choose another Dictionary file in Nexus menu 2. |
+| `dictionary.048` | 圖層已同步，但專案設定沒有存入：%s 請在 Nexus 選單 2 再同步一次。 | Layers were synced, but the project settings were not saved: %s Run Nexus menu 2 again to sync. |
 
 ## Document／語系
 
@@ -432,6 +435,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus.031` | 選這份專案的 Dictionary Excel（須與 .3dm 同資料夾） | Choose this project's Dictionary Excel file (must be in the same folder as the .3dm file) |
 | `nexus.032` | Dictionary 檔名（.3dm 同資料夾內的 .xlsx） | Dictionary filename (.xlsx in the same folder as the .3dm file) |
 | `nexus.033` | ID／Type | ID/Type |
+| `nexus.034` | 字典 %s 無法讀取：%s 本次同步會請你重新選擇字典檔。 | The Dictionary %s could not be read: %s This sync will ask you to choose a Dictionary file again. |
 
 ## 發布 Registry
 
