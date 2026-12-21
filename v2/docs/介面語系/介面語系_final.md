@@ -673,6 +673,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `layout_id.025` | 頁名是空的 | Page name is blank |
 | `layout_id.026` | 手動頁格式不正確，需 //圖類別__圖號__圖名 | Invalid manual-page format. Use //DrawingType__DrawingNumber__DrawingName. |
 | `layout_id.027` | 這些頁的頁名沒有改成新圖號：%s。 | These page names were not changed to the new drawing number: %s. |
+| `layout_id.028` | 圖號重複：%s（要修改請按取消返回） | Duplicate drawing number: %s (press Cancel to go back and fix it) |
 
 ## Anchor Frame
 

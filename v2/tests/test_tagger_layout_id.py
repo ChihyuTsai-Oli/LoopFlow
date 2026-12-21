@@ -557,6 +557,21 @@ class LayoutIdCommandTests(unittest.TestCase):
         self.assertTrue(confirmed.ok, confirmed.message)
         self.assertEqual(session.document_user_text("lf_title_frame_blocks"), "MyFrame")
 
+    def test_review_table_marks_every_duplicate_drawing_number(self):
+        """fc-26：自動頁與手動頁都是 IN 202 時，兩頁都有標示。"""
+        session = _session(["**IN__201__A", "//IN__202__手動", "IN__999__B"])
+        _add_block(session, "frame-a", "**IN__201__A", "Sample_Frame")
+        _add_block(session, "frame-m", "//IN__202__手動", "Sample_Frame")
+        _add_block(session, "frame-b", "IN__999__B", "Sample_Frame")
+        seen = []
+        result = run_tagger_layout_id(session, confirm=lambda rows: seen.append(rows) or False, ask_register=lambda _n: ())
+        self.assertEqual(result.status, "cancelled")
+        status = {row[0]: row[2] for row in seen[0]}
+        self.assertIn("IN 202", status["//IN__202__手動"])
+        self.assertIn("IN 202", status["IN__999__B"])
+        self.assertIn(t("layout_id.028").split("%s")[0], status["IN__999__B"])
+        self.assertNotIn(t("layout_id.028").split("%s")[0], status["**IN__201__A"])
+
     def test_no_layout_blocks(self):
         session = _session()
         result = run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ())

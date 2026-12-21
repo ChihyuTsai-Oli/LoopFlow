@@ -2255,6 +2255,10 @@
     "zh-TW": "這些頁的頁名沒有改成新圖號：%s。",
     "en": "These page names were not changed to the new drawing number: %s."
   },
+  "layout_id.028": {
+    "zh-TW": "圖號重複：%s（要修改請按取消返回）",
+    "en": "Duplicate drawing number: %s (press Cancel to go back and fix it)"
+  },
   "anchor_frame.001": {
     "zh-TW": "天花",
     "en": "Ceiling"

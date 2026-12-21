@@ -239,8 +239,21 @@ def build_sheet_rows(
     return tuple(rows), tuple(skipped)
 
 
-def _preview_status(row: SheetRow) -> str:
+def _duplicate_drawing_numbers(rows: Sequence[SheetRow]) -> set:
+    """fc-26：圖號相同的頁（自動頁與手動頁一起算）。"""
+    counts = {}
+    for row in rows:
+        number = (row.plan.drawing_no or "").strip()
+        if number:
+            counts[number] = counts.get(number, 0) + 1
+    return {number for number, count in counts.items() if count > 1}
+
+
+def _preview_status(row: SheetRow, duplicates: set = frozenset()) -> str:
     marks = []
+    number = (row.plan.drawing_no or "").strip()
+    if number and number in duplicates:
+        marks.append(t("layout_id.028") % number)
     if row.plan.status == STATUS_BASELINE:
         marks.append(t("layout_id.011"))
     if row.plan.status == STATUS_MANUAL:
@@ -266,12 +279,13 @@ def preview_table_rows(
 ) -> Tuple[Tuple[str, str, str], ...]:
     """核對清單列，順序跟 Layout 列表相同。確認前不寫入。"""
     cells_by_name = {}
+    duplicates = _duplicate_drawing_numbers(rows)
     for row in rows:
         name = row.page_name or t("tag_o.032")
         cells_by_name[name] = (
             name,
             row.plan.new_page_name or row.page_name or "",
-            _preview_status(row),
+            _preview_status(row, duplicates),
         )
     for item in skipped:
         name = str(item.get("page_name") or t("tag_o.032"))
