@@ -624,8 +624,8 @@
     "en": "No Rhino session is available."
   },
   "extract_cp.015": {
-    "zh-TW": "剖面圖層「%s」對到兩個以上 View，已跳過，不猜測。",
-    "en": "Section layer \"%s\" matches more than one View and was skipped. No match was guessed."
+    "zh-TW": "剖面圖層「%s」對到多個 View。請核對框名後重新擷取。",
+    "en": "Section layer \"%s\" matches multiple Views. Check the frame names and extract again."
   },
   "extract_cp.016": {
     "zh-TW": "略過 %s 個已有產出的剖面。",
@@ -2416,32 +2416,36 @@
     "en": "Updated %s Anchor Frames."
   },
   "anchor_update.003": {
-    "zh-TW": "%s：找不到原來的剖切面，維持原框。",
-    "en": "%s: the original Clipping Plane is missing. The frame was left unchanged."
+    "zh-TW": "「%s」的剖切面已不存在。請重新登記 Anchor Frame。",
+    "en": "The Clipping Plane for \"%s\" is missing. Register the section again with Anchor Frame."
   },
   "anchor_update.004": {
-    "zh-TW": "%s：2D 剖面不是恰好一個，維持原框。",
-    "en": "%s: the 2D section is not exactly one match. The frame was left unchanged."
+    "zh-TW": "「%s」找不到唯一的 2D 剖面。請核對剖面名稱後再試。",
+    "en": "No unique 2D section matches \"%s\". Check the section name and try again."
   },
   "anchor_update.005": {
-    "zh-TW": "%s：3D 與剖切面沒有相交，維持原框。",
-    "en": "%s: the 3D model does not intersect the Clipping Plane. The frame was left unchanged."
+    "zh-TW": "「%s」的剖切面未切到模型。請核對剖切位置後重新登記。",
+    "en": "The Clipping Plane for \"%s\" misses the model. Check its position and register again."
   },
   "anchor_update.006": {
-    "zh-TW": "%s：既有對位無法沿用，維持原框。",
-    "en": "%s: the stored alignment could not be reused. The frame was left unchanged."
+    "zh-TW": "「%s」無法沿用原對位。請重跑 Anchor Frame。",
+    "en": "The alignment for \"%s\" cannot be reused. Rerun Anchor Frame."
   },
   "anchor_update.007": {
-    "zh-TW": "請在 2D 模型空間執行。",
-    "en": "Run this in the 2D model space."
+    "zh-TW": "目前在圖頁空間。請切到 2D 模型空間再試。",
+    "en": "A Layout is active. Switch to 2D model space and try again."
   },
   "anchor_update.008": {
-    "zh-TW": "沒有既有 Anchor Frame。",
-    "en": "There is no existing Anchor Frame."
+    "zh-TW": "沒有既有框。請先執行 Anchor Frame。",
+    "en": "No frames found. Run Anchor Frame first."
   },
   "anchor_update.009": {
-    "zh-TW": "沒有可更新的 Anchor Frame。",
-    "en": "No Anchor Frame could be updated."
+    "zh-TW": "沒有可更新的框。請依下列提示處理。",
+    "en": "No frames could be updated. Follow the steps below."
+  },
+  "anchor_update.010": {
+    "zh-TW": "「%s」無法確認是圖 A 或圖 B，已略過。請在目標圖重跑 Anchor Frame。",
+    "en": "Skipped \"%s\" because the frame could belong to drawing A or B. Run Anchor Frame on the intended drawing."
   },
   "data_viewer.001": {
     "zh-TW": "找不到物件。",

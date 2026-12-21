@@ -14,8 +14,8 @@ from loopflow.features.dictionary.layer_paths import project_id_from_session
 from loopflow.features.drawing import keys as drawing_keys
 from loopflow.features.infuser.reader import load_published_registry
 from loopflow.features.view.keys import SCHEMA_ID_KEY as VIEW_SCHEMA_ID_KEY
-from loopflow.features.view.keys import VIEW_ID_KEY, VIEW_SCHEMA_ID
-from loopflow.features.view.register import is_view_host
+from loopflow.features.view.keys import VIEW_ID_KEY, VIEW_NAME_KEY, VIEW_SCHEMA_ID
+from loopflow.features.view.register import is_view_host, match_clipping_planes, resolve_section_hint
 from loopflow.foundation import results
 from loopflow.foundation.usertext import OBJECT_ID_KEY, read_text
 from loopflow.platform.rhino.session import EXTRACT_LAYER_ROOT, RhinoSession, run_guarded
@@ -259,7 +259,8 @@ def previous_elements(
         )
         if view_id and stored_view == view_id:
             found.append(object_id)
-        elif not view_id and stored_root == source_root:
+        # 先擷取再登記時，舊稿還沒有 View。呼叫端已排除根圖層對到多個 View。
+        elif (not view_id or not stored_view) and _norm(stored_root) == _norm(source_root):
             found.append(object_id)
     return tuple(found)
 
@@ -373,7 +374,14 @@ def _finish_copy(
     reset = getattr(session, "reset_object_to_bylayer", None)
     if callable(reset):
         reset(new_id)
+    section_name = None
+    if target == drawing_keys.LAYER_TEXT:
+        hint, _ = resolve_section_hint(session, (new_id,), ())
+        if hint and len(match_clipping_planes(session, hint)) == 1:
+            section_name = hint
     _clear_object_user_text(session, new_id)
+    if section_name:
+        session.set_object_user_text(new_id, VIEW_NAME_KEY, section_name)
     state, bucket, method = classify_sources(source_ids)
     coverage[bucket] = coverage.get(bucket, 0) + 1
     _write_element(

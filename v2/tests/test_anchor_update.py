@@ -66,6 +66,32 @@ class OffsetTests(unittest.TestCase):
 
 
 class UpdateTests(unittest.TestCase):
+    def test_frame_moved_with_drawing_b_never_returns_to_a(self):
+        from loopflow.features.drawing import keys
+
+        for x in (0, 500):
+            with self.subTest(x=x):
+                session, frame = _curve_session()
+                session.set_bbox(frame, (x - 50, -50, 0), (x + 250, 150, 0))
+                session.add_object("copy", layer=keys.CURVE_LAYER_PREFIX + "#FFFFFF")
+                session.set_curve("copy", [(x, 0), (x + 200, 100)], closed=False)
+                session.set_bbox("copy", (x, 0, 0), (x + 200, 100, 0))
+                session.set_object_user_text("copy", keys.SOURCE_LAYER_ROOT_KEY, "A-A")
+                session.set_bbox("curve", (0, 0, 0), (300, 100, 0))
+                before = session.object_bbox(frame), _payload(session, frame)
+                result = run_anchor_update(session)
+                self.assertFalse(result.ok)
+                self.assertIn("A-A", result.details["skipped"][0])
+                self.assertEqual((session.object_bbox(frame), _payload(session, frame)), before)
+
+    def test_distant_copy_does_not_block_frame_on_a(self):
+        session, frame = _curve_session()
+        session.add_object("copy", layer="LoopFlow_Extract::Hatch")
+        session.set_curve("copy", [(500, 0), (700, 100)], closed=False)
+        session.set_bbox("copy", (500, 0, 0), (700, 100, 0))
+        session.set_bbox("curve", (0, 0, 0), (300, 100, 0))
+        self.assertEqual(run_anchor_update(session).details["updated"], [frame])
+
     def test_grown_block_keeps_margin_and_view_id(self):
         session, frame_id = _block_session()
         view_id = session.get_object_user_text(frame_id, VIEW_ID_KEY)

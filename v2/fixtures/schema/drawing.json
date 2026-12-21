@@ -12,6 +12,7 @@
     "drawing_id": "lf_drawing_id",
     "drawing_element_id": "lf_drawing_element_id",
     "view_id": "lf_view_id",
+    "view_name": "lf_view_name",
     "source_layer_root": "lf_source_layer_root",
     "source_revision": "lf_source_revision",
     "source_object_ids": "lf_source_object_ids",

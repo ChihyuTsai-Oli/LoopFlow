@@ -246,6 +246,40 @@ class ExtractTests(unittest.TestCase):
         self.assertTrue(messages)
         self.assertEqual(session.object_layer("vis"), "A-A::Visible")
 
+    def test_extract_before_register_prompts_for_the_original_three(self):
+        from loopflow.features.view.register import register_view
+
+        session = _session()
+        session.delete_object("frame")
+        session.set_bbox("crv", (0, 0, 0), (10, 10, 0))
+        self.assertTrue(_run(session)[0].ok)
+        first = set(_extract_ids(session))
+        self.assertEqual(len(first), 3)
+        session.add_text_dot("dot", "A-A")
+        session.add_clipping_plane("cp", name="A-A", section_bbox_local=(0, 0, 10, 10))
+        registered = register_view(session, ("dot", "crv"), 5)
+        self.assertTrue(registered.ok, registered.message)
+        self.assertTrue(_run(session, mode="skip")[0].ok)
+        self.assertEqual(set(_extract_ids(session)), first)
+        confirmations = []
+        result, _ = _run(session, mode="replace",
+                         confirm_replace=lambda _, info: confirmations.append(info) or True)
+        self.assertTrue(result.ok, result.message)
+        self.assertEqual(confirmations[0]["count"], 3)
+        self.assertEqual(len(_extract_ids(session)), 3)
+        self.assertTrue(first.isdisjoint(_extract_ids(session)))
+        for oid in _extract_ids(session):
+            self.assertEqual(session.get_object_user_text(oid, VIEW_ID_KEY), registered.details["view_id"])
+
+    def test_root_fallback_does_not_replace_another_view(self):
+        session = _session()
+        self.assertTrue(_run(session)[0].ok)
+        original = set(_extract_ids(session))
+        session.set_object_user_text("frame", VIEW_ID_KEY, SOURCE_B)
+        self.assertTrue(_run(session, mode="replace")[0].ok)
+        self.assertTrue(original.issubset(_extract_ids(session)))
+        self.assertEqual(len(_extract_ids(session)), 6)
+
     def test_skip_keeps_previous(self):
         session = _session()
         first, _messages = _run(session)
@@ -640,6 +674,33 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(session.object_layer(dots[0]), drawing_keys.LAYER_TEXT)
         self.assertEqual(session.text_dot_text(dots[0]), "A-A")
         self.assertEqual(len(_extract_ids(session)), 2)
+
+    def test_dot_keeps_matched_section_name_after_metadata_cleanup(self):
+        from loopflow.features.view.register import resolve_section_hint
+
+        for block in (False, True):
+            with self.subTest(block=block):
+                session = _session()
+                session.add_clipping_plane("cp", name="A-A Section")
+                data = {"A-A Section": "1", OBJECT_ID_KEY: SOURCE_A, "unrelated": "note"}
+                if block:
+                    session.add_object("section", layer="A-A::Visible")
+                    session.set_block("section", (0, 0, 0), name="A-A")
+                    session.set_block_members("section", [
+                        dict(id="md", layer="A-A", kind="text_dot", text="NOTE", user_text=data)
+                    ])
+                else:
+                    session.add_text_dot("dot", "NOTE")
+                    session.set_object_layer("dot", "A-A")
+                    for key, value in data.items():
+                        session.set_object_user_text("dot", key, value)
+                result, _ = _run(session)
+                self.assertTrue(result.ok, result.message)
+                dot, = [oid for oid in _extract_ids(session) if session.is_text_dot(oid)]
+                self.assertEqual(session.text_dot_text(dot), "NOTE")
+                self.assertEqual(resolve_section_hint(session, [dot], []), ("A-A Section", None))
+                self.assertIsNone(session.get_object_user_text(dot, OBJECT_ID_KEY))
+                self.assertIsNone(session.get_object_user_text(dot, "unrelated"))
 
     def test_copies_loose_text_dot_under_section_root(self):
         session = _session()

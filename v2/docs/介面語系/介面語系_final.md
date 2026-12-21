@@ -210,7 +210,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `extract_cp.012` | 來源索引：唯一 %s、無法辨識 %s、多來源 %s。 | Source index: %s unique, %s unidentified, %s with multiple sources. |
 | `extract_cp.013` | 索引不完整仍已產出，不阻擋。 | Output was created despite an incomplete index. |
 | `extract_cp.014` | 沒有 Rhino session。 | No Rhino session is available. |
-| `extract_cp.015` | 剖面圖層「%s」對到兩個以上 View，已跳過，不猜測。 | Section layer "%s" matches more than one View and was skipped. No match was guessed. |
+| `extract_cp.015` | 剖面圖層「%s」對到多個 View。請核對框名後重新擷取。 | Section layer "%s" matches multiple Views. Check the frame names and extract again. |
 | `extract_cp.016` | 略過 %s 個已有產出的剖面。 | Skipped %s sections with existing output. |
 | `extract_cp.017` | 請在 2D 模型空間執行 Extract，不要在 Layout 頁。 | Run Extract in 2D model space, not on a Layout page. |
 | `extract_cp.018` | 找不到 Clipping Drawing 的 Visible／Hatch／Curve 圖層。 | No Visible, Hatch, or Curve layers were found for the Clipping Drawing. |
@@ -718,13 +718,14 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `anchor_frame.017` | 剖切面對應到多個框。請核對原框後重跑 Anchor Frame。 | Multiple frames match this Clipping Plane. Check the original frame and rerun Anchor Frame. |
 | `anchor_frame.018` | 無法更新原框。請檢查框線與圖層是否鎖定後重試。 | The original frame could not be updated. Check for a locked frame or layer and try again. |
 | `anchor_update.001` | 已更新 %s 個 Anchor Frame。 | Updated %s Anchor Frames. |
-| `anchor_update.003` | %s：找不到原來的剖切面，維持原框。 | %s: the original Clipping Plane is missing. The frame was left unchanged. |
-| `anchor_update.004` | %s：2D 剖面不是恰好一個，維持原框。 | %s: the 2D section is not exactly one match. The frame was left unchanged. |
-| `anchor_update.005` | %s：3D 與剖切面沒有相交，維持原框。 | %s: the 3D model does not intersect the Clipping Plane. The frame was left unchanged. |
-| `anchor_update.006` | %s：既有對位無法沿用，維持原框。 | %s: the stored alignment could not be reused. The frame was left unchanged. |
-| `anchor_update.007` | 請在 2D 模型空間執行。 | Run this in the 2D model space. |
-| `anchor_update.008` | 沒有既有 Anchor Frame。 | There is no existing Anchor Frame. |
-| `anchor_update.009` | 沒有可更新的 Anchor Frame。 | No Anchor Frame could be updated. |
+| `anchor_update.003` | 「%s」的剖切面已不存在。請重新登記 Anchor Frame。 | The Clipping Plane for "%s" is missing. Register the section again with Anchor Frame. |
+| `anchor_update.004` | 「%s」找不到唯一的 2D 剖面。請核對剖面名稱後再試。 | No unique 2D section matches "%s". Check the section name and try again. |
+| `anchor_update.005` | 「%s」的剖切面未切到模型。請核對剖切位置後重新登記。 | The Clipping Plane for "%s" misses the model. Check its position and register again. |
+| `anchor_update.006` | 「%s」無法沿用原對位。請重跑 Anchor Frame。 | The alignment for "%s" cannot be reused. Rerun Anchor Frame. |
+| `anchor_update.007` | 目前在圖頁空間。請切到 2D 模型空間再試。 | A Layout is active. Switch to 2D model space and try again. |
+| `anchor_update.008` | 沒有既有框。請先執行 Anchor Frame。 | No frames found. Run Anchor Frame first. |
+| `anchor_update.009` | 沒有可更新的框。請依下列提示處理。 | No frames could be updated. Follow the steps below. |
+| `anchor_update.010` | 「%s」無法確認是圖 A 或圖 B，已略過。請在目標圖重跑 Anchor Frame。 | Skipped "%s" because the frame could belong to drawing A or B. Run Anchor Frame on the intended drawing. |
 
 ## Data Viewer
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from loopflow.features.drawing import keys as drawing_keys
 from loopflow.features.view.keys import (
     CLIPPING_PLANE_ID_KEY,
     DEFAULT_OFFSET,
@@ -90,8 +91,16 @@ def _frame_ids(session: RhinoSession) -> tuple:
     return tuple(found)
 
 
+def _overlaps_frame(frame, bounds):
+    return (bounds[0] <= frame[3] and bounds[3] >= frame[0]
+            and bounds[1] <= frame[4] and bounds[4] >= frame[1])
+
+
 def _section_geometry(session: RhinoSession, frame_id: str, view_name: str):
-    """先對唯一剖面圖塊；沒有圖塊時對同名剖圖圖層上的線與填充。不要求落在舊框內。"""
+    """先排除與圖 B 混淆的框，再對唯一的圖 A 圖塊或剖圖圖層。"""
+    frame = session.object_bbox(frame_id)
+    if not frame:
+        return None, "missing_section"
     blocks = []
     loose = {}
     for object_id in session.iter_object_ids(include_hidden=True, include_locked=True):
@@ -99,12 +108,20 @@ def _section_geometry(session: RhinoSession, frame_id: str, view_name: str):
             continue
         if session.is_text_dot(object_id):
             continue
+        layer = session.object_layer(object_id) or ""
+        if is_extract_layer(layer) or (
+            session.get_object_user_text(object_id, drawing_keys.SCHEMA_ID_KEY)
+            == drawing_keys.DRAWING_SCHEMA_ID
+        ):
+            bounds = session.object_bbox(object_id)
+            if bounds and _overlaps_frame(frame, bounds):
+                return None, "uncertain_drawing"
+            continue
         if session.is_block_instance(object_id):
             blocks.append(object_id)
             continue
         if not session.is_curve_or_hatch(object_id):
             continue
-        layer = session.object_layer(object_id) or ""
         terminal = layer.rsplit("::", 1)[-1].upper()
         if "VISIBLE" in terminal:
             continue
@@ -131,6 +148,7 @@ def _section_geometry(session: RhinoSession, frame_id: str, view_name: str):
 def _skip_message(name: str, reason: str) -> str:
     key = {
         "missing_clipping_plane": "anchor_update.003",
+        "uncertain_drawing": "anchor_update.010",
         "ambiguous_section": "anchor_update.004",
         "missing_section": "anchor_update.004",
         "missing_section_intersection": "anchor_update.005",
@@ -166,6 +184,8 @@ def update_frame(session: RhinoSession, frame_id: str):
     frame_box = session.object_bbox(frame_id)
     if not geom_box or not frame_box:
         return False, "missing_section"
+    if not _overlaps_frame(frame_box, geom_box):
+        return False, "uncertain_drawing"
     plane = session.clipping_plane_plane(cp_id)
     section_box = session.clipping_plane_section_bbox_local(cp_id)
     origin_2d = bbox_center_2d(geom_box)

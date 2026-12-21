@@ -120,6 +120,12 @@ def resolve_section_hint(session: RhinoSession, dots: Sequence[str], geom: Seque
         displayed = session.text_dot_text(dots[0])
         if displayed and match_clipping_planes(session, displayed):
             return displayed, None
+        from loopflow.features.drawing.keys import DRAWING_SCHEMA_ID
+
+        if session.get_object_user_text(dots[0], SCHEMA_ID_KEY) == DRAWING_SCHEMA_ID:
+            saved = _text(session.get_object_user_text(dots[0], VIEW_NAME_KEY))
+            if saved and match_clipping_planes(session, saved):
+                return saved, None
         keys = matching_user_text_keys(session, dots[0])
         if len(keys) == 1:
             return keys[0], None
