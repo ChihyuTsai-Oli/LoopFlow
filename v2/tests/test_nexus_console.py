@@ -357,9 +357,10 @@ class ConsoleMenuTests(unittest.TestCase):
             self.assertNotIn("已 Apply", result.message)
             self.assertTrue(popups)
 
-    def test_ext_after_summary_selects_only_checked_objects(self):
+    def test_ext_objects_are_selected_with_one_prompt(self):
+        """2026-12-21 使用者要求：EXT 不再用勾選清單；彈窗提示先跑選單 3、4，並把未登記物件保持選取。"""
         from unittest.mock import patch
-        from loopflow.features.dictionary.layer_paths import to_full_path, system_layers
+        from loopflow.features.dictionary.layer_paths import to_full_path
 
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
@@ -371,36 +372,16 @@ class ConsoleMenuTests(unittest.TestCase):
             session.add_object("outside", layer=layer)
             session.add_object("no_box", layer=layer)
             session.set_bbox("outside", (20, 20, 0), (21, 21, 3))
-            space, level = system_layers("M3D")[:2]
-            messages = []
-            def run(mode, reason, cancel=False):
-                messages.clear()
-                def pick(items, message, **kwargs):
-                    self.assertIn("EXT", messages[-1])
-                    self.assertEqual(len(items), 2)
-                    self.assertIn(reason, "".join(items))
-                    return None if cancel else [next(label for label in items if "outside" in label)]
-
-                with patch("loopflow.platform.rhino.prompts.ask_checklist", side_effect=pick) as picker:
+            for mode in ("verify", "scan"):
+                messages = []
+                with patch("loopflow.platform.rhino.prompts.ask_checklist") as picker:
                     result = open_console(session, step="scan_apply_verify", identity_action=mode,
                                           show_message=messages.append)
                     self.assertTrue(result.ok, result.message)
-                    picker.assert_called_once()
+                    picker.assert_not_called()
+                self.assertTrue(any("選單 3、4" in text for text in messages), messages)
                 self.assertTrue(session.get_view_state("outside").selected)
-                self.assertEqual(session.get_view_state("no_box").selected, cancel)
-
-            run("verify", "找不到空間框圖層", cancel=True)
-            session.ensure_layer(space)
-            run("verify", "沒有已登記的空間框")
-            session.ensure_layer(level)
-            for oid, path in (("room", space), ("level", level)):
-                session.add_object(oid, layer=path)
-                session.set_curve(oid, [(0, 0), (8, 0), (8, 8), (0, 8)], closed=True)
-                session.set_object_user_text(oid, LEVEL_ID_KEY, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
-            session.set_object_user_text("level", LEVEL_DATUM_KEY, "0")
-            session.set_object_user_text("room", SPACE_ID_KEY, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")
-            run("apply", "未命中任何空間框")
-            run("verify", "取不到物件外接框")
+                self.assertTrue(session.get_view_state("no_box").selected)
 
     def test_apply_without_boundaries_blocks(self):
         from loopflow.features.dictionary.layer_paths import to_full_path

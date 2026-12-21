@@ -1387,29 +1387,9 @@
     "zh-TW": "尚未選取空間。請點選對應的空間框。",
     "en": "No space selected. Choose the matching space boundary."
   },
-  "nexus_metadata.089": {
-    "zh-TW": "找不到空間框圖層",
-    "en": "Space boundary layer not found"
-  },
-  "nexus_metadata.090": {
-    "zh-TW": "圖層沒有已登記的空間框",
-    "en": "No registered boundaries on the space layer"
-  },
-  "nexus_metadata.091": {
-    "zh-TW": "取不到物件外接框",
-    "en": "Object bounding box unavailable"
-  },
-  "nexus_metadata.092": {
-    "zh-TW": "未命中任何空間框",
-    "en": "Outside all space boundaries"
-  },
-  "nexus_metadata.093": {
-    "zh-TW": "勾選要在模型中選取的物件。取消可保留原選取。",
-    "en": "Check objects to select in the model. Cancel to keep the current selection."
-  },
   "nexus_metadata.094": {
-    "zh-TW": "EXT 共 %s 件，接著可查看原因並選取物件。",
-    "en": "EXT objects: %s. Review the reasons and select objects next."
+    "zh-TW": "有 %s 件物件不在已登記的空間內，已保持選取。請先執行 Nexus 選單 3、4 登記高程框與空間框。",
+    "en": "%s objects are not inside a registered space and are now selected. Run Nexus menus 3 and 4 to register level and space boundaries first."
   },
   "nexus.001": {
     "zh-TW": "開案檢查完成。可執行 Type Layers、高程／空間框、寫入／檢核 Metadata。匯出字典與發布請用獨立指令。",

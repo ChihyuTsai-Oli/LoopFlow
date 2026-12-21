@@ -107,29 +107,6 @@ def compose_scan_apply_message(mode: str, identity, placement) -> str:
     return "%s %s" % (message, t("nexus.008"))
 
 
-def _select_ext_objects(session, rows):
-    from loopflow.features.model_data.placement import (
-        EXT_EMPTY_LAYER, EXT_MISS, EXT_NO_BBOX, EXT_NO_LAYER,
-    )
-    from loopflow.features.model_data.verify import select_only
-    from loopflow.platform.rhino.prompts import ask_checklist
-
-    reasons = {
-        EXT_NO_LAYER: t("nexus_metadata.089"),
-        EXT_EMPTY_LAYER: t("nexus_metadata.090"),
-        EXT_NO_BBOX: t("nexus_metadata.091"),
-        EXT_MISS: t("nexus_metadata.092"),
-    }
-    options = {}
-    for index, row in enumerate(rows, 1):
-        oid = row["rhino_id"]
-        label = session.object_name(oid) or (session.object_layer(oid) or "").split("::")[-1]
-        options["%s. %s — %s [%s]" % (index, reasons[row["reason"]], label, oid)] = oid
-    selected = ask_checklist(tuple(options), t("nexus_metadata.093"), title="EXT")
-    if selected:
-        select_only(session, tuple(options[label] for label in selected))
-
-
 def run_open_check(
     session: Optional[RhinoSession],
     *,
@@ -497,13 +474,14 @@ def open_console(
         if outcome.details.get("conflict_ids"):
             select_only(session, outcome.details["conflict_ids"])
         (show_message or live_popup)(outcome.message + summary)
-    mismatch_ids = (outcome.details or {}).get("mismatch_object_ids")
-    if mismatch_ids:
-        select_only(session, mismatch_ids)
-    if outcome.ok and ext and step == "scan_apply_verify":
-        if identity_action == "scan":
-            from loopflow.platform.rhino.prompts import show_message as live_popup
+    mismatch_ids = tuple((outcome.details or {}).get("mismatch_object_ids") or ())
+    ext_ids = tuple(row["rhino_id"] for row in ext) if outcome.ok and step == "scan_apply_verify" else ()
+    if ext_ids and identity_action == "scan":
+        from loopflow.platform.rhino.prompts import show_message as live_popup
 
-            (show_message or live_popup)(outcome.message)
-        _select_ext_objects(session, ext)
+        (show_message or live_popup)(outcome.message + summary)
+    # 未登記空間的物件（EXT）與檢核不符的物件一起保持選取，不另外跳勾選清單。
+    to_select = tuple(dict.fromkeys(mismatch_ids + ext_ids))
+    if to_select:
+        select_only(session, to_select)
     return outcome
