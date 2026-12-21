@@ -243,6 +243,7 @@ def compare_apply_usertext(
         "mismatches": tuple(mismatches),
         "identity": identity.details,
         "placement": placement.details,
+        "verified_revision": revision,
     }
     if not mismatches:
         message = t("nexus_metadata.069") % count

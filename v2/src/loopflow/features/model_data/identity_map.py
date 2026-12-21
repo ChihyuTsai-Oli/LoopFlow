@@ -52,7 +52,13 @@ def load_identity_map(session) -> Optional[dict]:
     loaded = read_json(official)
     if not loaded.ok:
         raise IdentityMapError("無法讀取正式 Registry：%s" % loaded.message)
-    payload = loaded.details.get("payload")
+    return identity_map_from_payload(loaded.details.get("payload"), project_id)
+
+
+def identity_map_from_payload(payload, project_id: str) -> Optional[dict]:
+    """從已讀入的 Registry 取身分對照。沒有 Registry（None）回 None；損壞時停止。"""
+    if payload is None:
+        return None
     if not isinstance(payload, dict) or payload.get("project_id") != project_id:
         raise IdentityMapError("正式 Registry 的專案身分不符。")
     extension = payload.get("extension")

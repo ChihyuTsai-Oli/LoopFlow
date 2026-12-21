@@ -288,6 +288,80 @@ class PublishHandoffTests(unittest.TestCase):
             finally:
                 release_lock(folder / "Project_Registry.lock", pid=4242, host="test-host")
 
+    def test_publish_after_another_publish_since_verify_keeps_first_identity(self):
+        """fc-22：B 檢核後、取得鎖前 A 先發布；B 必須停止，A 的身分紀錄不可消失。"""
+        from unittest import mock
+
+        from loopflow.features.registry import handoff as handoff_module
+
+        catalog = _catalog(_row())
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx22-") as raw:
+            session_a = _session(raw)
+            _add_space(session_a)
+            _add_wall(session_a)
+            _apply(session_a, catalog)
+            uuid_a = session_a.get_object_user_text("wall", OBJECT_ID_KEY)
+
+            session_b = _session(raw)
+            _add_space(session_b)
+            session_b.add_object("wall_b", layer=FULL)
+            session_b.set_bbox("wall_b", (6, 2, 0), (7, 3, 270))
+            _apply(session_b, catalog)
+
+            real_publish = handoff_module.publish_registry
+            fired = []
+
+            def _a_publishes_first(*args, **kwargs):
+                if not fired:
+                    fired.append(1)
+                    first = publish_from_session(session_a, catalog=catalog, show_message=lambda _msg: None)
+                    self.assertTrue(first.ok, first.message)
+                return real_publish(*args, **kwargs)
+
+            with mock.patch.object(handoff_module, "publish_registry", side_effect=_a_publishes_first):
+                result = publish_from_session(session_b, catalog=catalog, show_message=lambda _msg: None)
+            self.assertFalse(result.ok)
+            self.assertEqual(result.blocking, ("registry_changed_since_verify",))
+            self.assertIn("Nexus", result.message)
+            payload = read_json(_registry_folder(raw) / "Project_Registry.json").details["payload"]
+            self.assertEqual(payload["registry_revision"], 1)
+            self.assertIn(uuid_a, payload["extension"]["identity_map_v1"]["used_uuids"])
+            self.assertIn(uuid_a, payload["extension"]["identity_map_v1"]["pairs"].values())
+
+    def test_identity_map_is_rebuilt_from_registry_read_under_lock(self):
+        """取得鎖後才讀身分對照：pending 內容沿用鎖內讀到的歷史 UUID。"""
+        from unittest import mock
+
+        from loopflow.features.registry import handoff as handoff_module
+
+        catalog = _catalog(_row())
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx22-") as raw:
+            session = _session(raw)
+            _add_space(session)
+            _add_wall(session)
+            _apply(session, catalog)
+            self.assertTrue(publish_from_session(session, catalog=catalog, show_message=lambda _msg: None).ok)
+            official = _registry_folder(raw) / "Project_Registry.json"
+            retired = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+            real_publish = handoff_module.publish_registry
+
+            def _history_changes_before_lock(*args, **kwargs):
+                data = read_json(official).details["payload"]
+                data["extension"]["identity_map_v1"]["used_uuids"].append(retired)
+                official.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                return real_publish(*args, **kwargs)
+
+            with mock.patch.object(handoff_module, "publish_registry", side_effect=_history_changes_before_lock):
+                second = publish_from_session(session, catalog=catalog, show_message=lambda _msg: None)
+            self.assertTrue(second.ok, second.message)
+            payload = read_json(official).details["payload"]
+            self.assertEqual(payload["registry_revision"], 2)
+            self.assertIn(retired, payload["extension"]["identity_map_v1"]["used_uuids"])
+            self.assertEqual(
+                payload["extension"]["identity_map_v1"]["pairs"],
+                {"wall": session.get_object_user_text("wall", OBJECT_ID_KEY)},
+            )
+
     def test_old_lock_from_other_computer_is_released_only_after_confirmation(self):
         catalog = _catalog(_row())
         with tempfile.TemporaryDirectory(prefix="loopflow-nx07-") as raw:

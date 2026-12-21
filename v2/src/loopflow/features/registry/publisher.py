@@ -91,6 +91,8 @@ def publish_registry(
     sleep: Optional[Callable[[float], None]] = None,
     replace_waits: Optional[Sequence[float]] = None,
     confirm_foreign_lock: Optional[Callable[[dict], bool]] = None,
+    expected_revision: Optional[int] = None,
+    prepare_payload: Optional[Callable[[Optional[dict]], object]] = None,
 ) -> results.Result:
     """寫入 <3dm 資料夾>/_LoopFlow_Config/loopflow/<專案名稱>/ 的正式 Registry。失敗不刪正式檔，保留 last-good。"""
     if not isinstance(payload, Mapping):
@@ -184,6 +186,24 @@ def publish_registry(
                     blocking=("project_id_mismatch",),
                     command_id=command_id,
                 )
+
+        current_revision = int(current.get("registry_revision") or 0) if current else 0
+        if expected_revision is not None and current_revision != int(expected_revision):
+            # 檢核後 Registry 已被別人發布：用舊檢核結果寫入會蓋掉對方的身分紀錄。
+            return results.blocked(
+                "read_registry",
+                t("registry.058") % (expected_revision, current_revision),
+                blocking=("registry_changed_since_verify",),
+                command_id=command_id,
+                details={"verified_revision": expected_revision, "registry_revision": current_revision},
+            )
+        if callable(prepare_payload):
+            prepared = prepare_payload(copy.deepcopy(current) if current is not None else None)
+            if isinstance(prepared, results.Result):
+                if not prepared.ok:
+                    return prepared
+            elif isinstance(prepared, Mapping):
+                payload = prepared
 
         body = _prepare_payload(payload, current)
         checked = validate_payload(body)

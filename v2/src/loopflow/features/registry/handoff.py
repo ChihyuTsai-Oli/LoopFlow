@@ -12,7 +12,12 @@ from loopflow.features.registry.publisher import publish_registry
 from loopflow.foundation import results
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
 from loopflow.foundation.i18n import t
-from loopflow.features.model_data.identity_map import IdentityMapError, KEY as IDENTITY_MAP_KEY, load_identity_map, snapshot_identity_map
+from loopflow.features.model_data.identity_map import (
+    IdentityMapError,
+    KEY as IDENTITY_MAP_KEY,
+    identity_map_from_payload,
+    snapshot_identity_map,
+)
 
 COMMAND_ID = "LF_Publish_Exchange"
 
@@ -95,18 +100,32 @@ def publish_from_session(
         )
         from loopflow.features.model_data.identity import iter_scan_targets
 
+        targets = iter_scan_targets(current, selected_only=False)
+
+        def with_identity_map(registry_now):
+            """取得鎖後才執行：以鎖內重讀的 Registry 組身分對照。"""
+            try:
+                previous = identity_map_from_payload(registry_now, project_id)
+                body = dict(payload)
+                body["extension"] = dict(payload.get("extension") or {})
+                body["extension"][IDENTITY_MAP_KEY] = snapshot_identity_map(current, previous, targets)
+            except IdentityMapError as exc:
+                return results.blocked(
+                    "publish_registry", str(exc), blocking=("invalid_identity_map",), command_id=command_id
+                )
+            return body
+
         try:
-            previous = load_identity_map(current)
-            payload["extension"][IDENTITY_MAP_KEY] = snapshot_identity_map(
-                current, previous, iter_scan_targets(current, selected_only=False)
-            )
-        except IdentityMapError as exc:
-            return results.blocked("publish_registry", str(exc), blocking=("invalid_identity_map",), command_id=command_id)
+            verified_revision = int((verified.details or {}).get("verified_revision") or 0)
+        except (TypeError, ValueError):
+            verified_revision = 0
         written = publish_registry(
             payload,
             document_path=current.document_path() if hasattr(current, "document_path") else None,
             command_id=command_id,
             confirm_foreign_lock=confirm_foreign_lock if callable(confirm_foreign_lock) else _ask_release_foreign_lock,
+            expected_revision=verified_revision,
+            prepare_payload=with_identity_map,
         )
         details = dict(written.details or {})
         details["publish_ready"] = bool(written.ok)

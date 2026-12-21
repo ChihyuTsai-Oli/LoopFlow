@@ -486,6 +486,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.055` | %s 的 %s 型別錯誤。 | %s: %s has the wrong type. |
 | `registry.056` | spaces[] 的 space_id 重複：%s。 | Duplicate space_id in spaces[]: %s. |
 | `registry.057` | 現有的正式 Registry 沒有通過驗證，已停止；正式檔與備份都沒有變動。%s 復原方式：先把 _LoopFlow_Config 整個資料夾另存一份；若這份檔案是新版 LoopFlow 寫的，請改用新版發布；否則用 Project_Registry.last-good.json 或雲端的歷史版本取代 Project_Registry.json，再發布一次。 | The existing primary Registry failed validation. Operation stopped; neither the primary file nor the backup was changed. %s To recover: first save a copy of the whole _LoopFlow_Config folder. If this file was written by a newer LoopFlow, publish with that version. Otherwise replace Project_Registry.json with Project_Registry.last-good.json or an earlier version from cloud history, then publish again. |
+| `registry.058` | Registry 在檢核後已被更新（檢核時 revision %s，現在 %s），未發布。可能是另一台電腦或另一個 Rhino 剛發布過；同一時間請只由一台電腦發布。請等雲端同步結束，重新跑 Nexus 選單 6 檢核後再發布。 | The Registry was updated after Verify (revision %s at Verify, %s now). Nothing was published. Another computer or Rhino session may have just published; publish from only one computer at a time. Wait for cloud sync to finish, run Nexus menu 6 Verify again, then publish. |
 
 ## Duplicate Layout
 
