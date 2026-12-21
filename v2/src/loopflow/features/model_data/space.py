@@ -124,15 +124,61 @@ def point_on_polygon_edge(polygon, x: float, y: float) -> bool:
     return False
 
 
+def _edges(polygon):
+    points = tuple(map(_xy, polygon))
+    return tuple((points[i - 1], point) for i, point in enumerate(points)
+                 if points[i - 1] != point)
+
+
+def _crosses(edges_a, edges_b):
+    """兩條邊在各自內部穿越，不含端點或共邊。"""
+    def side(a, b, p):
+        return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+
+    for a, b in edges_a:
+        for c, d in edges_b:
+            if side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0:
+                return True
+    return False
+
+
+def _interior_spans(edges, y):
+    xs = sorted(x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+                for (x1, y1), (x2, y2) in edges if (y1 > y) != (y2 > y))
+    return tuple(zip(xs[::2], xs[1::2]))
+
+
+def _interior_rows(first, second):
+    # 排除穿越後，相鄰頂點高度之間的邊順序固定，取中間一列即可。
+    heights = sorted({a[1] for a, _ in first + second})
+    for low, high in zip(heights, heights[1:]):
+        y = (low + high) / 2
+        yield _interior_spans(first, y), _interior_spans(second, y)
+
+
+def interiors_overlap(left, right) -> bool:
+    if not aabb_overlap_area(left, right):
+        return False
+    first, second = _edges(left), _edges(right)
+    if _crosses(first, second):
+        return True
+    return any(min(b, d) - max(a, c) > 1e-9
+               for xs, ys in _interior_rows(first, second)
+               for a, b in xs for c, d in ys)
+
+
 def polygon_inside(inner, outer) -> bool:
-    """內圈頂點都在外圈內或邊上（共邊可）。"""
+    """整圈須在框內，可共邊，不可跨凹口。"""
     if not inner or not outer:
         return False
-    for pt in inner:
-        x, y = _xy(pt)
+    for x, y in map(_xy, inner):
         if not (point_in_polygon(outer, x, y) or point_on_polygon_edge(outer, x, y)):
             return False
-    return True
+    first, second = _edges(inner), _edges(outer)
+    if _crosses(first, second):
+        return False
+    return all(any(c - 1e-9 <= a and b <= d + 1e-9 for c, d in ys)
+               for xs, ys in _interior_rows(first, second) for a, b in xs)
 
 
 def parse_level_datum(name: str):
@@ -221,19 +267,19 @@ def find_overlaps(spaces: Sequence[dict]) -> Tuple[Tuple[str, str], ...]:
         for right in spaces[i + 1 :]:
             if left["level_id"] != right["level_id"]:
                 continue
-            if aabb_overlap_area(left["polygon"], right["polygon"]) > 0:
+            if interiors_overlap(left["polygon"], right["polygon"]):
                 conflicts.append((left["space_display"], right["space_display"]))
     return tuple(conflicts)
 
 
 def find_xy_overlaps_other_level(spaces: Sequence[dict]) -> Tuple[Tuple[str, str], ...]:
-    """平面 AABB 重疊但樓層不同：契約允許，實機時需讓使用者看見。"""
+    """平面內部重疊但樓層不同：契約允許，實機時需讓使用者看見。"""
     pairs = []
     for i, left in enumerate(spaces):
         for right in spaces[i + 1 :]:
             if left["level_id"] == right["level_id"]:
                 continue
-            if aabb_overlap_area(left["polygon"], right["polygon"]) > 0:
+            if interiors_overlap(left["polygon"], right["polygon"]):
                 pairs.append((left["space_display"], right["space_display"]))
     return tuple(pairs)
 

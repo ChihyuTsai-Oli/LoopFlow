@@ -396,6 +396,38 @@ class SpaceBoundaryTests(unittest.TestCase):
         self.assertEqual(result.blocking, ("space_not_in_level",))
         self.assertIsNone(session.get_object_user_text("room", SPACE_ID_KEY))
 
+    def test_real_room_interiors(self):
+        triangle = [(0, 0), (8, 0), (0, 8)]
+        corner = [(0, 0), (8, 0), (8, 2), (2, 2), (2, 8), (0, 8)]
+        for a, b, expected in (
+            (triangle, [(8, 8), (8, 0), (0, 8)], True),
+            (corner, [(2, 2), (8, 2), (8, 8), (2, 8)], True),
+            (triangle, triangle[::-1], False),
+            (triangle, [(1, 1), (2, 1), (1, 2)], False),
+            (corner, [(1, 3), (6, 3), (6, 4), (1, 4)], False),
+            (ROOM_POLY, [(3, 0), (4, 0), (4, 7), (3, 7)], False),
+        ):
+            with self.subTest(a=a, b=b):
+                session = _session()
+                drafts = _add_spaces(session, [
+                    dict(space_display=name, polygon=poly, level_id=LEVEL_1)
+                    for name, poly in (("甲", a), ("乙", b))
+                ])
+                result = register_space_boundaries(session, drafts)
+                self.assertEqual(result.ok, expected, result.message)
+                if not expected:
+                    self.assertEqual(result.blocking, ("space_overlap",))
+
+    def test_room_edge_crossing_off_center_notch_blocks(self):
+        session = _session()
+        frame = [(0, 0), (20, 0), (20, 10), (4, 10), (4, 3), (3, 3), (3, 10), (0, 10)]
+        _add_level(session, "frame", "0", frame)
+        session.add_object("room", selected=True, name="走廊")
+        session.set_curve("room", [(1, 1), (19, 1), (19, 8), (1, 8)], closed=True)
+        result = register_space_boundaries(session, drafts_from_selection(session))
+        self.assertEqual(result.blocking, ("space_not_in_level",))
+        self.assertIsNone(session.get_object_user_text("frame", LEVEL_ID_KEY))
+
     def test_shared_edge_with_level_frame_passes(self):
         session = _session()
         _add_level(session, "ffl-1", "0", FLOOR_POLY, elevation=0.0)

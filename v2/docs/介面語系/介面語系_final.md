@@ -371,8 +371,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.041` | 使用者取消輸入空間名稱。 | Space-name entry cancelled. |
 | `nexus_metadata.042` | 有 %s 條無效曲線（未封閉、頂點不足、或缺名稱／樓層）。 | %s curves are invalid (open, too few vertices, or missing a name or level). |
 | `nexus_metadata.043` | 有 %s 個空間同時對到多個同高程樓層框，已停止。 | %s spaces match multiple level boundaries at the same elevation. Operation stopped. |
-| `nexus_metadata.044` | 有 %s 個空間對不到樓層框。空間框須與樓層框高程差在 ±%s 內，且整圈在樓層框裡面。 | %s spaces do not match a level boundary. A space boundary must be within ±%s in elevation of a level boundary and entirely inside it. |
-| `nexus_metadata.045` | Space 面積重疊（同一樓層），已停止。衝突：%s | Spaces overlap on the same level. Operation stopped. Conflicts: %s |
+| `nexus_metadata.044` | 有 %s 個空間超出高程框或高差過大。請將整圈移入框內，高差保持在 ±%s 內。 | %s spaces extend outside the level boundary or exceed the elevation tolerance. Keep each entire boundary inside and the elevation difference within ±%s. |
+| `nexus_metadata.045` | 同樓層空間重疊（%s）。請調整空間框後重新登記。 | Spaces overlap on the same level (%s). Adjust the boundaries and register them again. |
 | `nexus_metadata.046` | 請執行 Nexus 5 寫入模型 Metadata，把正確資料寫回。 | Run Nexus 5 — Write Model Metadata to write the correct data back to the model. |
 | `nexus_metadata.047` | ID編號 | Type ID |
 | `nexus_metadata.048` | 類型類別 | Type Category |

@@ -1208,12 +1208,12 @@
     "en": "%s spaces match multiple level boundaries at the same elevation. Operation stopped."
   },
   "nexus_metadata.044": {
-    "zh-TW": "有 %s 個空間對不到樓層框。空間框須與樓層框高程差在 ±%s 內，且整圈在樓層框裡面。",
-    "en": "%s spaces do not match a level boundary. A space boundary must be within ±%s in elevation of a level boundary and entirely inside it."
+    "zh-TW": "有 %s 個空間超出高程框或高差過大。請將整圈移入框內，高差保持在 ±%s 內。",
+    "en": "%s spaces extend outside the level boundary or exceed the elevation tolerance. Keep each entire boundary inside and the elevation difference within ±%s."
   },
   "nexus_metadata.045": {
-    "zh-TW": "Space 面積重疊（同一樓層），已停止。衝突：%s",
-    "en": "Spaces overlap on the same level. Operation stopped. Conflicts: %s"
+    "zh-TW": "同樓層空間重疊（%s）。請調整空間框後重新登記。",
+    "en": "Spaces overlap on the same level (%s). Adjust the boundaries and register them again."
   },
   "nexus_metadata.046": {
     "zh-TW": "請執行 Nexus 5 寫入模型 Metadata，把正確資料寫回。",
