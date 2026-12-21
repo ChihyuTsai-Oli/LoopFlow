@@ -77,6 +77,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from project_fixture import bind_project, read_project_config, registry_dir  # noqa: E402
 
 MISSING = "ffffffff-ffff-4fff-8fff-ffffffffffff"
+SECOND = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
 
 
 def _filled_height(**extra):
@@ -255,6 +256,47 @@ class HealthTests(unittest.TestCase):
         state = session.get_view_state("tag")
         self.assertEqual(state.color, COLOR_BROKEN_RGB)
         self.assertFalse(state.color_by_layer)
+
+    def test_rebind_is_stale_until_infused(self):
+        """fc-08：高程 000 改綁到 320 後，未灌入前 TAG-O 顯示過期；灌入後為 320 且正常。"""
+        from loopflow.features.infuser.part import run_infuser_part
+        from loopflow.features.tagger.binding import write_object_binding
+
+        session = _session()
+        _add_block(session, "tag", "TAG_HEIGHT_GRAB", user_text=_filled_height())
+        _stamp(session, "tag")
+        payload = _payload(objects=[_object_row(), _object_row(object_id=SECOND, elevation_display="320")])
+        self.assertEqual(_run(session, registry=payload).details["counts"]["healthy"], 1)
+        template = _catalog().by_block_name("TAG_HEIGHT_GRAB")
+        write_object_binding(session, "tag", template, SECOND)
+        rebound = _run(session, registry=payload)
+        self.assertEqual(rebound.details["counts"]["stale"], 1)
+        infused = run_infuser_part(session, catalog=_catalog(), registry=payload)
+        self.assertTrue(infused.ok, infused.message)
+        self.assertEqual(session.get_object_user_text("tag", ELEVATION_DISPLAY_KEY), "320")
+        self.assertEqual(_run(session, registry=payload).details["counts"]["healthy"], 1)
+
+    def test_rebind_without_registry_is_still_stale(self):
+        """沒有 Registry 時版次比對一律不過期，所以改綁要連同過期標記一起處理。"""
+        from loopflow.features.tagger.binding import write_object_binding
+
+        session = _session()
+        _add_live_source(session)
+        _add_live_source(session, object_id=SECOND)
+        _add_block(session, "tag", "TAG_HEIGHT_GRAB", user_text=_filled_height())
+        _stamp(session, "tag")
+        self.assertEqual(_run(session, registry=None).details["counts"]["healthy"], 1)
+        write_object_binding(session, "tag", _catalog().by_block_name("TAG_HEIGHT_GRAB"), SECOND)
+        self.assertEqual(_run(session, registry=None).details["counts"]["stale"], 1)
+
+    def test_rebinding_same_source_keeps_state(self):
+        from loopflow.features.tagger.binding import write_object_binding
+
+        session = _session()
+        _add_block(session, "tag", "TAG_HEIGHT_GRAB", user_text=_filled_height())
+        _stamp(session, "tag")
+        write_object_binding(session, "tag", _catalog().by_block_name("TAG_HEIGHT_GRAB"), OBJECT_ID)
+        self.assertEqual(_run(session).details["counts"]["healthy"], 1)
 
     def test_missing_registry_is_pending_not_orphaned(self):
         """fc-16：Registry 與備份都不在、模型也讀不到來源時，保留原值，只列為待檢查。"""
