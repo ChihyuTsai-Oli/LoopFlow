@@ -33,10 +33,10 @@ For complete command and workflow instructions, see the [LoopFlow Navigation](./
 
 ### Installation
 
-1. Open Rhino 8 or 9, run `PackageManager`, search for `LoopFlow`, and install 2.2.6.
+1. Open Rhino 8 or 9, run `PackageManager`, search for `LoopFlow`, and install 2.4.0.
 2. **Quit Rhino completely and reopen it.**
 
-You can also download `loopflow-2.2.6-rh8_0-win.yak` from [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) and install from file.
+You can also download `loopflow-2.4.0-rh8_0-win.yak` from [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) and install from file.
 
 After install:
 

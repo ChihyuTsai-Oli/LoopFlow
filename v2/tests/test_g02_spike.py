@@ -112,7 +112,7 @@ class G02SpikePackagingTests(unittest.TestCase):
     def test_manifest_includes_toolbar(self):
         text = (SPIKE / "manifest.yml").read_text(encoding="utf-8")
         self.assertIn("name: loopflow", text)
-        self.assertIn("version: 2.2.6", text)
+        self.assertIn("version: 2.4.0", text)
         self.assertIn("icon: icon.png", text)
         self.assertIn("semi-automated design and documentation workflow", text)
         self.assertNotIn("Toolbar RUI is not included yet", text)
@@ -124,7 +124,7 @@ class G02SpikePackagingTests(unittest.TestCase):
         self.assertIn("docs\\toolbar\\LoopFlow.rui", text)
         self.assertIn("Replace generated LoopFlow.rui", text)
         self.assertIn("yak must contain exactly one rui", text)
-        self.assertIn('Version = "2.2.6"', text)
+        self.assertIn('Version = "2.4.0"', text)
         self.assertIn('Join-Path $Spike "icon.png"', text)
         self.assertIn("icon.png", text)
         self.assertIn("Tag_Blocks_3dm\\Tag_Blocks.3dm", text)

@@ -10,7 +10,7 @@ This page is the **documentation entry** opened by the Rhino command `LFDocument
 | [Tag Block Reference](./TAG_BLOCKS.md) | Choose Tag Blocks and read their fields and status |
 | [Tutorials](https://www.youtube.com/@Chihyu-Oli/playlists) | Workflow videos |
 
-Videos are not all updated for LoopFlow 2 yet. Install 2.2.6 from Package Manager.
+Videos are not all updated for LoopFlow 2 yet. Install 2.4.0 from Package Manager.
 
 ---
 
@@ -26,7 +26,7 @@ Videos are not all updated for LoopFlow 2 yet. Install 2.2.6 from Package Manage
 | [Tag Block 說明](./TAG_BLOCKS_TW.md) | 選擇 Tag 圖塊、辨識欄位與狀態 |
 | [教學影片](https://www.youtube.com/@Chihyu-Oli/playlists) | 工作流程影片 |
 
-教學影片尚未全部更新為 LoopFlow 2。請用 Package Manager 安裝 2.2.6。
+教學影片尚未全部更新為 LoopFlow 2。請用 Package Manager 安裝 2.4.0。
 
 ---
 

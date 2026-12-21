@@ -6,6 +6,22 @@ All notable changes to LoopFlow will be documented here.
 
 ---
 
+## [2.4.0] - 2026-12-21
+
+Install this version. Safety update: fixes from a full feature review that prevent data loss and wrong drawings. Commands and the toolbar are unchanged.
+
+- Publishing is safer: a failed publish never touches the backup; checking a lock no longer closes another Rhino; a lock left by another computer is offered for release only after 30 seconds; publishing from a drawing-only file, replacing most objects, or publishing from a different 3D file stops or asks first; after Save As, the main model continues publishing
+- A damaged Registry, a renamed project, or a missing Registry stops with clear next steps
+- Extract defaults to Add New; Replace changes only the old drawing you choose and deletes it only after the new copy is complete
+- Choosing a broken Dictionary no longer changes the project settings; settings are written safely
+- Tags are not marked disconnected while the Registry is temporarily unavailable; rebinding, a different revision, or a different project shows them as out of date
+- Index Tags follow the sheet ID; after inserting or deleting pages or changing the start number, you are asked to run Layout ID first; duplicate drawing numbers are flagged
+- Several drawing lists can be kept separately; spaces use the actual boundaries; ID conflicts skip only the affected objects; Anchor no longer mismatches sections or creates extra frames
+- Every stop message explains the next step, in Traditional Chinese and English
+- After installing: the first TAG-O run shows older Tags as out of date; run Infuser once. Tags that were wrongly marked disconnected before still need rebinding. Quit Rhino completely after install
+
+---
+
 ## [2.3.0] - 2026-12-13
 
 This GitHub tag organizes the source and public documentation: the current file list no longer includes the older source and packaging script, and the command guide is shorter for first-time users. Rhino commands and the toolbar are unchanged. The current Package Manager package remains 2.2.6.
