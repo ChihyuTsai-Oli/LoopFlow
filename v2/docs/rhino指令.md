@@ -215,7 +215,7 @@
 - Text Dot 給圖 B 的 Anchor Frame 對名。
 - 抽出線只留 Drawing 的 `lf_*`，不含 3D 的 `_01`～`_14`。
 - 寫 `lf_drawing_id`、來源 `lf_view_id`（圖層前綴與框名完整相同，`LF_立面` 不會對到 `LF_立面2`）、來源 revision 與 `lf_source_object_ids`。
-- 同一 View／同一剖面若已有抽出，選取代／新增／略過。
+- 同一 View／同一剖面若已有抽出，選新增（預設）／取代／略過。有多份舊稿時從清單選要取代哪一份；取代前會反白該份並顯示件數，確認後才進行。新稿全部複製成功才刪除舊稿，失敗時舊稿保留。
 - 已人工修改（`lf_provenance_state=modified`）不會被取代覆蓋。
 - 可對抽出的圖 B 直接跑 Anchor Frame。
 - Esc／取消、Layout 頁、找不到剖面圖層、兩個框完整同名，都不寫入。

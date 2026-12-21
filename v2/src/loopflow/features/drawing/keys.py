@@ -53,7 +53,7 @@ MODE_SKIP = "skip"
 
 def mode_labels():
     return (
-        (t("extract_cp.025"), MODE_REPLACE),
         (t("extract_cp.026"), MODE_ADD),
+        (t("extract_cp.025"), MODE_REPLACE),
         (t("extract_cp.027"), MODE_SKIP),
     )

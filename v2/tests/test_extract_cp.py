@@ -103,7 +103,7 @@ def _extract_ids(session: MemorySession):
     ]
 
 
-def _run(session, roots=("A-A",), mode="add"):
+def _run(session, roots=("A-A",), mode="add", pick_target=None, confirm_replace=None):
     messages = []
 
     def _pick_roots(_current, _available):
@@ -116,8 +116,19 @@ def _run(session, roots=("A-A",), mode="add"):
         session,
         pick_roots=_pick_roots,
         pick_mode=_pick_mode,
+        pick_target=pick_target,
+        confirm_replace=confirm_replace or (lambda _current, _info: True),
         show_message=messages.append,
     ), messages
+
+
+def _drawings(session):
+    """drawing_id → 物件集合。"""
+    groups = {}
+    for object_id in _extract_ids(session):
+        key = session.get_object_user_text(object_id, drawing_keys.DRAWING_ID_KEY)
+        groups.setdefault(key, set()).add(object_id)
+    return groups
 
 
 class ContractFixtureTests(unittest.TestCase):
@@ -298,6 +309,134 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(second.status, "blocked")
         self.assertIn("modified_drawing", second.blocking)
         self.assertEqual(_snapshot(session)["ids"], before["ids"])
+
+    def test_add_is_the_default_option(self):
+        """fc-04：選單預設是「新增」。"""
+        self.assertEqual(drawing_keys.mode_labels()[0][1], drawing_keys.MODE_ADD)
+
+    def _two_drafts(self):
+        session = _session()
+        self.assertTrue(_run(session)[0].ok)
+        first = set(_extract_ids(session))
+        self.assertTrue(_run(session, mode=drawing_keys.MODE_ADD)[0].ok)
+        groups = _drawings(session)
+        self.assertEqual(len(groups), 2)
+        first_id = next(key for key, ids in groups.items() if ids == first)
+        second_id = next(key for key in groups if key != first_id)
+        return session, first_id, second_id
+
+    def test_replace_only_the_chosen_draft(self):
+        """fc-04：兩份舊稿只取代指定的一份，沿用其圖面編號。"""
+        session, first_id, second_id = self._two_drafts()
+        untouched = set(_drawings(session)[second_id])
+        offered = []
+
+        def _pick(_current, info):
+            offered.append(sorted(item["drawing_id"] for item in info["drawings"]))
+            return first_id
+
+        result, _messages = _run(session, mode=drawing_keys.MODE_REPLACE, pick_target=_pick)
+        self.assertTrue(result.ok, result.message)
+        self.assertEqual(offered, [sorted([first_id, second_id])])
+        groups = _drawings(session)
+        self.assertEqual(len(_extract_ids(session)), 6)
+        self.assertEqual(groups[second_id], untouched)
+        self.assertEqual(len(groups[first_id]), 3)
+
+    def test_replace_confirm_highlights_target_and_shows_count(self):
+        session, first_id, second_id = self._two_drafts()
+        target = set(_drawings(session)[first_id])
+        seen = []
+
+        def _confirm(current, info):
+            selected = {
+                object_id
+                for object_id in current.iter_object_ids()
+                if (current.get_view_state(object_id) or None) and current.get_view_state(object_id).selected
+            }
+            seen.append((info["count"], selected))
+            return False
+
+        before = _snapshot(session)["ids"]
+        result, _messages = _run(
+            session,
+            mode=drawing_keys.MODE_REPLACE,
+            pick_target=lambda _c, _i: first_id,
+            confirm_replace=_confirm,
+        )
+        self.assertEqual(result.status, "cancelled")
+        self.assertEqual(seen, [(3, target)])
+        self.assertEqual(_snapshot(session)["ids"], before)
+
+    def _assert_failed_replace_keeps_old(self, session, prepare):
+        self.assertTrue(_run(session)[0].ok)
+        old = set(_extract_ids(session))
+        prepare(session)
+        result, messages = _run(session, mode=drawing_keys.MODE_REPLACE)
+        self.assertFalse(result.ok)
+        self.assertEqual(messages, [])
+        self.assertEqual(set(_extract_ids(session)), old)
+        self.assertIn("舊稿", result.message)
+        return result
+
+    def test_empty_source_keeps_old_draft(self):
+        def _empty(session):
+            for object_id in ("vis", "hat", "crv"):
+                session.delete_object(object_id)
+
+        result = self._assert_failed_replace_keeps_old(_session(), _empty)
+        self.assertIn("empty_source", result.blocking)
+
+    def test_all_copies_failing_keeps_old_draft(self):
+        def _broken(session):
+            session.copy_object = lambda _object_id: None
+
+        self._assert_failed_replace_keeps_old(_session(), _broken)
+
+    def test_partial_copy_failure_removes_new_and_keeps_old(self):
+        def _flaky(session):
+            real = session.copy_object
+            calls = []
+
+            def _copy(object_id):
+                calls.append(object_id)
+                return None if len(calls) == 2 else real(object_id)
+
+            session.copy_object = _copy
+
+        self._assert_failed_replace_keeps_old(_session(), _flaky)
+
+    def test_error_midway_removes_new_and_keeps_old(self):
+        def _boom(session):
+            real = session.copy_object
+            calls = []
+
+            def _copy(object_id):
+                calls.append(object_id)
+                if len(calls) == 2:
+                    raise RuntimeError("simulated failure")
+                return real(object_id)
+
+            session.copy_object = _copy
+
+        self._assert_failed_replace_keeps_old(_session(), _boom)
+
+    def test_modified_draft_does_not_block_replacing_another(self):
+        session, first_id, second_id = self._two_drafts()
+        for object_id in _drawings(session)[first_id]:
+            session.set_object_user_text(object_id, drawing_keys.PROVENANCE_STATE_KEY, drawing_keys.STATE_MODIFIED)
+        frozen = set(_drawings(session)[first_id])
+        offered = []
+
+        def _pick(_current, info):
+            offered.append([item["drawing_id"] for item in info["drawings"]])
+            return second_id
+
+        result, _messages = _run(session, mode=drawing_keys.MODE_REPLACE, pick_target=_pick)
+        self.assertTrue(result.ok, result.message)
+        groups = _drawings(session)
+        self.assertEqual(groups[first_id], frozen)
+        self.assertEqual(len(groups[second_id]), 3)
 
     def test_cancel_zero_write(self):
         session = _session()

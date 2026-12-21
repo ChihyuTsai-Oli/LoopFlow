@@ -277,6 +277,45 @@ def previous_is_modified(session: RhinoSession, object_ids: Sequence[str]) -> bo
     return False
 
 
+def previous_drawings(session: RhinoSession, object_ids: Sequence[str]) -> Tuple[dict, ...]:
+    """前次產出依 lf_drawing_id 分組：每份舊稿的編號、物件與是否人工修改。"""
+    groups = {}
+    order = []
+    for object_id in object_ids:
+        drawing_id = text(session.get_object_user_text(object_id, drawing_keys.DRAWING_ID_KEY)) or ""
+        if drawing_id not in groups:
+            groups[drawing_id] = []
+            order.append(drawing_id)
+        groups[drawing_id].append(object_id)
+    found = []
+    for index, drawing_id in enumerate(order, 1):
+        ids = tuple(groups[drawing_id])
+        found.append(
+            {
+                "index": index,
+                "drawing_id": drawing_id,
+                "ids": ids,
+                "count": len(ids),
+                "modified": previous_is_modified(session, ids),
+            }
+        )
+    return tuple(found)
+
+
+def _highlight(session: RhinoSession, object_ids: Sequence[str]) -> None:
+    from loopflow.features.model_data.verify import select_only
+
+    select_only(session, tuple(object_ids))
+
+
+def _remove_created(session: RhinoSession, created: Sequence[str]) -> None:
+    for object_id in created:
+        try:
+            session.delete_object(object_id)
+        except Exception:
+            pass
+
+
 def _snapshot_layers(session: RhinoSession):
     snapshot = {}
     locked_fn = getattr(session, "layer_locked", None)
@@ -320,9 +359,15 @@ def _finish_copy(
     source_root: str,
     revision,
     coverage: Dict[str, int],
+    created: Optional[list] = None,
+    failures: Optional[list] = None,
 ) -> bool:
     if not new_id:
+        if failures is not None:
+            failures.append(source_id)
         return False
+    if created is not None:
+        created.append(new_id)
     source_ids = source_object_ids(session, source_id)
     session.set_object_layer(new_id, target)
     reset = getattr(session, "reset_object_to_bylayer", None)
@@ -354,6 +399,8 @@ def _copy_loose_text_dots(
     view_id: Optional[str],
     revision,
     coverage: Dict[str, int],
+    created: Optional[list] = None,
+    failures: Optional[list] = None,
 ) -> int:
     """複製剖面根圖層底下已散開的 Text Dot。圖塊裡的點由成員迴圈處理。"""
     prefix = root + "::"
@@ -381,6 +428,8 @@ def _copy_loose_text_dots(
             source_root=root,
             revision=revision,
             coverage=coverage,
+            created=created,
+            failures=failures,
         ):
             copied += 1
     return copied
@@ -439,6 +488,40 @@ def _write_element(
         session.set_object_user_text(object_id, drawing_keys.SOURCE_REVISION_KEY, str(revision))
 
 
+def _resolve_target(session, root, previous, target):
+    """取代對象：指定的那一份舊稿。回 (舊稿資料, None) 或 (None, 停止結果)。"""
+    groups = previous_drawings(session, previous)
+    if target is None:
+        if len(groups) != 1:
+            return None, results.blocked(
+                STAGE,
+                t("extract_cp.034") % root,
+                ("replace_target_required",),
+                command_id=COMMAND_ID,
+                details={"root": root},
+            )
+        chosen = groups[0]
+    else:
+        chosen = next((item for item in groups if item["drawing_id"] == target), None)
+        if chosen is None:
+            return None, results.blocked(
+                STAGE,
+                t("extract_cp.034") % root,
+                ("replace_target_required",),
+                command_id=COMMAND_ID,
+                details={"root": root},
+            )
+    if chosen["modified"]:
+        return None, results.blocked(
+            STAGE,
+            t("extract_cp.024") % root,
+            ("modified_drawing",),
+            command_id=COMMAND_ID,
+            details={"root": root},
+        )
+    return chosen, None
+
+
 def extract_root(
     session: RhinoSession,
     root: str,
@@ -446,7 +529,9 @@ def extract_root(
     mode: str,
     views: Sequence[Mapping],
     revision,
+    target: Optional[str] = None,
 ) -> results.Result:
+    """抽出一個剖面。取代時先複製整批新稿並核對，全部成功才刪除指定的那一份舊稿。"""
     matched = match_view_for_root(root, views)
     if not matched.ok:
         return matched
@@ -454,10 +539,8 @@ def extract_root(
     view_id = text((view or {}).get("view_id"))
     previous = previous_elements(session, view_id=view_id, source_root=root)
     drawing_id = None
+    replaced = ()
     if previous:
-        drawing_id = text(
-            session.get_object_user_text(previous[0], drawing_keys.DRAWING_ID_KEY)
-        )
         if mode == drawing_keys.MODE_SKIP:
             return results.ok(
                 STAGE,
@@ -466,16 +549,11 @@ def extract_root(
                 details={"root": root, "mode": mode, "copied": 0, "coverage": {}},
             )
         if mode == drawing_keys.MODE_REPLACE:
-            if previous_is_modified(session, previous):
-                return results.blocked(
-                    STAGE,
-                    t("extract_cp.024") % root,
-                    ("modified_drawing",),
-                    command_id=COMMAND_ID,
-                    details={"root": root},
-                )
-            for object_id in previous:
-                session.delete_object(object_id)
+            chosen, stopped = _resolve_target(session, root, previous, target)
+            if stopped is not None:
+                return stopped
+            drawing_id = chosen["drawing_id"] or None
+            replaced = chosen["ids"]
         elif mode == drawing_keys.MODE_ADD:
             drawing_id = _new_id()
         else:
@@ -488,13 +566,6 @@ def extract_root(
     if not drawing_id:
         drawing_id = _new_id()
 
-    _ensure_extract_layer(session, EXTRACT_LAYER_ROOT)
-    _ensure_extract_layer(session, drawing_keys.LAYER_VISIBLE, drawing_keys.COLOR_VISIBLE)
-    _ensure_extract_layer(session, drawing_keys.LAYER_HATCH, drawing_keys.COLOR_HATCH)
-
-    copied = 0
-    coverage = {"indexed": 0, "unindexed": 0, "ambiguous": 0}
-    prefix = root + "::"
     copier = getattr(session, "copy_object", None)
     if not callable(copier):
         return results.failed(
@@ -511,6 +582,92 @@ def extract_root(
             t("extract_cp.023"),
             command_id=COMMAND_ID,
         )
+
+    created = []
+    failures = []
+    coverage = {"indexed": 0, "unindexed": 0, "ambiguous": 0}
+    try:
+        copied = _copy_root(
+            session,
+            root,
+            copier=copier,
+            member_lister=member_lister,
+            member_copier=member_copier,
+            section_blocks=section_blocks,
+            drawing_id=drawing_id,
+            view_id=view_id,
+            revision=revision,
+            coverage=coverage,
+            created=created,
+            failures=failures,
+        )
+    except Exception as exc:
+        _remove_created(session, created)
+        return results.failed(
+            STAGE,
+            t("extract_cp.030") % (root, exc),
+            command_id=COMMAND_ID,
+            details={"root": root, "exception": str(exc)},
+        )
+
+    if mode == drawing_keys.MODE_REPLACE and replaced:
+        if failures:
+            _remove_created(session, created)
+            return results.failed(
+                STAGE,
+                t("extract_cp.029") % (root, len(failures)),
+                command_id=COMMAND_ID,
+                details={"root": root, "failed": len(failures)},
+            )
+        if copied == 0:
+            _remove_created(session, created)
+            return results.blocked(
+                STAGE,
+                t("extract_cp.028") % root,
+                ("empty_source",),
+                command_id=COMMAND_ID,
+                details={"root": root},
+            )
+        # 新稿全部成功才刪除指定的那一份舊稿；其他舊稿不動。
+        for object_id in replaced:
+            session.delete_object(object_id)
+
+    return results.ok(
+        STAGE,
+        t("extract_cp.008") % (root, copied),
+        command_id=COMMAND_ID,
+        details={
+            "root": root,
+            "view_id": view_id,
+            "drawing_id": drawing_id,
+            "mode": mode,
+            "copied": copied,
+            "coverage": coverage,
+            "replaced": len(replaced),
+        },
+    )
+
+
+def _copy_root(
+    session: RhinoSession,
+    root: str,
+    *,
+    copier,
+    member_lister,
+    member_copier,
+    section_blocks,
+    drawing_id: str,
+    view_id: Optional[str],
+    revision,
+    coverage: Dict[str, int],
+    created: list,
+    failures: list,
+) -> int:
+    _ensure_extract_layer(session, EXTRACT_LAYER_ROOT)
+    _ensure_extract_layer(session, drawing_keys.LAYER_VISIBLE, drawing_keys.COLOR_VISIBLE)
+    _ensure_extract_layer(session, drawing_keys.LAYER_HATCH, drawing_keys.COLOR_HATCH)
+    copied = 0
+    prefix = root + "::"
     for path in session.layer_paths():
         if path != root and not str(path).startswith(prefix):
             continue
@@ -534,6 +691,8 @@ def extract_root(
                 source_root=root,
                 revision=revision,
                 coverage=coverage,
+                created=created,
+                failures=failures,
             ):
                 copied += 1
 
@@ -568,6 +727,8 @@ def extract_root(
                 source_root=root,
                 revision=revision,
                 coverage=coverage,
+                created=created,
+                failures=failures,
             ):
                 copied += 1
 
@@ -579,28 +740,17 @@ def extract_root(
         view_id=view_id,
         revision=revision,
         coverage=coverage,
+        created=created,
+        failures=failures,
     )
-
-    return results.ok(
-        STAGE,
-        t("extract_cp.008") % (root, copied),
-        command_id=COMMAND_ID,
-        details={
-            "root": root,
-            "view_id": view_id,
-            "drawing_id": drawing_id,
-            "mode": mode,
-            "copied": copied,
-            "coverage": coverage,
-        },
-    )
+    return copied
 
 
 def extract_drawings(
     session: RhinoSession,
     roots: Sequence[str],
     *,
-    mode: str = drawing_keys.MODE_REPLACE,
+    mode: str = drawing_keys.MODE_ADD,
     revision=None,
 ) -> results.Result:
     views = listed_views(session)
@@ -655,6 +805,7 @@ def _default_pick_mode(_session: RhinoSession, info: Mapping) -> Optional[str]:
         t("extract_cp.010") % info.get("root"),
         labels,
         t("extract_cp.004"),
+        default=labels[0],
     )
     if chosen is None:
         return None
@@ -662,6 +813,32 @@ def _default_pick_mode(_session: RhinoSession, info: Mapping) -> Optional[str]:
         if chosen == label:
             return mode
     return None
+
+
+def _target_label(item: Mapping) -> str:
+    return t("extract_cp.032") % (item.get("index"), item.get("count"), str(item.get("drawing_id") or "?")[:8])
+
+
+def _default_pick_target(_session: RhinoSession, info: Mapping) -> Optional[str]:
+    from loopflow.platform.rhino.prompts import ask_popup_choice
+
+    items = list(info.get("drawings") or ())
+    labels = [_target_label(item) for item in items]
+    chosen = ask_popup_choice(
+        t("extract_cp.031") % (info.get("root"), len(items)),
+        labels,
+        t("extract_cp.004"),
+    )
+    for label, item in zip(labels, items):
+        if chosen == label:
+            return item.get("drawing_id")
+    return None
+
+
+def _default_confirm_replace(_session: RhinoSession, info: Mapping) -> bool:
+    from loopflow.platform.rhino.prompts import ask_yes_no
+
+    return ask_yes_no(t("extract_cp.033") % (info.get("root"), info.get("count")))
 
 
 def _summary(details: Mapping) -> str:
@@ -690,7 +867,10 @@ def run_extract_cp(
     pick_roots: Optional[PickRoots] = None,
     pick_mode: Optional[PickMode] = None,
     show_message: Optional[ShowMessage] = None,
+    pick_target=None,
+    confirm_replace=None,
 ) -> results.Result:
+    """pick_target(session, info) 選要取代哪一份舊稿；confirm_replace(session, info) 反白後確認。"""
     if session is None:
         return results.failed(STAGE, t("extract_cp.014"), command_id=COMMAND_ID)
 
@@ -720,7 +900,10 @@ def run_extract_cp(
 
         views = listed_views(current)
         modes = {}
+        targets = {}
         chooser = pick_mode or _default_pick_mode
+        target_picker = pick_target or _default_pick_target
+        confirmer = confirm_replace or _default_confirm_replace
         for root in wanted:
             matched = match_view_for_root(root, views)
             if not matched.ok:
@@ -743,6 +926,51 @@ def run_extract_cp(
             if chosen is None:
                 return results.cancelled(STAGE, t("extract_cp.019"), command_id=COMMAND_ID)
             modes[root] = chosen
+            if chosen != drawing_keys.MODE_REPLACE:
+                continue
+            groups = previous_drawings(current, previous)
+            replaceable = [item for item in groups if not item["modified"]]
+            if not replaceable:
+                return results.blocked(
+                    STAGE,
+                    t("extract_cp.024") % root,
+                    ("modified_drawing",),
+                    command_id=COMMAND_ID,
+                    details={"root": root},
+                )
+            if len(replaceable) == 1:
+                target = replaceable[0]
+            else:
+                picked = target_picker(
+                    current,
+                    {
+                        "root": root,
+                        "drawings": tuple(
+                            {key: item[key] for key in ("index", "drawing_id", "count")}
+                            for item in replaceable
+                        ),
+                    },
+                )
+                if picked is None:
+                    return results.cancelled(STAGE, t("extract_cp.019"), command_id=COMMAND_ID)
+                target = next((item for item in replaceable if item["drawing_id"] == picked), None)
+                if target is None:
+                    return results.blocked(
+                        STAGE,
+                        t("extract_cp.024") % root,
+                        ("modified_drawing",),
+                        command_id=COMMAND_ID,
+                        details={"root": root},
+                    )
+            # 取代前反白目標、顯示件數，並提醒手改線條會一起刪除。
+            _highlight(current, target["ids"])
+            if not confirmer(
+                current,
+                {"root": root, "drawing_id": target["drawing_id"], "count": target["count"]},
+            ):
+                _highlight(current, ())
+                return results.cancelled(STAGE, t("extract_cp.019"), command_id=COMMAND_ID)
+            targets[root] = target["drawing_id"]
 
         layer_snapshot = _snapshot_layers(current)
         revision = _registry_revision(current)
@@ -762,6 +990,7 @@ def run_extract_cp(
                     mode=modes[root],
                     views=views,
                     revision=revision,
+                    target=targets.get(root),
                 )
                 if not outcome.ok:
                     return outcome

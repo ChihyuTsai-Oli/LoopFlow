@@ -411,12 +411,13 @@ def ask_popup_choice(
     message: str,
     items: Sequence[str],
     title: str = "LoopFlow",
+    default: Optional[str] = None,
 ) -> Optional[str]:
     try:
         import rhinoscriptsyntax as rs  # type: ignore
     except ImportError:
         return None
-    value = rs.ListBox(list(items), message, title)
+    value = rs.ListBox(list(items), message, title, default)
     if value is None:
         return None
     return str(value)
