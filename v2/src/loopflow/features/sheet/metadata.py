@@ -166,13 +166,14 @@ def is_title_frame(
 def scan_layout_pages(
     session: RhinoSession,
     catalog: TagTemplateSet,
+    extra_registered: Sequence[str] = (),
 ) -> Tuple[PageScan, ...]:
     """依頁序盤點每一頁的圖框；未登錄的 Block 名一併回報供使用者決定。"""
     pages_fn = getattr(session, "listed_layout_pages", None)
     objects_fn = getattr(session, "objects_on_layout_page", None)
     if not callable(pages_fn) or not callable(objects_fn):
         return ()
-    registered = registered_title_frame_names(session)
+    registered = tuple(registered_title_frame_names(session)) + tuple(extra_registered or ())
     scans = []
     for index, page in enumerate(pages_fn() or ()):
         page_name = str(page.get("name") or "")

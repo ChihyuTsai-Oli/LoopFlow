@@ -612,8 +612,8 @@ def run_tagger_layout_id(
         unknown = unregistered_block_names(scans)
         picked = _picked_title_frames(register_asker, unknown)
         if picked:
-            register_title_frame_names(current, picked)
-            scans = scan_layout_pages(current, loaded)
+            # fc-15：勾選的圖框先暫存，只用於試算；最後確認後才寫入文件。
+            scans = scan_layout_pages(current, loaded, extra_registered=picked)
             rows, skipped = build_sheet_rows(current, scans, rules)
             unknown = unregistered_block_names(scans)
         if not rows:
@@ -625,6 +625,8 @@ def run_tagger_layout_id(
                 t("layout_id.023"),
                 command_id=COMMAND_ID,
             )
+        if picked:
+            register_title_frame_names(current, picked)
         summary = apply_sheet_rows(current, rows, scans, rules, loaded)
         summary["skipped"] = skipped
         summary["unregistered_blocks"] = unknown

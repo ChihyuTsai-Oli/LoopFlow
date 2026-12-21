@@ -539,6 +539,24 @@ class LayoutIdCommandTests(unittest.TestCase):
         self.assertNotIn(ids["frame-m"], stale)
         self.assertEqual(set(stale_among_sheet_ids(session, catalog, [ids["frame-2"]])), {ids["frame-2"]})
 
+    def test_cancel_or_nothing_writable_keeps_title_frame_registry(self):
+        """fc-15：在核對表取消，或沒有可寫的頁面時，lf_title_frame_blocks 不變。"""
+        session = _session([START_IN])
+        _add_block(session, "frame-1", START_IN, "MyFrame")
+        cancelled = run_tagger_layout_id(session, confirm=lambda _lines: False, ask_register=lambda names: names)
+        self.assertEqual(cancelled.status, "cancelled")
+        self.assertIsNone(session.document_user_text("lf_title_frame_blocks"))
+
+        bare = _session(["未編號頁"])
+        _add_block(bare, "frame-x", "未編號頁", "MyFrame")
+        nothing = run_tagger_layout_id(bare, confirm=lambda _lines: True, ask_register=lambda names: names)
+        self.assertFalse(nothing.ok)
+        self.assertIsNone(bare.document_user_text("lf_title_frame_blocks"))
+
+        confirmed = run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda names: names)
+        self.assertTrue(confirmed.ok, confirmed.message)
+        self.assertEqual(session.document_user_text("lf_title_frame_blocks"), "MyFrame")
+
     def test_no_layout_blocks(self):
         session = _session()
         result = run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ())
