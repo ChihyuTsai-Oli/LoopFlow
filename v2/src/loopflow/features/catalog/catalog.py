@@ -344,12 +344,12 @@ def _catalog_point(session: RhinoSession, object_id: str, pages: Dict[str, int])
     )
 
 
-def _layer_field_ids(session: RhinoSession, layer: str, field: str) -> Tuple[str, ...]:
+def _layer_field_ids(session: RhinoSession, layer: str, field: str, catalog_id: str) -> Tuple[str, ...]:
     ids = []
     for object_id in session.objects_on_layer(layer) or ():
         if not session.is_point(object_id):
             continue
-        if text(session.get_object_user_text(object_id, CATALOG_ID_KEY)) is None:
+        if text(session.get_object_user_text(object_id, CATALOG_ID_KEY)) != catalog_id:
             continue
         actual = text(session.get_object_user_text(object_id, FIELD_KEY))
         if actual != field:
@@ -367,36 +367,45 @@ def _unique_catalog_ids(session: RhinoSession, object_ids: Sequence[str]) -> Tup
     return tuple(found)
 
 
-def _resolve_assign_catalog_id(
-    session: RhinoSession,
-    object_ids: Sequence[str],
-    field: str,
-) -> Tuple[Optional[str], Optional[str]]:
-    """圖號與圖名分次選取、或分批加選，都沿用同一份目錄身分。"""
-    selected = _unique_catalog_ids(session, object_ids)
-    other_field = FIELD_DRAWING_NAME if field == FIELD_DRAWING_NO else FIELD_DRAWING_NO
-    other_layer = NAME_LAYER if field == FIELD_DRAWING_NO else NUMBER_LAYER
-    current_layer = NUMBER_LAYER if field == FIELD_DRAWING_NO else NAME_LAYER
-    other_ids = _unique_catalog_ids(
-        session, _layer_field_ids(session, other_layer, other_field)
-    )
-    current_ids = _unique_catalog_ids(
-        session, _layer_field_ids(session, current_layer, field)
-    )
-    if len(other_ids) == 1:
-        return other_ids[0], None
-    if len(selected) > 1:
-        return None, "mixed_catalog_id"
-    if selected:
-        return selected[0], None
-    if len(current_ids) == 1:
-        return current_ids[0], None
-    return _new_id(), None
+def _catalog_groups(session: RhinoSession) -> Dict[str, List[str]]:
+    """依目錄編號收集定位點，同一份目錄可跨頁。"""
+    groups: Dict[str, List[str]] = {}
+    for oid in session.iter_object_ids(include_hidden=True, include_locked=True):
+        if session.is_point(oid):
+            cid = text(session.get_object_user_text(oid, CATALOG_ID_KEY))
+            if cid:
+                groups.setdefault(cid, []).append(oid)
+    return groups
 
 
-def collect_anchors(session: RhinoSession) -> results.Result:
-    number_ids = _layer_field_ids(session, NUMBER_LAYER, FIELD_DRAWING_NO)
-    name_ids = _layer_field_ids(session, NAME_LAYER, FIELD_DRAWING_NAME)
+def _choose_catalog(session: RhinoSession, choose: Callable) -> Optional[str]:
+    groups = _catalog_groups(session)
+    if not groups:
+        return _new_id()
+    if len(groups) == 1:
+        return next(iter(groups))
+    options = {}
+    for index, (cid, points) in enumerate(groups.items(), 1):
+        pages = sorted({session.layout_page_name_of(oid) or "?" for oid in points})
+        label = "%s. %s  [%s]" % (index, ", ".join(pages), cid)
+        options[label] = cid
+    return options.get(choose(t("catalog.057"), tuple(options), t("catalog.025")))
+
+
+def _selection_required() -> results.Result:
+    return results.blocked(
+        STAGE, t("catalog.011"), ("mixed_catalog_id",), command_id=COMMAND_ID
+    )
+
+
+def collect_anchors(session: RhinoSession, catalog_id: Optional[str] = None) -> results.Result:
+    if catalog_id is None:
+        groups = _catalog_groups(session)
+        if len(groups) > 1:
+            return _selection_required()
+        catalog_id = next(iter(groups), "")
+    number_ids = _layer_field_ids(session, NUMBER_LAYER, FIELD_DRAWING_NO, catalog_id)
+    name_ids = _layer_field_ids(session, NAME_LAYER, FIELD_DRAWING_NAME, catalog_id)
     if not number_ids or not name_ids:
         return results.blocked(
             STAGE,
@@ -404,23 +413,6 @@ def collect_anchors(session: RhinoSession) -> results.Result:
             ("missing_anchors",),
             command_id=COMMAND_ID,
         )
-    number_catalog_ids = _unique_catalog_ids(session, number_ids)
-    name_catalog_ids = _unique_catalog_ids(session, name_ids)
-    if len(number_catalog_ids) > 1 or len(name_catalog_ids) > 1:
-        return results.blocked(
-            STAGE,
-            t("catalog.011"),
-            ("mixed_catalog_id",),
-            command_id=COMMAND_ID,
-        )
-    if not number_catalog_ids or not name_catalog_ids:
-        return results.blocked(
-            STAGE,
-            t("catalog.010"),
-            ("missing_anchors",),
-            command_id=COMMAND_ID,
-        )
-    catalog_ids = (number_catalog_ids[0],)
     pages = _page_index(session)
     numbers = []
     names = []
@@ -444,7 +436,6 @@ def collect_anchors(session: RhinoSession) -> results.Result:
                 command_id=COMMAND_ID,
             )
         names.append(point)
-    catalog_id = next(iter(catalog_ids))
     if not UUID_V4_RE.match(catalog_id):
         return results.blocked(
             STAGE,
@@ -567,7 +558,7 @@ def _write_text_style_to_point(session: RhinoSession, text_id: str, point_id: st
 def _snapshot_generated_text_styles(session: RhinoSession, catalog_id: str) -> None:
     for text_id in generated_text_ids(session, catalog_id):
         point_id = text(session.get_object_user_text(text_id, POINT_ID_KEY))
-        if point_id:
+        if point_id and text(session.get_object_user_text(point_id, CATALOG_ID_KEY)) == catalog_id:
             _write_text_style_to_point(session, text_id, point_id)
 
 
@@ -693,6 +684,8 @@ def assign_catalog_points(
     session: RhinoSession,
     object_ids: Sequence[str],
     field: str,
+    *,
+    catalog_id: Optional[str] = None,
 ) -> results.Result:
     """選取定位點：歸位圖層並寫 `lf_catalog_id`／`lf_catalog_field`。不寫 sheet_id。"""
     blocked = _require_schema(session)
@@ -727,13 +720,15 @@ def assign_catalog_points(
                     ("not_point",),
                     command_id=COMMAND_ID,
                 )
-        catalog_id, reason = _resolve_assign_catalog_id(current, object_ids, field)
-        if catalog_id is None:
+        groups = _catalog_groups(current)
+        if not catalog_id and len(groups) > 1:
+            return _selection_required()
+        target = catalog_id or next(iter(groups), None) or _new_id()
+        if (groups and target not in groups) or any(
+            cid != target for cid in _unique_catalog_ids(current, object_ids)
+        ):
             return results.blocked(
-                STAGE,
-                t("catalog.030"),
-                (reason or "mixed_catalog_id",),
-                command_id=COMMAND_ID,
+                STAGE, t("catalog.030"), ("mixed_catalog_id",), command_id=COMMAND_ID
             )
         layer = NUMBER_LAYER if field == FIELD_DRAWING_NO else NAME_LAYER
         color = NUMBER_COLOR if field == FIELD_DRAWING_NO else NAME_COLOR
@@ -742,7 +737,7 @@ def assign_catalog_points(
         for object_id in object_ids:
             _remember_home_layer(current, object_id)
             current.set_object_layer(object_id, layer)
-            current.set_object_user_text(object_id, CATALOG_ID_KEY, catalog_id)
+            current.set_object_user_text(object_id, CATALOG_ID_KEY, target)
             current.set_object_user_text(object_id, FIELD_KEY, field)
         return results.ok(
             STAGE,
@@ -750,7 +745,7 @@ def assign_catalog_points(
             % (len(object_ids), t("catalog.055") if field == FIELD_DRAWING_NO else t("catalog.056")),
             command_id=COMMAND_ID,
             details={
-                "catalog_id": catalog_id,
+                "catalog_id": target,
                 "field": field,
                 "count": len(object_ids),
                 "layer": layer,
@@ -769,27 +764,21 @@ def _remember_home_layer(session: RhinoSession, object_id: str) -> None:
     session.set_object_user_text(object_id, HOME_LAYER_KEY, current or "Default")
 
 
-def _catalog_point_ids(session: RhinoSession) -> Tuple[str, ...]:
-    ids = []
-    for object_id in session.iter_object_ids(include_hidden=True, include_locked=True):
-        if not session.is_point(object_id):
-            continue
-        if text(session.get_object_user_text(object_id, CATALOG_ID_KEY)) is None:
-            continue
-        ids.append(object_id)
-    return tuple(ids)
-
-
 def reset_catalog_points(
     session: RhinoSession,
     *,
     confirm: Optional[Callable[[], bool]] = None,
+    catalog_id: Optional[str] = None,
 ) -> results.Result:
     """清除定位點目錄資料、還原原圖層，並刪除產生的目錄文字。"""
     blocked = _require_schema(session)
     if blocked is not None:
         return blocked
-    point_ids = _catalog_point_ids(session)
+    groups = _catalog_groups(session)
+    if not catalog_id and len(groups) > 1:
+        return _selection_required()
+    target = catalog_id or next(iter(groups), "")
+    point_ids = groups.get(target)
     if not point_ids:
         return results.blocked(
             STAGE,
@@ -803,7 +792,7 @@ def reset_catalog_points(
 
         def _ask() -> bool:
             return ask_yes_no(
-                t("catalog.032"),
+                t("catalog.032") % target,
                 t("catalog.033"),
             )
 
@@ -816,12 +805,8 @@ def reset_catalog_points(
         )
 
     def action(current: RhinoSession) -> results.Result:
-        catalog_ids = []
         restored = 0
-        for object_id in _catalog_point_ids(current):
-            catalog_id = text(current.get_object_user_text(object_id, CATALOG_ID_KEY))
-            if catalog_id and catalog_id not in catalog_ids:
-                catalog_ids.append(catalog_id)
+        for object_id in point_ids:
             home = text(current.get_object_user_text(object_id, HOME_LAYER_KEY)) or "Default"
             current.ensure_layer(home)
             current.set_object_layer(object_id, home)
@@ -834,9 +819,7 @@ def reset_catalog_points(
             current.set_object_user_text(object_id, TEXT_LAYER_KEY, "")
             current.set_object_user_text(object_id, TEXT_COLOR_KEY, "")
             restored += 1
-        removed = 0
-        for catalog_id in catalog_ids:
-            removed += delete_generated_catalog_text(current, catalog_id)
+        removed = delete_generated_catalog_text(current, target)
         return results.ok(
             STAGE,
             t("catalog.034") % (restored, removed),
@@ -847,8 +830,8 @@ def reset_catalog_points(
     return run_guarded(session, action, command_id=COMMAND_ID)
 
 
-def _pair_or_block(session: RhinoSession) -> results.Result:
-    collected = collect_anchors(session)
+def _pair_or_block(session: RhinoSession, catalog_id: Optional[str]) -> results.Result:
+    collected = collect_anchors(session, catalog_id)
     if not collected.ok:
         return collected
     paired = pair_catalog_anchors(
@@ -920,6 +903,7 @@ def build_catalog(
     *,
     confirm: Optional[ConfirmPlan] = None,
     catalog: Optional[TagTemplateSet] = None,
+    catalog_id: Optional[str] = None,
 ) -> results.Result:
     blocked = _require_schema(session)
     if blocked is not None:
@@ -938,7 +922,7 @@ def build_catalog(
                 ("missing_sheets",),
                 command_id=COMMAND_ID,
             )
-        paired = _pair_or_block(current)
+        paired = _pair_or_block(current, catalog_id)
         if not paired.ok:
             return paired
         bound = bind_sheets_to_anchors(paired.details["pairs"], sheet_ids)
@@ -976,9 +960,9 @@ def build_catalog(
                 t("catalog.039"),
                 command_id=COMMAND_ID,
             )
-        catalog_id = paired.details["catalog_id"]
+        target = paired.details["catalog_id"]
         created, skipped = _apply_rows(
-            current, bound.slots, rows, catalog_id, write_bindings=True
+            current, bound.slots, rows, target, write_bindings=True
         )
         message = t("catalog.018") % created
         if skipped:
@@ -989,7 +973,7 @@ def build_catalog(
             command_id=COMMAND_ID,
             warnings=skipped,
             details={
-                "catalog_id": catalog_id,
+                "catalog_id": target,
                 "created": created,
                 "rows": rows,
                 "skipped": skipped,
@@ -1003,6 +987,7 @@ def refresh_catalog(
     session: RhinoSession,
     *,
     catalog: Optional[TagTemplateSet] = None,
+    catalog_id: Optional[str] = None,
 ) -> results.Result:
     blocked = _require_schema(session)
     if blocked is not None:
@@ -1013,7 +998,7 @@ def refresh_catalog(
     templates = loaded.details["catalog"]
 
     def action(current: RhinoSession) -> results.Result:
-        paired = _pair_or_block(current)
+        paired = _pair_or_block(current, catalog_id)
         if not paired.ok:
             return paired
         bound = slots_from_bindings(paired.details["pairs"])
@@ -1041,9 +1026,9 @@ def refresh_catalog(
             metadata_by_id=metadata_by_id,
             active_ids=active_ids,
         )
-        catalog_id = paired.details["catalog_id"]
+        target = paired.details["catalog_id"]
         created, skipped = _apply_rows(
-            current, bound.slots, rows, catalog_id, write_bindings=False
+            current, bound.slots, rows, target, write_bindings=False
         )
         message = t("catalog.019") % created
         if skipped:
@@ -1054,7 +1039,7 @@ def refresh_catalog(
             command_id=COMMAND_ID,
             warnings=skipped,
             details={
-                "catalog_id": catalog_id,
+                "catalog_id": target,
                 "created": created,
                 "rows": rows,
                 "skipped": skipped,
@@ -1081,6 +1066,7 @@ def export_catalog_txt(
     *,
     ask_path: Optional[AskPath] = None,
     catalog: Optional[TagTemplateSet] = None,
+    catalog_id: Optional[str] = None,
 ) -> results.Result:
     blocked = _require_schema(session)
     if blocked is not None:
@@ -1089,7 +1075,7 @@ def export_catalog_txt(
     if not loaded.ok:
         return loaded
     templates = loaded.details["catalog"]
-    paired = _pair_or_block(session)
+    paired = _pair_or_block(session, catalog_id)
     if not paired.ok:
         return paired
     bound = slots_from_bindings(paired.details["pairs"])
@@ -1204,6 +1190,7 @@ def _show_catalog_panel(session: RhinoSession) -> results.Result:
         _dialog_padding,
         _dialog_spacing,
         _lock_control_height,
+        ask_popup_choice,
         show_failure_popup,
     )
 
@@ -1219,6 +1206,9 @@ def _show_catalog_panel(session: RhinoSession) -> results.Result:
             command_id=COMMAND_ID,
         )
 
+    catalog_id = _choose_catalog(session, ask_popup_choice)
+    if catalog_id is None:
+        return results.cancelled(STAGE, t("catalog.058"), command_id=COMMAND_ID)
     selected_sheets: List[str] = []
     session.ensure_layer(NUMBER_LAYER)
     session.set_layer_appearance(NUMBER_LAYER, NUMBER_COLOR)
@@ -1230,7 +1220,7 @@ def _show_catalog_panel(session: RhinoSession) -> results.Result:
     class _CatalogDialog(forms.Dialog[bool]):
         def __init__(self) -> None:
             super().__init__()
-            self.Title = t("catalog.025")
+            self.Title = "%s [%s]" % (t("catalog.025"), catalog_id[:8])
             self.Padding = _dialog_padding(drawing)
             self.Resizable = True
             self.Width = 333
@@ -1270,8 +1260,8 @@ def _show_catalog_panel(session: RhinoSession) -> results.Result:
             self._refresh_counts()
 
         def _refresh_counts(self) -> None:
-            numbers = _layer_field_ids(session, NUMBER_LAYER, FIELD_DRAWING_NO)
-            names = _layer_field_ids(session, NAME_LAYER, FIELD_DRAWING_NAME)
+            numbers = _layer_field_ids(session, NUMBER_LAYER, FIELD_DRAWING_NO, catalog_id)
+            names = _layer_field_ids(session, NAME_LAYER, FIELD_DRAWING_NAME, catalog_id)
             self.count_label.Text = t("catalog.043") % (
                 len(numbers),
                 len(names),
@@ -1296,7 +1286,7 @@ def _show_catalog_panel(session: RhinoSession) -> results.Result:
             self.Visible = True
             if ids is None:
                 return
-            self._present(assign_catalog_points(session, ids, FIELD_DRAWING_NO))
+            self._present(assign_catalog_points(session, ids, FIELD_DRAWING_NO, catalog_id=catalog_id))
 
         def _on_pick_name(self, sender, e) -> None:
             self.Visible = False
@@ -1304,7 +1294,7 @@ def _show_catalog_panel(session: RhinoSession) -> results.Result:
             self.Visible = True
             if ids is None:
                 return
-            self._present(assign_catalog_points(session, ids, FIELD_DRAWING_NAME))
+            self._present(assign_catalog_points(session, ids, FIELD_DRAWING_NAME, catalog_id=catalog_id))
 
         def _on_pick_sheets(self, sender, e) -> None:
             self.Visible = False
@@ -1328,13 +1318,13 @@ def _show_catalog_panel(session: RhinoSession) -> results.Result:
                     return
                 selected_sheets[:] = list(picked)
                 self._refresh_counts()
-            self._finish(build_catalog(session, tuple(selected_sheets)))
+            self._finish(build_catalog(session, tuple(selected_sheets), catalog_id=catalog_id))
 
         def _on_reset_points(self, sender, e) -> None:
-            self._finish(reset_catalog_points(session))
+            self._finish(reset_catalog_points(session, catalog_id=catalog_id))
 
         def _on_export(self, sender, e) -> None:
-            self._finish(export_catalog_txt(session, ask_path=_default_ask_path))
+            self._finish(export_catalog_txt(session, catalog_id=catalog_id, ask_path=_default_ask_path))
 
         def _on_close(self, sender, e) -> None:
             self.Close(True)

@@ -132,44 +132,44 @@
     "en": "Closed the drawing-index panel."
   },
   "catalog.008": {
-    "zh-TW": "文件尚未寫入 schema，已停止，不寫入。",
-    "en": "This document has no schema. Operation stopped; no changes were made."
+    "zh-TW": "文件尚未寫入 schema。請先執行 LFDocument。",
+    "en": "This document has no schema. Run LFDocument first."
   },
   "catalog.009": {
     "zh-TW": "已載入 Tag templates",
     "en": "Tag templates loaded."
   },
   "catalog.010": {
-    "zh-TW": "找不到成對的圖號／圖名定位點，已停止，不寫入。",
-    "en": "No paired drawing-number and drawing-name anchors were found. Operation stopped; no changes were made."
+    "zh-TW": "這份圖目錄缺少圖號或圖名定位點。請先補選缺少的點。",
+    "en": "This drawing index lacks number or name anchors. Select the missing anchors first."
   },
   "catalog.011": {
-    "zh-TW": "定位點混入多個圖目錄身分，已停止，不寫入。",
-    "en": "The anchors belong to more than one drawing index. Operation stopped; no changes were made."
+    "zh-TW": "檔案中有多份圖目錄。請重開圖目錄並選定一份。",
+    "en": "This file has multiple drawing indexes. Reopen the drawing index panel and choose one."
   },
   "catalog.012": {
-    "zh-TW": "圖目錄身分不是合法 UUID，已停止，不寫入。",
-    "en": "The drawing-index ID is not a valid UUID. Operation stopped; no changes were made."
+    "zh-TW": "圖目錄編號無效。請回報。",
+    "en": "The drawing index ID is invalid. Please report this issue."
   },
   "catalog.013": {
     "zh-TW": "已取消選取定位點，未寫入。",
     "en": "Anchor selection cancelled. No changes were made."
   },
   "catalog.014": {
-    "zh-TW": "沒有圖目錄定位點可清除。",
-    "en": "There are no drawing-index anchors to clear."
+    "zh-TW": "這份圖目錄沒有定位點。請先選取定位點。",
+    "en": "This drawing index has no anchors. Select anchors first."
   },
   "catalog.015": {
     "zh-TW": "已取消清除定位點，未寫入。",
     "en": "Clear operation cancelled. No changes were made."
   },
   "catalog.016": {
-    "zh-TW": "圖號與圖名定位點的逐頁數量不一致，已停止，不寫入。",
-    "en": "The drawing-number and drawing-name anchor counts differ on at least one page. Operation stopped; no changes were made."
+    "zh-TW": "有頁面的圖號與圖名點數不同。請逐頁補齊定位點。",
+    "en": "Number and name anchor counts differ on a page. Complete each pair on every page."
   },
   "catalog.017": {
-    "zh-TW": "圖名定位點不在對應圖號的同一列，已停止，不寫入。",
-    "en": "A drawing-name anchor is not on the same row as its drawing-number anchor. Operation stopped; no changes were made."
+    "zh-TW": "圖號與圖名點不在同一列。請對齊後再試。",
+    "en": "Number and name anchors are on different rows. Align them and try again."
   },
   "catalog.018": {
     "zh-TW": "已建立圖目錄，寫入 %s 個文字。",
@@ -180,8 +180,8 @@
     "en": "Updated %s drawing-index text items."
   },
   "catalog.020": {
-    "zh-TW": "圖號與圖名定位點的綁定不一致，已停止，不匯出。",
-    "en": "The drawing-number and drawing-name anchor bindings do not match. Export stopped."
+    "zh-TW": "圖號與圖名對應到不同圖頁。請重新生成後再匯出。",
+    "en": "Number and name anchors refer to different sheets. Regenerate the index before exporting."
   },
   "catalog.021": {
     "zh-TW": "Sheet metadata 已過期，請先執行 Layout ID，已停止，不匯出。",
@@ -208,28 +208,28 @@
     "en": "(empty)"
   },
   "catalog.027": {
-    "zh-TW": "圖號定位點必須是 Layout 上的獨立 Point，已停止，不寫入。",
-    "en": "Drawing-number anchors must be standalone Points on a Layout. Operation stopped; no changes were made."
+    "zh-TW": "圖號定位點無效。請選取 Layout 上的獨立點。",
+    "en": "Invalid drawing number anchor. Select a standalone point on a Layout."
   },
   "catalog.028": {
-    "zh-TW": "圖名定位點必須是 Layout 上的獨立 Point，已停止，不寫入。",
-    "en": "Drawing-name anchors must be standalone Points on a Layout. Operation stopped; no changes were made."
+    "zh-TW": "圖名定位點無效。請選取 Layout 上的獨立點。",
+    "en": "Invalid drawing name anchor. Select a standalone point on a Layout."
   },
   "catalog.029": {
-    "zh-TW": "未知的目錄欄位：%s。",
-    "en": "Unknown drawing-index field: %s."
+    "zh-TW": "無法辨識目錄欄位 %s。請回報。",
+    "en": "Unknown drawing index field %s. Please report this issue."
   },
   "catalog.030": {
-    "zh-TW": "選取的定位點屬於不同圖目錄，已停止，不寫入。",
-    "en": "The selected anchors belong to different drawing indexes. Operation stopped; no changes were made."
+    "zh-TW": "選到了其他圖目錄的定位點。請只選這份目錄的點或未指定的點。",
+    "en": "Some anchors belong to another drawing index. Select only anchors from this index or unassigned points."
   },
   "catalog.031": {
     "zh-TW": "已歸位 %s 個%s定位點。",
     "en": "Restored %s %s anchors to their original positions."
   },
   "catalog.032": {
-    "zh-TW": "將清除所有圖目錄定位點上的資料，把點放回原來的圖層，並刪除目錄文字。確定？",
-    "en": "This will clear all data from the drawing-index anchors, return the points to their original layers, and delete the index text. Continue?"
+    "zh-TW": "要清除圖目錄 %s 的定位點資料、還原圖層並刪除這份目錄的文字嗎？",
+    "en": "Clear the anchors for drawing index %s, restore their layers and delete its generated text?"
   },
   "catalog.033": {
     "zh-TW": "清除定位點",
@@ -240,16 +240,16 @@
     "en": "Restored %s anchors and deleted %s drawing-index text items."
   },
   "catalog.035": {
-    "zh-TW": "定位點無法配對，已停止，不寫入。",
-    "en": "The anchors could not be paired. Operation stopped; no changes were made."
+    "zh-TW": "定位點無法配對。請逐頁核對圖號與圖名點。",
+    "en": "The anchors could not be paired. Check number and name anchors on each page."
   },
   "catalog.036": {
-    "zh-TW": "尚未選取 Sheet，已停止，不寫入。",
-    "en": "No Sheets are selected. Operation stopped; no changes were made."
+    "zh-TW": "尚未選取圖頁。請先選取 Layout。",
+    "en": "No sheets selected. Select Layouts first."
   },
   "catalog.037": {
-    "zh-TW": "選取的 Sheet 多於可用定位點，已停止，不寫入。",
-    "en": "More Sheets are selected than there are available anchors. Operation stopped; no changes were made."
+    "zh-TW": "圖頁多於可用的定位點。請補足定位點或減少圖頁。",
+    "en": "There are more sheets than anchor pairs. Add anchors or select fewer sheets."
   },
   "catalog.038": {
     "zh-TW": "Sheet metadata 已過期，請先執行 Layout ID，已停止，不寫入。",
@@ -264,12 +264,12 @@
     "en": "Skipped %s rows."
   },
   "catalog.041": {
-    "zh-TW": "圖號與圖名定位點的綁定不一致，已停止，不寫入。",
-    "en": "The drawing-number and drawing-name anchor bindings do not match. Operation stopped; no changes were made."
+    "zh-TW": "圖號與圖名對應到不同圖頁。請重新生成圖目錄。",
+    "en": "Number and name anchors refer to different sheets. Regenerate the drawing index."
   },
   "catalog.042": {
-    "zh-TW": "找不到 Eto 介面，無法開啟圖目錄面板。",
-    "en": "Eto UI is not available; cannot open the drawing-index panel."
+    "zh-TW": "無法開啟圖目錄面板。請回報。",
+    "en": "The drawing index panel could not open. Please report this issue."
   },
   "catalog.043": {
     "zh-TW": "圖號定位點 %s　圖名定位點 %s　已選 Layout %s",
@@ -284,16 +284,16 @@
     "en": "Select drawing-name anchors (standalone Points; Esc to cancel)"
   },
   "catalog.046": {
-    "zh-TW": "選到 Block 或其子物件，已停止，不寫入。定位點必須是獨立 Point。",
-    "en": "A Block or Block sub-object was selected. Operation stopped; no changes were made. Anchors must be standalone Points."
+    "zh-TW": "選到了圖塊或其子物件。請改選獨立點。",
+    "en": "A block or sub-object was selected. Select standalone points instead."
   },
   "catalog.047": {
-    "zh-TW": "選到的不是獨立 Point，已停止，不寫入。",
-    "en": "The selection is not a standalone Point. Operation stopped; no changes were made."
+    "zh-TW": "選到的物件不是獨立點。請改選獨立點。",
+    "en": "The selection contains other objects. Select standalone points only."
   },
   "catalog.048": {
-    "zh-TW": "無法綁定 Sheet，已停止，不寫入。",
-    "en": "Could not bind the Sheet. Operation stopped; no changes were made."
+    "zh-TW": "無法綁定圖頁。請回報。",
+    "en": "Could not bind the sheet. Please report this issue."
   },
   "catalog.049": {
     "zh-TW": "選取圖號定位點",
@@ -326,6 +326,14 @@
   "catalog.056": {
     "zh-TW": "圖名",
     "en": "Drawing name"
+  },
+  "catalog.057": {
+    "zh-TW": "選取圖目錄（頁名與目錄編號）",
+    "en": "Select a drawing index (page names and index ID)"
+  },
+  "catalog.058": {
+    "zh-TW": "已取消選取圖目錄。",
+    "en": "Drawing index selection cancelled."
   },
   "dictionary.001": {
     "zh-TW": "Dictionary 含有禁止的 _CB.* 欄，已停止。",

@@ -72,47 +72,47 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `catalog.005` | 已匯出圖目錄 TXT。 | Drawing-index TXT exported. |
 | `catalog.006` | 匯出圖目錄 TXT | Export drawing-index TXT |
 | `catalog.007` | 已關閉圖目錄面板。 | Closed the drawing-index panel. |
-| `catalog.008` | 文件尚未寫入 schema，已停止，不寫入。 | This document has no schema. Operation stopped; no changes were made. |
+| `catalog.008` | 文件尚未寫入 schema。請先執行 LFDocument。 | This document has no schema. Run LFDocument first. |
 | `catalog.009` | 已載入 Tag templates | Tag templates loaded. |
-| `catalog.010` | 找不到成對的圖號／圖名定位點，已停止，不寫入。 | No paired drawing-number and drawing-name anchors were found. Operation stopped; no changes were made. |
-| `catalog.011` | 定位點混入多個圖目錄身分，已停止，不寫入。 | The anchors belong to more than one drawing index. Operation stopped; no changes were made. |
-| `catalog.012` | 圖目錄身分不是合法 UUID，已停止，不寫入。 | The drawing-index ID is not a valid UUID. Operation stopped; no changes were made. |
+| `catalog.010` | 這份圖目錄缺少圖號或圖名定位點。請先補選缺少的點。 | This drawing index lacks number or name anchors. Select the missing anchors first. |
+| `catalog.011` | 檔案中有多份圖目錄。請重開圖目錄並選定一份。 | This file has multiple drawing indexes. Reopen the drawing index panel and choose one. |
+| `catalog.012` | 圖目錄編號無效。請回報。 | The drawing index ID is invalid. Please report this issue. |
 | `catalog.013` | 已取消選取定位點，未寫入。 | Anchor selection cancelled. No changes were made. |
-| `catalog.014` | 沒有圖目錄定位點可清除。 | There are no drawing-index anchors to clear. |
+| `catalog.014` | 這份圖目錄沒有定位點。請先選取定位點。 | This drawing index has no anchors. Select anchors first. |
 | `catalog.015` | 已取消清除定位點，未寫入。 | Clear operation cancelled. No changes were made. |
-| `catalog.016` | 圖號與圖名定位點的逐頁數量不一致，已停止，不寫入。 | The drawing-number and drawing-name anchor counts differ on at least one page. Operation stopped; no changes were made. |
-| `catalog.017` | 圖名定位點不在對應圖號的同一列，已停止，不寫入。 | A drawing-name anchor is not on the same row as its drawing-number anchor. Operation stopped; no changes were made. |
+| `catalog.016` | 有頁面的圖號與圖名點數不同。請逐頁補齊定位點。 | Number and name anchor counts differ on a page. Complete each pair on every page. |
+| `catalog.017` | 圖號與圖名點不在同一列。請對齊後再試。 | Number and name anchors are on different rows. Align them and try again. |
 | `catalog.018` | 已建立圖目錄，寫入 %s 個文字。 | Drawing index created with %s text items. |
 | `catalog.019` | 已更新圖目錄文字 %s 個。 | Updated %s drawing-index text items. |
-| `catalog.020` | 圖號與圖名定位點的綁定不一致，已停止，不匯出。 | The drawing-number and drawing-name anchor bindings do not match. Export stopped. |
+| `catalog.020` | 圖號與圖名對應到不同圖頁。請重新生成後再匯出。 | Number and name anchors refer to different sheets. Regenerate the index before exporting. |
 | `catalog.021` | Sheet metadata 已過期，請先執行 Layout ID，已停止，不匯出。 | Sheet metadata is out of date. Run Layout ID first. Export stopped. |
 | `catalog.022` | Rhino 檔尚未儲存，請選擇圖目錄 TXT 的儲存位置。 | The Rhino file has not been saved yet. Choose where to save the drawing-index TXT. |
 | `catalog.023` | 圖目錄核對清單 | Drawing-index review list |
 | `catalog.024` | 沒有可列入目錄的 Layout。請先執行 Layout ID。 | There are no Layouts to include in the drawing index. Run Layout ID first. |
 | `catalog.025` | LF_Catalog 圖目錄 | LF_Catalog drawing index |
 | `catalog.026` | （空位） | (empty) |
-| `catalog.027` | 圖號定位點必須是 Layout 上的獨立 Point，已停止，不寫入。 | Drawing-number anchors must be standalone Points on a Layout. Operation stopped; no changes were made. |
-| `catalog.028` | 圖名定位點必須是 Layout 上的獨立 Point，已停止，不寫入。 | Drawing-name anchors must be standalone Points on a Layout. Operation stopped; no changes were made. |
-| `catalog.029` | 未知的目錄欄位：%s。 | Unknown drawing-index field: %s. |
-| `catalog.030` | 選取的定位點屬於不同圖目錄，已停止，不寫入。 | The selected anchors belong to different drawing indexes. Operation stopped; no changes were made. |
+| `catalog.027` | 圖號定位點無效。請選取 Layout 上的獨立點。 | Invalid drawing number anchor. Select a standalone point on a Layout. |
+| `catalog.028` | 圖名定位點無效。請選取 Layout 上的獨立點。 | Invalid drawing name anchor. Select a standalone point on a Layout. |
+| `catalog.029` | 無法辨識目錄欄位 %s。請回報。 | Unknown drawing index field %s. Please report this issue. |
+| `catalog.030` | 選到了其他圖目錄的定位點。請只選這份目錄的點或未指定的點。 | Some anchors belong to another drawing index. Select only anchors from this index or unassigned points. |
 | `catalog.031` | 已歸位 %s 個%s定位點。 | Restored %s %s anchors to their original positions. |
-| `catalog.032` | 將清除所有圖目錄定位點上的資料，把點放回原來的圖層，並刪除目錄文字。確定？ | This will clear all data from the drawing-index anchors, return the points to their original layers, and delete the index text. Continue? |
+| `catalog.032` | 要清除圖目錄 %s 的定位點資料、還原圖層並刪除這份目錄的文字嗎？ | Clear the anchors for drawing index %s, restore their layers and delete its generated text? |
 | `catalog.033` | 清除定位點 | Clear anchors |
 | `catalog.034` | 已還原 %s 個定位點，刪除 %s 個目錄文字。 | Restored %s anchors and deleted %s drawing-index text items. |
-| `catalog.035` | 定位點無法配對，已停止，不寫入。 | The anchors could not be paired. Operation stopped; no changes were made. |
-| `catalog.036` | 尚未選取 Sheet，已停止，不寫入。 | No Sheets are selected. Operation stopped; no changes were made. |
-| `catalog.037` | 選取的 Sheet 多於可用定位點，已停止，不寫入。 | More Sheets are selected than there are available anchors. Operation stopped; no changes were made. |
+| `catalog.035` | 定位點無法配對。請逐頁核對圖號與圖名點。 | The anchors could not be paired. Check number and name anchors on each page. |
+| `catalog.036` | 尚未選取圖頁。請先選取 Layout。 | No sheets selected. Select Layouts first. |
+| `catalog.037` | 圖頁多於可用的定位點。請補足定位點或減少圖頁。 | There are more sheets than anchor pairs. Add anchors or select fewer sheets. |
 | `catalog.038` | Sheet metadata 已過期，請先執行 Layout ID，已停止，不寫入。 | Sheet metadata is out of date. Run Layout ID first. Operation stopped; no changes were made. |
 | `catalog.039` | 已取消圖目錄寫入。 | Drawing-index update cancelled. |
 | `catalog.040` | 略過 %s 列。 | Skipped %s rows. |
-| `catalog.041` | 圖號與圖名定位點的綁定不一致，已停止，不寫入。 | The drawing-number and drawing-name anchor bindings do not match. Operation stopped; no changes were made. |
-| `catalog.042` | 找不到 Eto 介面，無法開啟圖目錄面板。 | Eto UI is not available; cannot open the drawing-index panel. |
+| `catalog.041` | 圖號與圖名對應到不同圖頁。請重新生成圖目錄。 | Number and name anchors refer to different sheets. Regenerate the drawing index. |
+| `catalog.042` | 無法開啟圖目錄面板。請回報。 | The drawing index panel could not open. Please report this issue. |
 | `catalog.043` | 圖號定位點 %s　圖名定位點 %s　已選 Layout %s | Drawing-number anchors: %s　Drawing-name anchors: %s　Selected Layouts: %s |
 | `catalog.044` | 選取圖號定位點（獨立 Point，Esc 取消） | Select drawing-number anchors (standalone Points; Esc to cancel) |
 | `catalog.045` | 選取圖名定位點（獨立 Point，Esc 取消） | Select drawing-name anchors (standalone Points; Esc to cancel) |
-| `catalog.046` | 選到 Block 或其子物件，已停止，不寫入。定位點必須是獨立 Point。 | A Block or Block sub-object was selected. Operation stopped; no changes were made. Anchors must be standalone Points. |
-| `catalog.047` | 選到的不是獨立 Point，已停止，不寫入。 | The selection is not a standalone Point. Operation stopped; no changes were made. |
-| `catalog.048` | 無法綁定 Sheet，已停止，不寫入。 | Could not bind the Sheet. Operation stopped; no changes were made. |
+| `catalog.046` | 選到了圖塊或其子物件。請改選獨立點。 | A block or sub-object was selected. Select standalone points instead. |
+| `catalog.047` | 選到的物件不是獨立點。請改選獨立點。 | The selection contains other objects. Select standalone points only. |
+| `catalog.048` | 無法綁定圖頁。請回報。 | Could not bind the sheet. Please report this issue. |
 | `catalog.049` | 選取圖號定位點 | Select drawing-number anchors |
 | `catalog.050` | 選取圖名定位點 | Select drawing-name anchors |
 | `catalog.051` | 選取 Layout | Select Layout |
@@ -121,6 +121,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `catalog.054` | 匯出 TXT | Export TXT |
 | `catalog.055` | 圖號 | Drawing no. |
 | `catalog.056` | 圖名 | Drawing name |
+| `catalog.057` | 選取圖目錄（頁名與目錄編號） | Select a drawing index (page names and index ID) |
+| `catalog.058` | 已取消選取圖目錄。 | Drawing index selection cancelled. |
 
 ## Dictionary／開字典／匯出
 

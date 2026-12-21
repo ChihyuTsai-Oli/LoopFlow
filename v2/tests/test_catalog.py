@@ -15,6 +15,7 @@ if str(SRC) not in sys.path:
 
 from loopflow.features.catalog.catalog import (
     CatalogPoint,
+    _choose_catalog,
     assign_catalog_points,
     bind_sheets_to_anchors,
     build_catalog,
@@ -585,7 +586,7 @@ class AssignAndBuildTests(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertIn("missing_path", result.blocking)
 
-    def test_split_number_and_name_catalog_ids_unify_on_build(self):
+    def test_split_number_and_name_catalog_ids_never_merge(self):
         session = _session()
         session.set_layout_pages(["P1"])
         _add_sheet(session, "P1", SHEET_A, "IN 101", "一樓", 1)
@@ -593,11 +594,67 @@ class AssignAndBuildTests(unittest.TestCase):
         _add_anchor(session, "m1", (180, 200, 0), page="P1", layer=NAME_LAYER, field=FIELD_DRAWING_NAME)
         session.set_object_user_text("m1", CATALOG_ID_KEY, "ffffffff-ffff-4fff-8fff-ffffffffffff")
         result = build_catalog(session, [SHEET_A], confirm=lambda _lines: True, catalog=_catalog())
-        self.assertTrue(result.ok, result.message)
-        self.assertEqual(
+        self.assertFalse(result.ok)
+        self.assertNotEqual(
             session.get_object_user_text("n1", CATALOG_ID_KEY),
             session.get_object_user_text("m1", CATALOG_ID_KEY),
         )
+
+    def test_copied_catalog_build_export_and_clear_are_independent(self):
+        from loopflow.features.sheet.duplicate import sanitize_copied_objects
+
+        session = _session()
+        session.set_layout_pages(["P1", "P2"])
+        _add_sheet(session, "P1", SHEET_A, "IN 101", "一樓", 1)
+        _add_sheet(session, "P2", SHEET_B, "IN 102", "二樓", 2)
+        for i in ("1", "2"):
+            _add_anchor(session, "n"+i, (100, 200, 0), page="P"+i, layer=NUMBER_LAYER, field=FIELD_DRAWING_NO)
+            _add_anchor(session, "m"+i, (180, 200, 0), page="P"+i, layer=NAME_LAYER, field=FIELD_DRAWING_NAME)
+        sanitize_copied_objects(session, {"n1": "n2", "m1": "m2"}, _catalog(), None)
+        copy_id = session.get_object_user_text("n2", CATALOG_ID_KEY)
+        self.assertNotEqual(copy_id, CATALOG_ID)
+        self.assertIsNone(_choose_catalog(session, lambda *_: None))
+        self.assertEqual(_choose_catalog(session, lambda _, items, title: next(
+            item for item in items if "P2" in item
+        )), copy_id)
+        self.assertFalse(reset_catalog_points(session, confirm=lambda: True).ok)
+        for cid, sheet in ((CATALOG_ID, SHEET_A), (copy_id, SHEET_B)):
+            result = build_catalog(session, [sheet], catalog_id=cid, confirm=lambda _: True, catalog=_catalog())
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(len(generated_text_ids(session, cid)), 2)
+        original = generated_text_ids(session, CATALOG_ID)
+        with tempfile.TemporaryDirectory() as folder:
+            for cid, expected, excluded in ((CATALOG_ID, "一樓", "二樓"), (copy_id, "二樓", "一樓")):
+                path = Path(folder) / (cid + ".txt")
+                result = export_catalog_txt(session, str(path), catalog_id=cid, catalog=_catalog())
+                self.assertTrue(result.ok, result.message)
+                contents = path.read_text("utf-8")
+                self.assertIn(expected, contents)
+                self.assertNotIn(excluded, contents)
+        self.assertTrue(reset_catalog_points(session, catalog_id=copy_id, confirm=lambda: True).ok)
+        self.assertFalse(generated_text_ids(session, copy_id))
+        self.assertEqual(generated_text_ids(session, CATALOG_ID), original)
+        for point in ("n1", "m1"):
+            self.assertEqual(session.get_object_user_text(point, CATALOG_ID_KEY), CATALOG_ID)
+            self.assertEqual(session.get_object_user_text(point, SHEET_ID_KEY), SHEET_A)
+        for point in ("n2", "m2"):
+            self.assertFalse(session.get_object_user_text(point, CATALOG_ID_KEY))
+
+    def test_assign_only_to_selected_catalog_even_on_same_page(self):
+        session = _session()
+        session.set_layout_pages(["P1"])
+        _add_anchor(session, "n1", (100, 200, 0), page="P1", layer=NUMBER_LAYER, field=FIELD_DRAWING_NO)
+        _add_anchor(session, "n2", (100, 100, 0), page="P1", layer=NUMBER_LAYER, field=FIELD_DRAWING_NO)
+        other = "ffffffff-ffff-4fff-8fff-ffffffffffff"
+        session.set_object_user_text("n2", CATALOG_ID_KEY, other)
+        for field in (FIELD_DRAWING_NAME, FIELD_DRAWING_NO):
+            session.add_point(field, (180, 200, 0))
+            self.assertFalse(assign_catalog_points(session, [field], field).ok)
+            self.assertFalse(assign_catalog_points(session, [field, "n2"], field, catalog_id=CATALOG_ID).ok)
+            self.assertFalse(session.get_object_user_text(field, CATALOG_ID_KEY))
+            self.assertEqual(session.get_object_user_text("n2", CATALOG_ID_KEY), other)
+            self.assertTrue(assign_catalog_points(session, [field], field, catalog_id=CATALOG_ID).ok)
+            self.assertEqual(session.get_object_user_text(field, CATALOG_ID_KEY), CATALOG_ID)
 
     def test_mixed_catalog_id_within_one_field_blocks(self):
         session = _session()
