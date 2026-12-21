@@ -519,6 +519,26 @@ class LayoutIdCommandTests(unittest.TestCase):
         self.assertEqual(session.get_object_user_text("tag-a", TARGET_LAYOUT_KEY), "IN__102__平面")
         self.assertEqual(session.get_object_user_text("tag-b", TARGET_LAYOUT_KEY), "IN__103__平面")
 
+    def test_changing_only_start_number_makes_sheets_stale(self):
+        """fc-19：只改 ** 起點號碼時也會顯示過期；// 手動頁不佔連號。"""
+        from loopflow.features.sheet.metadata import stale_among_sheet_ids, stale_sheet_ids
+        from loopflow.features.tagger.templates import load_tag_templates
+
+        session = _session([START_IN, "//IN__900__手動", "IN__102__天花詳圖"])
+        _add_block(session, "frame-1", START_IN, "Sample_Frame")
+        _add_block(session, "frame-m", "//IN__900__手動", "Sample_Frame")
+        _add_block(session, "frame-2", "IN__102__天花詳圖", "Sample_Frame")
+        self.assertTrue(run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ()).ok)
+        catalog = load_tag_templates().details["catalog"]
+        self.assertEqual(stale_sheet_ids(session, catalog), ())
+        session.rename_layout_page(START_IN, "**IN__201__一樓平面圖")
+        stale = stale_sheet_ids(session, catalog)
+        ids = {fid: session.get_object_user_text(fid, "lf_sheet_id") for fid in ("frame-1", "frame-m", "frame-2")}
+        self.assertIn(ids["frame-1"], stale)
+        self.assertIn(ids["frame-2"], stale)
+        self.assertNotIn(ids["frame-m"], stale)
+        self.assertEqual(set(stale_among_sheet_ids(session, catalog, [ids["frame-2"]])), {ids["frame-2"]})
+
     def test_no_layout_blocks(self):
         session = _session()
         result = run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ())

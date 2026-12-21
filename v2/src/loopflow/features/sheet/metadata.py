@@ -83,15 +83,40 @@ def write_sheet_metadata(session: RhinoSession, sheet_id: str, values: dict) -> 
         )
 
 
-def sheet_state(session: RhinoSession, sheet_id: str, current_page_position: int) -> str:
-    """比對 metadata 記錄的頁序與目前頁序；不一致即 stale。"""
+def sheet_state(
+    session: RhinoSession,
+    sheet_id: str,
+    current_page_position: int,
+    expected_number=None,
+) -> str:
+    """比對 metadata 記錄的頁序與目前頁序；有 expected_number 時也比對應有的系列與號碼（fc-19）。"""
     recorded = get_sheet_field(session, sheet_id, "page_position")
     if recorded is None:
         return STATE_STALE
     try:
-        return STATE_CURRENT if int(recorded) == int(current_page_position) else STATE_STALE
+        if int(recorded) != int(current_page_position):
+            return STATE_STALE
     except (TypeError, ValueError):
         return STATE_STALE
+    if expected_number is not None:
+        series, sequence = expected_number
+        recorded_series = text(get_sheet_field(session, sheet_id, "series"))
+        recorded_sequence = text(get_sheet_field(session, sheet_id, "sequence"))
+        if recorded_series is None or recorded_sequence is None:
+            from loopflow.features.sheet.naming import parse_drawing_no
+
+            prefix, number = parse_drawing_no(get_sheet_field(session, sheet_id, "drawing_no"))
+            recorded_series = recorded_series or prefix
+            recorded_sequence = recorded_sequence or number
+        if (recorded_series or "") != (series or "") or (recorded_sequence or "") != (sequence or ""):
+            return STATE_STALE
+    return STATE_CURRENT
+
+
+def _expected_numbers(session: RhinoSession, catalog: TagTemplateSet):
+    from loopflow.features.sheet.numbering import expected_sheet_numbers
+
+    return expected_sheet_numbers(session, catalog)
 
 
 def registered_title_frame_names(session: RhinoSession) -> Tuple[str, ...]:
@@ -214,8 +239,9 @@ def list_active_sheets(
 def stale_sheet_ids(session: RhinoSession, catalog: TagTemplateSet) -> Tuple[str, ...]:
     """頁序與 metadata 不一致的 Sheet；consumer 應先要求重跑 Layout ID。"""
     stale = []
+    expected = _expected_numbers(session, catalog)
     for sheet in list_active_sheets(session, catalog):
-        if sheet_state(session, sheet.sheet_id, sheet.page_number) == STATE_STALE:
+        if sheet_state(session, sheet.sheet_id, sheet.page_number, expected.get(sheet.sheet_id)) == STATE_STALE:
             stale.append(sheet.sheet_id)
     return tuple(stale)
 
@@ -236,10 +262,11 @@ def stale_among_sheet_ids(
     wanted_set = set(wanted)
     current = set()
     present = set()
+    expected = _expected_numbers(session, catalog)
     for sheet in list_active_sheets(session, catalog):
         if sheet.sheet_id not in wanted_set:
             continue
         present.add(sheet.sheet_id)
-        if sheet_state(session, sheet.sheet_id, sheet.page_number) == STATE_CURRENT:
+        if sheet_state(session, sheet.sheet_id, sheet.page_number, expected.get(sheet.sheet_id)) == STATE_CURRENT:
             current.add(sheet.sheet_id)
     return tuple(sid for sid in wanted if sid in present and sid not in current)
