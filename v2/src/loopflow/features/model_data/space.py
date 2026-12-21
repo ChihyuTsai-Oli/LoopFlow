@@ -705,7 +705,14 @@ def register_space_boundaries(
                 blocking=("duplicate_space_id",),
                 command_id=command_id,
             )
-        conflicts = find_overlaps(parsed)
+        from loopflow.features.model_data.placement import collect_spaces
+
+        updating = {item["object_id"] for item in parsed}
+        _, registered = collect_spaces(current)
+        levels = {item["level_id"] for item in parsed}
+        previous = [item for item in registered
+                    if item["object_id"] not in updating and item["level_id"] in levels]
+        conflicts = find_overlaps(parsed + previous)
         if conflicts:
             return results.blocked(
                 "register_spaces",

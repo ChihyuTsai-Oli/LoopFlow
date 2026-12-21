@@ -13,8 +13,10 @@ from loopflow.features.model_data.identity import (
 from loopflow.features.model_data.placement import (
     ALLOWED_BASES,
     _format_elev,
+    collect_spaces,
     scan_placement,
 )
+from loopflow.features.model_data.space import find_overlaps
 from loopflow.foundation import results
 from loopflow.foundation.usertext import (
     CONSTRUCTION_KEY,
@@ -169,6 +171,16 @@ def compare_apply_usertext(
     command_id: str = COMMAND_ID,
 ) -> results.Result:
     """算出 Apply 會寫的欄位，與現有 UserText 比對。不寫入。"""
+    _, spaces = collect_spaces(session)
+    conflicts = find_overlaps(spaces)
+    if conflicts:
+        return results.blocked(
+            "verify_model",
+            t("nexus_metadata.045") % "、".join("%s/%s" % pair for pair in conflicts),
+            blocking=("space_overlap",),
+            command_id=command_id,
+            details={"conflicts": conflicts, "publish_ready": False},
+        )
     identity = scan_identity(
         session,
         catalog=catalog,

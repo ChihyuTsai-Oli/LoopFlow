@@ -187,6 +187,29 @@ class PublishHandoffTests(unittest.TestCase):
             self.assertEqual(refused.blocking, ("invalid_identity_map",))
             self.assertEqual(session.get_object_user_text("wall", OBJECT_ID_KEY), before)
 
+    def test_moved_space_overlap_stops_verify_and_publish(self):
+        from loopflow.features.model_data.verify import verify_model_data
+
+        with tempfile.TemporaryDirectory() as raw:
+            session = _session(raw)
+            catalog = _catalog(_row())
+            _add_space(session)
+            _add_wall(session)
+            _apply(session, catalog)
+            session.add_object("s2", layer=SPACE_BOUNDARY_LAYER)
+            session.set_object_user_text("s2", SPACE_ID_KEY, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")
+            session.set_object_user_text("s2", LEVEL_ID_KEY, LEVEL_A)
+            session.set_object_user_text("s2", SPACE_FRAME_DISPLAY_KEY, "餐廳")
+            session.set_curve("s2", [(10, 0), (12, 0), (12, 8), (10, 8)], closed=True)
+            self.assertTrue(compare_apply_usertext(session, catalog=catalog).ok)
+            session.set_curve("s2", [(9, 0), (12, 0), (12, 8), (9, 8)], closed=True)
+            for check in (verify_model_data, publish_from_session):
+                result = check(session, catalog=catalog, show_message=lambda _: None)
+                self.assertEqual(result.blocking, ("space_overlap",))
+                self.assertIn("客廳", result.message)
+                self.assertIn("餐廳", result.message)
+            self.assertFalse((_registry_folder(raw) / "Project_Registry.json").exists())
+
     def test_before_verify_cannot_publish(self):
         with tempfile.TemporaryDirectory(prefix="loopflow-nx07-") as raw:
             session = _session(raw)

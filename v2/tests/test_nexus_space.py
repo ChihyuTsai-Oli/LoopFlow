@@ -396,6 +396,20 @@ class SpaceBoundaryTests(unittest.TestCase):
         self.assertEqual(result.blocking, ("space_not_in_level",))
         self.assertIsNone(session.get_object_user_text("room", SPACE_ID_KEY))
 
+    def test_register_again_excludes_self_but_checks_previous_rooms(self):
+        session = _session()
+        a, b = _add_spaces(session, [
+            dict(space_display=name, polygon=ROOM_POLY, level_id=LEVEL_1)
+            for name in ("甲", "乙")
+        ])
+        self.assertTrue(register_space_boundaries(session, [a]).ok)
+        original = session.get_object_user_text(a.object_id, SPACE_ID_KEY)
+        self.assertTrue(register_space_boundaries(session, [a]).ok)
+        result = register_space_boundaries(session, [b])
+        self.assertEqual(result.blocking, ("space_overlap",))
+        self.assertEqual(session.get_object_user_text(a.object_id, SPACE_ID_KEY), original)
+        self.assertIsNone(session.get_object_user_text(b.object_id, SPACE_ID_KEY))
+
     def test_real_room_interiors(self):
         triangle = [(0, 0), (8, 0), (0, 8)]
         corner = [(0, 0), (8, 0), (8, 2), (2, 2), (2, 8), (0, 8)]
