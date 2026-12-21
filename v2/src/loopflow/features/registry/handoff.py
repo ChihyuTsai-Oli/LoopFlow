@@ -80,6 +80,11 @@ def publish_from_session(
                 blocking=("missing_project_id",),
                 command_id=command_id,
             )
+        from loopflow.features.registry.history import diagnose_registry_gap, gap_stop
+
+        gap = diagnose_registry_gap(current)
+        if gap is not None:
+            return gap_stop(gap, "publish_registry", command_id)
         verified = compare_apply_usertext(
             current,
             catalog=catalog,

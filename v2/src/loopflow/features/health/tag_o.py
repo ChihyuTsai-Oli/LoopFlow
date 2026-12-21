@@ -86,6 +86,8 @@ STATUS_STALE = "stale"
 STATUS_MISSING_TARGET = "missing_target"
 STATUS_AMBIGUOUS = "ambiguous"
 STATUS_UNCHECKED = "unchecked"
+# fc-16：Registry 與備份都不在、模型也讀不到來源。不改 Tag，只列為待檢查。
+STATUS_PENDING = "pending_check"
 
 PROBLEM_STATUSES = (
     STATUS_UNBOUND,
@@ -93,6 +95,7 @@ PROBLEM_STATUSES = (
     STATUS_STALE,
     STATUS_MISSING_TARGET,
     STATUS_AMBIGUOUS,
+    STATUS_PENDING,
 )
 BROKEN_STATUSES = (STATUS_ORPHANED, STATUS_MISSING_TARGET)
 STALE_STATUSES = (STATUS_STALE, STATUS_AMBIGUOUS)
@@ -106,6 +109,7 @@ def status_line():
         STATUS_MISSING_TARGET: (t("tag_o.004"), COLOR_BROK),
         STATUS_AMBIGUOUS: (t("tag_o.005"), COLOR_WARN),
         STATUS_UNCHECKED: (t("tag_o.006"), COLOR_DIM),
+        STATUS_PENDING: (t("tag_o.038"), COLOR_WARN),
     }
 
 
@@ -205,6 +209,7 @@ def _empty_counts() -> Dict[str, int]:
         "missing_target": 0,
         "ambiguous": 0,
         "unchecked": 0,
+        "pending_check": 0,
         "skipped_title_frame": 0,
         "skipped_manual": 0,
         "skipped_elev_0": 0,
@@ -220,6 +225,7 @@ def _classify_object_tag(
     dupes: Sequence[str],
     types_by_id: Mapping[str, dict],
     cache: dict,
+    has_registry: bool = True,
 ) -> str:
     source_id = _read_binding(session, tag_id, SOURCE_OBJECT_ID_KEY)
     if source_id is None:
@@ -231,7 +237,8 @@ def _classify_object_tag(
         session, source_id, objects, types_by_id, cache
     )
     if row is None:
-        return STATUS_ORPHANED
+        # 確定查過 Registry 而來源不存在才算斷連。
+        return STATUS_ORPHANED if has_registry else STATUS_PENDING
     return STATUS_HEALTHY
 
 
@@ -292,6 +299,7 @@ def _inspect_block(
     types_by_id: Mapping[str, dict],
     cache: dict,
     registry_revision,
+    has_registry: bool = True,
 ) -> Optional[dict]:
     if not session.is_block_instance(object_id):
         return None
@@ -325,7 +333,7 @@ def _inspect_block(
         reason = "elev_0"
     elif family in ("height", "finish"):
         status = _classify_object_tag(
-            session, object_id, objects, dupes, types_by_id, cache
+            session, object_id, objects, dupes, types_by_id, cache, has_registry
         )
         reason = status
     elif family == "item":
@@ -438,6 +446,7 @@ def inspect_pages(
             types_by_id,
             cache,
             revision,
+            payload is not None,
         )
         if row is None:
             continue
@@ -458,7 +467,7 @@ def inspect_pages(
             counts["skipped_elev_0"] += 1
         if row["locked"]:
             counts["locked"] += 1
-            if status in PROBLEM_STATUSES:
+            if status in PROBLEM_STATUSES and status != STATUS_PENDING:
                 counts["locked_disconnected"] += 1
         if status in PROBLEM_STATUSES:
             issues.append(row)
@@ -655,6 +664,7 @@ def _summary(counts: Mapping[str, int], revision, notes: Sequence[str]) -> str:
         ("missing_target", t("tag_o.004")),
         ("stale", t("tag_o.013")),
         ("ambiguous", t("tag_o.014")),
+        ("pending_check", t("tag_o.038")),
     )
     for key, label in labels:
         if counts.get(key):

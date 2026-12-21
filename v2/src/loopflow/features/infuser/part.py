@@ -845,6 +845,9 @@ def _infuse_tag(
             session, source_id, objects, types_by_id, cache
         )
         if row is None:
+            if not has_registry:
+                # fc-16：Registry 與備份都不在、模型也讀不到來源，無法確認斷連；保留原值，列為待檢查。
+                return "missing_registry"
             _write_fields(
                 session,
                 tag_id,
@@ -852,7 +855,7 @@ def _infuse_tag(
             )
             _stamp(session, tag_id, host_sheet_id, revision)
             queue_appearance(cache, tag_id, keys, MODE_BROKEN)
-            return "orphaned" if has_registry else "missing_registry"
+            return "orphaned"
         if from_live:
             cache["used_live_object"] = True
         fields = _height_fields(row) if family == "height" else _finish_fields(row)

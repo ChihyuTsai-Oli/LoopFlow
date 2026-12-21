@@ -311,8 +311,13 @@ def apply_identity(
     cancel: bool = False,
     guarded: bool = True,
     command_id: str = COMMAND_ID,
+    choose_registry_action=None,
 ) -> results.Result:
-    """確認後寫入 object_id／Type／construction／remarks／revision。不靜默換號。"""
+    """確認後寫入 object_id／Type／construction／remarks／revision。不靜默換號。
+
+    物件已有發布版次但找不到正式 Registry 時不從版次 1 重來（fc-16）：遺失 → 停止並提示復原；
+    專案更名 → 由 choose_registry_action(info) 選 "reuse"（沿用原紀錄）或 "new"（當成新案）。
+    """
 
     def action(current: RhinoSession) -> results.Result:
         if cancel:
@@ -325,6 +330,26 @@ def apply_identity(
         if not loaded.ok:
             return loaded
         type_catalog = loaded.details["catalog"]
+        from loopflow.features.registry.history import (
+            GAP_LOST,
+            diagnose_registry_gap,
+            gap_stop,
+            live_choose_registry_action,
+            reuse_old_registry,
+        )
+
+        gap = diagnose_registry_gap(current)
+        if gap is not None:
+            if gap["kind"] == GAP_LOST:
+                return gap_stop(gap, "apply_identity", command_id)
+            chooser = choose_registry_action or live_choose_registry_action
+            picked = chooser(dict(gap))
+            if picked not in ("reuse", "new"):
+                return results.cancelled("apply_identity", t("registry.079"), command_id=command_id)
+            if picked == "reuse":
+                reused = reuse_old_registry(gap, command_id)
+                if not reused.ok:
+                    return reused
         revision = expected_data_revision(current)
         mapping_table = dict(mappings or {})
         for new_id in mapping_table.values():

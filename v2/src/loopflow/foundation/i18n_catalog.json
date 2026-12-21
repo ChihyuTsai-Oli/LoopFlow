@@ -843,6 +843,10 @@
     "zh-TW": "尚未填專案名稱，無法讀 Registry。請先跑 Nexus 選單 2。",
     "en": "The project name has not been set, so the Registry cannot be read. Run Nexus menu 2 first."
   },
+  "tag_o.038": {
+    "zh-TW": "待檢查（找不到 Registry，未更動；Registry 回來後再跑）",
+    "en": "Pending check (no Registry; unchanged — run again once the Registry is back)"
+  },
   "infuser.001": {
     "zh-TW": "全檔",
     "en": "Entire file"
@@ -920,8 +924,8 @@
     "en": "Object not found in Registry"
   },
   "infuser.020": {
-    "zh-TW": "沒有 Registry（請先發布）",
-    "en": "No Registry (publish first)"
+    "zh-TW": "待檢查（找不到 Registry，未更動；Registry 回來後再跑）",
+    "en": "Pending check (no Registry; unchanged — run again once the Registry is back)"
   },
   "infuser.021": {
     "zh-TW": "來源歧義",
@@ -1734,6 +1738,38 @@
   "registry.073": {
     "zh-TW": "物件身分有問題，未發布。%s 請跑 Nexus 選單 6，依列出的物件處理後再發布。",
     "en": "There is a problem with object identities. Nothing was published. %s Run Nexus menu 6, fix the listed objects, then publish again."
+  },
+  "registry.074": {
+    "zh-TW": "物件已發布過（版次 %s），但找不到這個專案的 Registry，未寫入。請把 Project_Registry.json 從 last-good 或雲端歷史版本放回後再執行。",
+    "en": "These objects were published before (revision %s), but this project's Registry was not found. Nothing was written. Restore Project_Registry.json from last-good or cloud history, then run again."
+  },
+  "registry.075": {
+    "zh-TW": "專案名稱可能改過：舊專案「%s」的紀錄與目前物件相符，未發布。請跑 Nexus 選單 5，選擇沿用原紀錄或當成新案。",
+    "en": "The project may have been renamed: the record of the old project \"%s\" matches these objects. Nothing was published. Run Nexus menu 5 and choose to continue the old record or start as a new project."
+  },
+  "registry.076": {
+    "zh-TW": "舊專案「%s」的紀錄（版次 %s）與目前物件相符。要沿用原紀錄，還是當成新案？",
+    "en": "The record of the old project \"%s\" (revision %s) matches these objects. Continue the old record, or start as a new project?"
+  },
+  "registry.077": {
+    "zh-TW": "沿用原紀錄（接續版次）",
+    "en": "Continue the old record (keep the revision)"
+  },
+  "registry.078": {
+    "zh-TW": "當成新案（從版次 1 開始）",
+    "en": "Start as a new project (from revision 1)"
+  },
+  "registry.079": {
+    "zh-TW": "已取消，物件沒有變動。",
+    "en": "Cancelled. No objects were changed."
+  },
+  "registry.080": {
+    "zh-TW": "無法沿用原紀錄：%s 請確認資料夾可寫入後再執行。",
+    "en": "Could not continue the old record: %s Make sure the folder is writable, then run again."
+  },
+  "registry.081": {
+    "zh-TW": "已沿用舊專案「%s」的紀錄。",
+    "en": "Continued the record of the old project \"%s\"."
   },
   "duplicate_layout.001": {
     "zh-TW": "要複製幾份？",

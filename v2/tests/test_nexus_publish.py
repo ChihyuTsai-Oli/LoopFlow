@@ -328,6 +328,77 @@ class PublishHandoffTests(unittest.TestCase):
             self.assertIn(uuid_a, payload["extension"]["identity_map_v1"]["used_uuids"])
             self.assertIn(uuid_a, payload["extension"]["identity_map_v1"]["pairs"].values())
 
+    def _published_then(self, raw, *, rename=None, lose=False):
+        """先以原專案名稱發布一次，再模擬更名或遺失。"""
+        catalog = _catalog(_row())
+        session = _session(raw)
+        _add_space(session)
+        _add_wall(session)
+        _apply(session, catalog)
+        self.assertTrue(publish_from_session(session, catalog=catalog, show_message=lambda _msg: None).ok)
+        if lose:
+            import shutil
+
+            shutil.rmtree(str(_registry_folder(raw)))
+        if rename:
+            from project_fixture import write_project_config
+
+            write_project_config(Path(raw), project_id=rename)
+        return session, catalog
+
+    def test_lost_registry_stops_nexus5_and_publish_with_restore_hint(self):
+        """fc-16：物件已有發布版次、找不到正式檔且沒有對得上的紀錄 → 提示復原，不從版次 1 重來。"""
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx16-") as raw:
+            session, catalog = self._published_then(raw, lose=True)
+            before = session.get_object_user_text("wall", DATA_REVISION_KEY)
+            applied = apply_identity(session, catalog=catalog, guarded=False, choose_registry_action=lambda info: "new")
+            self.assertFalse(applied.ok)
+            self.assertEqual(applied.blocking, ("registry_missing",))
+            self.assertIn("last-good", applied.message)
+            self.assertEqual(session.get_object_user_text("wall", DATA_REVISION_KEY), before)
+            published = publish_from_session(session, catalog=catalog, show_message=lambda _msg: None)
+            self.assertFalse(published.ok)
+            self.assertEqual(published.blocking, ("registry_missing",))
+
+    def test_renamed_project_offers_reuse_or_new(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx16-") as raw:
+            session, catalog = self._published_then(raw, rename="新名")
+            published = publish_from_session(session, catalog=catalog, show_message=lambda _msg: None)
+            self.assertFalse(published.ok)
+            self.assertEqual(published.blocking, ("registry_renamed",))
+            self.assertIn("Nexus 選單 5", published.message)
+            self.assertIn(PROJECT_ID, published.message)
+            cancelled = apply_identity(session, catalog=catalog, guarded=False, choose_registry_action=lambda info: None)
+            self.assertEqual(cancelled.status, "cancelled")
+            seen = []
+            reused = apply_identity(
+                session,
+                catalog=catalog,
+                guarded=False,
+                choose_registry_action=lambda info: seen.append(info) or "reuse",
+            )
+            self.assertTrue(reused.ok, reused.message)
+            self.assertEqual(seen[0]["old_project_id"], PROJECT_ID)
+            new_official = Path(raw) / CONFIG_DIR_NAME / PRODUCT_DIR_NAME / "新名" / "Project_Registry.json"
+            payload = read_json(new_official).details["payload"]
+            self.assertEqual((payload["project_id"], payload["registry_revision"]), ("新名", 1))
+            self.assertTrue((_registry_folder(raw) / "Project_Registry.json").exists())
+            self.assertEqual(session.get_object_user_text("wall", DATA_REVISION_KEY), "1")
+            again = publish_from_session(session, catalog=catalog, show_message=lambda _msg: None)
+            self.assertTrue(again.ok, again.message)
+            self.assertEqual(read_json(new_official).details["payload"]["registry_revision"], 2)
+
+    def test_renamed_project_can_start_as_new(self):
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx16-") as raw:
+            session, catalog = self._published_then(raw, rename="新名")
+            fresh = apply_identity(session, catalog=catalog, guarded=False, choose_registry_action=lambda info: "new")
+            self.assertTrue(fresh.ok, fresh.message)
+            self.assertEqual(session.get_object_user_text("wall", DATA_REVISION_KEY), "0")
+            result = publish_from_session(session, catalog=catalog, show_message=lambda _msg: None)
+            self.assertTrue(result.ok, result.message)
+            new_official = Path(raw) / CONFIG_DIR_NAME / PRODUCT_DIR_NAME / "新名" / "Project_Registry.json"
+            self.assertEqual(read_json(new_official).details["payload"]["registry_revision"], 1)
+
     def test_drawing_only_file_publishing_twice_keeps_registry_counts(self):
         """fc-02：純出圖檔連續發布兩次，正式檔與備份的件數都不變。"""
         catalog = _catalog(_row())

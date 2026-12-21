@@ -1001,8 +1001,31 @@ class RegistryFileTests(unittest.TestCase):
         self.assertTrue(result.ok)
         self.assertIn("missing_registry", result.warnings)
         self.assertEqual(session.get_object_user_text("item", ITEM_NAME_KEY), "Chair-1")
-        self.assertEqual(session.get_object_user_text("height", TYPE_CATEGORY_KEY), BROKEN_DISPLAY)
+        # fc-16：查不到資料不等於斷連；保留原值，只列為待檢查。
+        self.assertIsNone(session.get_object_user_text("height", TYPE_CATEGORY_KEY))
+        self.assertNotEqual(session.get_object_user_text("height", HEALTH_STATE_KEY), "broken")
         self.assertFalse((folder / "Project_Registry.json").exists())
+
+    def test_registry_moved_away_and_back_keeps_tag_without_rebind(self):
+        """fc-16：Registry 暫時移走再放回，Tag 可正常更新，不需重綁。"""
+        session, root, folder = self._project()
+        _add_block(
+            session,
+            "height",
+            "TAG_HEIGHT_GRAB",
+            user_text={SOURCE_OBJECT_ID_KEY: OBJECT_ID, TYPE_CATEGORY_KEY: "PT", TYPE_DISPLAY_NAME_KEY: "舊值"},
+        )
+        before = dict(session._object_meta["height"]["user_text"])
+        away = run_infuser_part(session, catalog=_catalog())
+        self.assertTrue(away.ok, away.message)
+        self.assertEqual(away.details["counts"]["missing_registry"], 1)
+        self.assertEqual(session._object_meta["height"]["user_text"], before)
+        (folder / "Project_Registry.json").write_text(json.dumps(_payload(revision=4), ensure_ascii=False), encoding="utf-8")
+        back = run_infuser_part(session, catalog=_catalog())
+        self.assertTrue(back.ok, back.message)
+        self.assertEqual(back.details["counts"]["updated"], 1)
+        self.assertEqual(session.get_object_user_text("height", TYPE_DISPLAY_NAME_KEY), "Paint")
+        self.assertEqual(session.get_object_user_text("height", LAST_SYNCED_REVISION_KEY), "4")
 
     def test_missing_registry_height_reads_live_object(self):
         session, root, folder = self._project()

@@ -256,6 +256,19 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(state.color, COLOR_BROKEN_RGB)
         self.assertFalse(state.color_by_layer)
 
+    def test_missing_registry_is_pending_not_orphaned(self):
+        """fc-16：Registry 與備份都不在、模型也讀不到來源時，保留原值，只列為待檢查。"""
+        session = _session()
+        _add_block(session, "tag", "TAG_HEIGHT_GRAB", user_text=_filled_height(**{SOURCE_OBJECT_ID_KEY: MISSING}))
+        _stamp(session, "tag")
+        before = dict(session._object_meta["tag"]["user_text"])
+        result = _run(session, registry=None)
+        self.assertTrue(result.ok, result.message)
+        counts = result.details["counts"]
+        self.assertEqual((counts["orphaned"], counts["pending_check"]), (0, 1))
+        self.assertIn("pending_check", result.warnings)
+        self.assertEqual(session._object_meta["tag"]["user_text"], before)
+
     def test_live_model_is_not_orphaned(self):
         session = _session()
         _add_live_source(session)

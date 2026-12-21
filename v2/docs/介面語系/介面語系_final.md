@@ -270,6 +270,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `tag_o.035` | 沒有 Registry，無法判斷過期，仍檢查來源是否還在。 | No Registry is available, so out-of-date status cannot be determined. Source availability will still be checked. |
 | `tag_o.036` | 正式 Registry 不在，改用 last-good。 | The primary Registry is unavailable. Using last-good instead. |
 | `tag_o.037` | 尚未填專案名稱，無法讀 Registry。請先跑 Nexus 選單 2。 | The project name has not been set, so the Registry cannot be read. Run Nexus menu 2 first. |
+| `tag_o.038` | 待檢查（找不到 Registry，未更動；Registry 回來後再跑） | Pending check (no Registry; unchanged — run again once the Registry is back) |
 
 ## Infuser
 
@@ -294,7 +295,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `infuser.017` | 圖框 | Title block |
 | `infuser.018` | 未知圖塊 | Unknown Block |
 | `infuser.019` | Registry 找不到物件 | Object not found in Registry |
-| `infuser.020` | 沒有 Registry（請先發布） | No Registry (publish first) |
+| `infuser.020` | 待檢查（找不到 Registry，未更動；Registry 回來後再跑） | Pending check (no Registry; unchanged — run again once the Registry is back) |
 | `infuser.021` | 來源歧義 | Ambiguous source |
 | `infuser.022` | 家具名稱不符 | Furniture name mismatch |
 | `infuser.023` | 缺目標圖號 | Missing target drawing number |
@@ -513,6 +514,14 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `registry.071` | 正式檔已更新為 revision %s，但後續中斷：%s 請重跑 Nexus 選單 6 確認。 | The primary file was updated to revision %s, but a later step was interrupted: %s Run Nexus menu 6 to check. |
 | `registry.072` | 要發布的資料有問題，未發布。%s 請跑 Nexus 選單 5、選單 6 檢核後再發布。 | The data to publish has a problem. Nothing was published. %s Run Nexus menu 5, then menu 6 Verify, and publish again. |
 | `registry.073` | 物件身分有問題，未發布。%s 請跑 Nexus 選單 6，依列出的物件處理後再發布。 | There is a problem with object identities. Nothing was published. %s Run Nexus menu 6, fix the listed objects, then publish again. |
+| `registry.074` | 物件已發布過（版次 %s），但找不到這個專案的 Registry，未寫入。請把 Project_Registry.json 從 last-good 或雲端歷史版本放回後再執行。 | These objects were published before (revision %s), but this project's Registry was not found. Nothing was written. Restore Project_Registry.json from last-good or cloud history, then run again. |
+| `registry.075` | 專案名稱可能改過：舊專案「%s」的紀錄與目前物件相符，未發布。請跑 Nexus 選單 5，選擇沿用原紀錄或當成新案。 | The project may have been renamed: the record of the old project "%s" matches these objects. Nothing was published. Run Nexus menu 5 and choose to continue the old record or start as a new project. |
+| `registry.076` | 舊專案「%s」的紀錄（版次 %s）與目前物件相符。要沿用原紀錄，還是當成新案？ | The record of the old project "%s" (revision %s) matches these objects. Continue the old record, or start as a new project? |
+| `registry.077` | 沿用原紀錄（接續版次） | Continue the old record (keep the revision) |
+| `registry.078` | 當成新案（從版次 1 開始） | Start as a new project (from revision 1) |
+| `registry.079` | 已取消，物件沒有變動。 | Cancelled. No objects were changed. |
+| `registry.080` | 無法沿用原紀錄：%s 請確認資料夾可寫入後再執行。 | Could not continue the old record: %s Make sure the folder is writable, then run again. |
+| `registry.081` | 已沿用舊專案「%s」的紀錄。 | Continued the record of the old project "%s". |
 
 ## Duplicate Layout
 
