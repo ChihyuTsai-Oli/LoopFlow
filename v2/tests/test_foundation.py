@@ -330,6 +330,68 @@ class ProjectConfigTests(unittest.TestCase):
             for key in ("lf_project_id", "lf_layer_prefix", "lf_dictionary_filename"):
                 self.assertIsNone(session.document_user_text(key))
 
+    def _config_with_name(self, raw):
+        from loopflow.foundation.paths import CONFIG_DIR_NAME, PRODUCT_DIR_NAME
+        from loopflow.foundation.project_config import CONFIG_FILENAME, remember_project_name
+        from loopflow.platform.rhino.memory import MemorySession
+
+        root = Path(raw)
+        session = MemorySession(document_path=root / "a.3dm")
+        self.assertTrue(remember_project_name(session, "大安邸").ok)
+        config_file = root / CONFIG_DIR_NAME / PRODUCT_DIR_NAME / CONFIG_FILENAME
+        return session, config_file
+
+    def test_failed_serialization_keeps_original_config(self):
+        """fc-27：寫到一半失敗時，原設定檔內容不變。"""
+        from loopflow.foundation.project_config import update_config
+
+        with tempfile.TemporaryDirectory(prefix="loopflow-cfg-") as raw:
+            session, config_file = self._config_with_name(raw)
+            before = config_file.read_bytes()
+            result = update_config(session, dictionary_filename=object())
+            self.assertFalse(result.ok)
+            self.assertIn("沒有變動", result.message)
+            self.assertEqual(config_file.read_bytes(), before)
+            self.assertEqual(sorted(p.name for p in config_file.parent.iterdir() if p.is_file()), [config_file.name])
+
+    def test_interrupted_replace_keeps_original_config(self):
+        from unittest import mock
+
+        from loopflow.foundation import atomic_io
+        from loopflow.foundation.project_config import update_config
+
+        with tempfile.TemporaryDirectory(prefix="loopflow-cfg-") as raw:
+            session, config_file = self._config_with_name(raw)
+            before = config_file.read_bytes()
+            with mock.patch.object(atomic_io.os, "replace", side_effect=OSError("simulated interruption")):
+                result = update_config(session, dictionary_filename="Other.xlsx")
+            self.assertFalse(result.ok)
+            self.assertEqual(config_file.read_bytes(), before)
+            self.assertEqual(sorted(p.name for p in config_file.parent.iterdir() if p.is_file()), [config_file.name])
+
+    def test_unreadable_temp_file_is_not_swapped_in(self):
+        from unittest import mock
+
+        from loopflow.foundation import atomic_io
+        from loopflow.foundation.project_config import update_config
+
+        with tempfile.TemporaryDirectory(prefix="loopflow-cfg-") as raw:
+            session, config_file = self._config_with_name(raw)
+            before = config_file.read_bytes()
+            real_open = open
+
+            def _corrupting_open(path, mode="r", *args, **kwargs):
+                handle = real_open(path, mode, *args, **kwargs)
+                if "w" in mode and str(path).endswith(".tmp"):
+                    original_write = handle.write
+                    handle.write = lambda data: original_write(data[: len(data) // 2])
+                return handle
+
+            with mock.patch.object(atomic_io, "open", side_effect=_corrupting_open, create=True):
+                result = update_config(session, dictionary_filename="Other.xlsx")
+            self.assertFalse(result.ok)
+            self.assertEqual(config_file.read_bytes(), before)
+
     def test_legacy_document_keys_move_into_config_once(self):
         from loopflow.foundation.project_config import LEGACY_DOCUMENT_KEYS, read_config
         from loopflow.platform.rhino.memory import MemorySession

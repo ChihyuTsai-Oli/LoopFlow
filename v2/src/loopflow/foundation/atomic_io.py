@@ -6,15 +6,19 @@ from loopflow.foundation.i18n import t
 import json
 import os
 from pathlib import Path
-from typing import Union
+from typing import Callable, Optional, Union
 
 from . import results
 
 JsonValue = Union[dict, list]
 
 
-def write_bytes_atomic(path: Path, data: bytes) -> results.Result:
-    """寫入後 fsync，再以 os.replace 換成目標。不先刪正式檔。"""
+def write_bytes_atomic(
+    path: Path,
+    data: bytes,
+    verify: Optional[Callable[[bytes], bool]] = None,
+) -> results.Result:
+    """寫入暫存檔並 fsync；有 verify 時讀回暫存檔確認可讀，才以 os.replace 換成目標。不先刪正式檔。"""
     target = Path(path)
     if not target.parent.exists():
         return results.failed("replace_registry", t("foundation.002"))
@@ -24,6 +28,16 @@ def write_bytes_atomic(path: Path, data: bytes) -> results.Result:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
+        if callable(verify):
+            with open(tmp, "rb") as handle:
+                back = handle.read()
+            try:
+                readable = bool(verify(back))
+            except Exception:
+                readable = False
+            if not readable:
+                tmp.unlink()
+                return results.failed("replace_registry", t("foundation.019") % target.name)
         os.replace(str(tmp), str(target))
     except OSError as exc:
         try:

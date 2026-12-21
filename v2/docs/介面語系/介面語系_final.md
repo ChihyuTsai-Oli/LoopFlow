@@ -748,6 +748,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `foundation.016` | 未知結果狀態：%s | Unknown result status: %s |
 | `foundation.017` | 未知 schema_id：%s。已停止，不猜測解析。 | Unknown schema_id: %s. Operation stopped; the format will not be guessed. |
 | `foundation.018` | 未知 schema_version：%s 的 %s（目前為 %s）。已停止，不猜測解析。 | Unknown schema_version: %s for %s (current: %s). Operation stopped; the format will not be guessed. |
+| `foundation.019` | 暫存檔讀回後內容不符，未替換 %s。 | The temporary file did not read back correctly, so %s was not replaced. |
 
 ## 路徑與工作資料夾
 
@@ -780,7 +781,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `project_config.003` | 尚無專案設定檔 | No project settings file exists yet. |
 | `project_config.004` | %s 內容不是設定物件。已停止，不猜測內容。 | %s does not contain a settings object. Operation stopped; the contents will not be guessed. |
 | `project_config.005` | %s 無法解析：%s。已停止，不猜測內容。 | Could not parse %s: %s. Operation stopped; the contents will not be guessed. |
-| `project_config.006` | 無法寫入 %s：%s | Could not write %s: %s |
+| `project_config.006` | 無法寫入 %s：%s 原設定檔沒有變動。請確認 _LoopFlow_Config 資料夾可寫入（雲端同步已完成、沒有被其他程式開啟）後再執行一次。 | Could not write %s: %s The original settings file was not changed. Make sure the _LoopFlow_Config folder is writable (cloud sync finished, not open in another program), then run the command again. |
 
 ## Rhino 平台訊息
 

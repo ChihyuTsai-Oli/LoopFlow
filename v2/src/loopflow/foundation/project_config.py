@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from typing import Mapping, Optional
 
-from . import results
+from . import atomic_io, results
 from .paths import (
     DICTIONARY_FILENAME,
     normalize_dictionary_filename,
@@ -99,19 +99,36 @@ def _read_json(path: Path) -> results.Result:
 
 
 def _write_json(path: Path, values: Mapping) -> results.Result:
+    """安全寫入：先寫暫存檔、讀回確認可讀，才替換正式設定檔。失敗時原檔不動。"""
     payload = {key: values[key] for key in FIELDS if values.get(key) not in (None, "")}
     for key in values:
         if key not in FIELDS and values[key] not in (None, ""):
             payload[key] = values[key]
     try:
+        raw = (json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        return results.failed(
+            "write_project_config",
+            t("project_config.006") % (path.name, exc),
+            details={"path": str(path)},
+        )
+    try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(str(path), "w", encoding="utf-8") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2, sort_keys=True)
-            handle.write("\n")
     except OSError as exc:
         return results.failed(
             "write_project_config",
             t("project_config.006") % (path.name, exc),
+            details={"path": str(path)},
+        )
+    written = atomic_io.write_bytes_atomic(
+        path,
+        raw,
+        verify=lambda data: json.loads(data.decode("utf-8")) == payload,
+    )
+    if not written.ok:
+        return results.failed(
+            "write_project_config",
+            t("project_config.006") % (path.name, written.message),
             details={"path": str(path)},
         )
     _cache[str(path)] = (_signature(path), dict(payload))

@@ -2475,6 +2475,10 @@
     "zh-TW": "未知 schema_version：%s 的 %s（目前為 %s）。已停止，不猜測解析。",
     "en": "Unknown schema_version: %s for %s (current: %s). Operation stopped; the format will not be guessed."
   },
+  "foundation.019": {
+    "zh-TW": "暫存檔讀回後內容不符，未替換 %s。",
+    "en": "The temporary file did not read back correctly, so %s was not replaced."
+  },
   "paths.001": {
     "zh-TW": "目前不在 Rhino 內，無法取得 .3dm 位置。不修改檔案。",
     "en": "Rhino is not available, so the .3dm location cannot be determined. No files were changed."
@@ -2564,8 +2568,8 @@
     "en": "Could not parse %s: %s. Operation stopped; the contents will not be guessed."
   },
   "project_config.006": {
-    "zh-TW": "無法寫入 %s：%s",
-    "en": "Could not write %s: %s"
+    "zh-TW": "無法寫入 %s：%s 原設定檔沒有變動。請確認 _LoopFlow_Config 資料夾可寫入（雲端同步已完成、沒有被其他程式開啟）後再執行一次。",
+    "en": "Could not write %s: %s The original settings file was not changed. Make sure the _LoopFlow_Config folder is writable (cloud sync finished, not open in another program), then run the command again."
   },
   "rhino.001": {
     "zh-TW": "已連接 Rhino 文件。live adapter 尚未實機驗證。",
