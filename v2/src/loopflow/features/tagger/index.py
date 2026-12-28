@@ -15,7 +15,7 @@ from loopflow.features.view.keys import CLIPPING_PLANE_ID_KEY, SCHEMA_ID_KEY, VI
 from loopflow.features.viewer.inspect import check_document_schema
 from loopflow.foundation import results
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import t, with_note
 
 COMMAND_ID = "LF_Tagger_Index"
 PickTag = Callable[[RhinoSession], Optional[str]]
@@ -111,7 +111,7 @@ def _unique_labels(base):
             labels.append(label)
             continue
         seen[label] = seen.get(label, 0) + 1
-        labels.append("%s（%s）" % (label, seen[label]))
+        labels.append(with_note(label, seen[label]))
     return tuple(labels)
 
 

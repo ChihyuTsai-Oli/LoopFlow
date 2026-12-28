@@ -14,6 +14,7 @@ DEFAULT_LOCALE = LOCALE_EN
 VALID_LOCALES = frozenset({LOCALE_ZH_TW, LOCALE_EN})
 PREFS_ENV = "LOOPFLOW_PREFS_PATH"
 PREFS_FILENAME = "preferences.json"
+_READ_CACHE = {}
 
 
 def _in_unittest() -> bool:
@@ -33,9 +34,21 @@ def preferences_path() -> Path:
 
 
 def read_locale() -> Optional[str]:
+    """檔案沒變就用上次讀到的結果；逐物件讀寫欄位時會大量呼叫。"""
     path = preferences_path()
-    if not path.is_file():
+    try:
+        stat = path.stat()
+    except OSError:
         return None
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    cached = _READ_CACHE.get(str(path))
+    if cached is None or cached[0] != stamp:
+        cached = (stamp, _parse_locale(path))
+        _READ_CACHE[str(path)] = cached
+    return cached[1]
+
+
+def _parse_locale(path: Path) -> Optional[str]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -78,4 +91,5 @@ def write_locale(locale: str) -> Path:
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    _READ_CACHE.pop(str(path), None)
     return path

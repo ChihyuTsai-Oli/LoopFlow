@@ -33,6 +33,7 @@ from loopflow.foundation.usertext import (
     clear_object_metadata,
     clear_stale_object_text,
     read_text,
+    relabel_objects,
     write_text,
 )
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
@@ -428,6 +429,13 @@ def apply_identity(
             planned.append((item, object_id))
 
         strip_structure_metadata(current, selected_only=selected_only)
+        # 沒有重算的欄位（建構狀態、備註、空間框）也一起換成目前語言的欄名。
+        relabel_objects(
+            current,
+            targets
+            if selected_only
+            else current.iter_object_ids(include_hidden=True, include_locked=True),
+        )
         id_mappings = []
         applied = []
         for item, object_id in planned:

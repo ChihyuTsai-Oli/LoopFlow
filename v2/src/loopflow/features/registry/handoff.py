@@ -157,12 +157,14 @@ def publish_from_session(
                 details=details,
             )
         from loopflow.features.model_data.identity import iter_scan_targets
-        from loopflow.foundation.usertext import DATA_REVISION_KEY, write_text
+        from loopflow.foundation.usertext import DATA_REVISION_KEY, relabel_objects, write_text
 
         revision = details.get("registry_revision")
         if revision is not None:
             revision_text = str(revision)
-            for object_id in iter_scan_targets(current, selected_only=False):
+            targets = iter_scan_targets(current, selected_only=False)
+            relabel_objects(current, targets)
+            for object_id in targets:
                 write_text(current, object_id, DATA_REVISION_KEY, revision_text)
         message = written.message
         if callable(show_message):

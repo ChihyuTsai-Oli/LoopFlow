@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from typing import Callable, Optional, Sequence, Tuple
 
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import labelled, t
 
 
 def _ui_font(drawing, size: float = 11.0):
@@ -143,13 +143,13 @@ def _apply_dialog_button_size(button, drawing, width: int = DIALOG_BUTTON_WIDTH)
 
 
 def _ok_cancel_buttons(forms, drawing, on_ok, on_cancel):
-    """固定大小的 OK／Cancel。"""
+    """固定大小的確定／取消，文字跟著介面語言。"""
     btn_ok = forms.Button()
-    btn_ok.Text = "OK"
+    btn_ok.Text = t("prompts.025")
     _apply_dialog_button_size(btn_ok, drawing)
     btn_ok.Click += on_ok
     btn_cancel = forms.Button()
-    btn_cancel.Text = "Cancel"
+    btn_cancel.Text = t("nexus.028")
     _apply_dialog_button_size(btn_cancel, drawing)
     btn_cancel.Click += on_cancel
     return btn_ok, btn_cancel
@@ -211,7 +211,7 @@ def winforms_file_filter(file_filter: str) -> str:
     text = str(file_filter or "").strip()
     while text.endswith("|"):
         text = text[:-1]
-    return text or "All files (*.*)|*.*"
+    return text or "%s (*.*)|*.*" % t("prompts.026")
 
 
 def _show_winforms_open(message: str, file_filter: str, folder: str, basename: str) -> Optional[str]:
@@ -1513,8 +1513,8 @@ def format_result_popup(result) -> str:
     for item in details.get("skipped") or ():
         if not isinstance(item, dict):
             continue
-        text = "%s：%s" % (item.get("page_name") or t("tag_o.032"), item.get("reason") or "")
-        if text.strip("：") and text not in lines:
+        text = labelled(item.get("page_name") or t("tag_o.032"), item.get("reason") or "")
+        if text not in lines:
             lines.append(text)
     return "\n".join(item for item in lines if item)
 

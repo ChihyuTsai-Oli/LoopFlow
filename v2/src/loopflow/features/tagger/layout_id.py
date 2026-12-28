@@ -41,7 +41,7 @@ from loopflow.features.tagger.keys import TARGET_LAYOUT_KEY, is_tag_locked
 from loopflow.features.tagger.templates import TagTemplateSet, load_tag_templates
 from loopflow.features.viewer.inspect import check_document_schema
 from loopflow.foundation import results
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_clauses, join_columns, join_items, labelled, t
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
 
 SKIP_MISSING_FRAME = "missing_title_frame"
@@ -83,7 +83,7 @@ def _skip_reason(scan: PageScan) -> str:
         return t("layout_id.005")
     if not scan.frame_ids:
         if scan.unregistered_blocks:
-            return t("layout_id.016") % "、".join(scan.unregistered_blocks)
+            return t("layout_id.016") % join_items(scan.unregistered_blocks)
         return t("layout_id.006")
     return t("layout_id.007") % len(scan.frame_ids)
 
@@ -117,8 +117,7 @@ def _no_writable_pages_result(
         lines.append(t("layout_id.010"))
     for item in skipped[:12]:
         lines.append(
-            "%s：%s"
-            % (item.get("page_name") or t("tag_o.032"), item.get("reason") or "")
+            labelled(item.get("page_name") or t("tag_o.032"), item.get("reason") or "")
         )
     if len(skipped) > 12:
         lines.append(t("layout_id.017") % (len(skipped) - 12))
@@ -269,7 +268,7 @@ def _preview_status(row: SheetRow, duplicates: set = frozenset()) -> str:
         marks.append(
             t("layout_id.020") % (row.previous_drawing_name, row.plan.drawing_name or t("nexus_metadata.076"))
         )
-    return "；".join(marks)
+    return join_clauses(marks)
 
 
 def preview_table_rows(
@@ -322,7 +321,7 @@ def preview_lines(rows: Sequence[SheetRow], skipped: Sequence[dict]) -> Tuple[st
         cells = [original, updated]
         if status:
             cells.append(status)
-        lines.append("　".join(cells))
+        lines.append(join_columns(cells))
     return tuple(lines)
 
 
@@ -653,7 +652,7 @@ def run_tagger_layout_id(
             message += t("layout_id.024") % len(skipped)
         stuck = tuple(summary.get("stuck_pages") or ())
         if stuck:
-            message += t("layout_id.027") % "、".join(stuck)
+            message += t("layout_id.027") % join_items(stuck)
             return results.ok_with_warnings(
                 STAGE,
                 message,

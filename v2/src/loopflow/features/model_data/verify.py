@@ -38,7 +38,7 @@ from loopflow.foundation.usertext import (
 )
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
 from loopflow.platform.rhino.state import ObjectViewState
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_clauses, join_items, labelled, t
 from loopflow.features.model_data.identity_map import IdentityMapError, load_identity_map
 
 COMMAND_ID = "LF_Nexus"
@@ -178,7 +178,7 @@ def compare_apply_usertext(
     if conflicts:
         return results.blocked(
             "verify_model",
-            t("nexus_metadata.045") % "、".join("%s/%s" % pair for pair in conflicts),
+            t("nexus_metadata.045") % join_items("%s/%s" % pair for pair in conflicts),
             blocking=("space_overlap",),
             command_id=command_id,
             details={"conflicts": conflicts, "publish_ready": False},
@@ -316,8 +316,8 @@ def format_verify_popup(result: results.Result, *, cannot_publish: bool = False)
     lines.append(result.message)
     lines.append(t("nexus_metadata.068"))
     for item in mismatches[:MAX_POPUP_LINES]:
-        notes = "；".join(item["notes"])
-        lines.append("- %s：%s" % (item["label"], notes))
+        notes = join_clauses(item["notes"])
+        lines.append("- " + labelled(item["label"], notes))
     extra = len(mismatches) - MAX_POPUP_LINES
     if extra > 0:
         lines.append(t("nexus_metadata.071") % extra)

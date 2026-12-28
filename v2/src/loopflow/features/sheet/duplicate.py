@@ -32,7 +32,7 @@ from loopflow.features.tagger.keys import (
 from loopflow.features.tagger.templates import TagTemplate, TagTemplateSet, load_tag_templates
 from loopflow.foundation import results
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_items, t
 
 COMMAND_ID = "LF_Duplicate_Layout"
 STAGE = "duplicate_layout"
@@ -430,7 +430,7 @@ def run_duplicate_layout(
         if missing:
             return results.blocked(
                 STAGE,
-                t("duplicate_layout.007") % "、".join(missing),
+                t("duplicate_layout.007") % join_items(missing),
                 ("missing_layout",),
                 command_id=COMMAND_ID,
             )
@@ -444,7 +444,7 @@ def run_duplicate_layout(
             if len(chosen) == 1:
                 message = t("duplicate_layout.004")
             else:
-                message = t("duplicate_layout.010") % "、".join(empty)
+                message = t("duplicate_layout.010") % join_items(empty)
             return results.blocked(
                 STAGE,
                 message,

@@ -26,7 +26,7 @@ from loopflow.foundation.usertext import (
 from loopflow.foundation.version import check_schema
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
 from loopflow.platform.rhino.state import ObjectViewState
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_items, t
 
 COMMAND_ID = "LF_Nexus"
 SCHEMA_ID = "loopflow.space"
@@ -716,7 +716,7 @@ def register_space_boundaries(
         if conflicts:
             return results.blocked(
                 "register_spaces",
-                t("nexus_metadata.045") % "、".join("%s/%s" % pair for pair in conflicts),
+                t("nexus_metadata.045") % join_items("%s/%s" % pair for pair in conflicts),
                 blocking=("space_overlap",),
                 command_id=command_id,
                 details={"conflicts": conflicts},
@@ -743,7 +743,7 @@ def register_space_boundaries(
         if cross_level:
             warning = (
                 t("nexus_metadata.031")
-                % "、".join("%s/%s" % pair for pair in cross_level)
+                % join_items("%s/%s" % pair for pair in cross_level)
             )
             return results.ok_with_warnings(
                 "register_spaces",

@@ -20,7 +20,7 @@ from loopflow.foundation.project_config import (
 )
 from loopflow.foundation.version import PACKAGE_VERSION, check_schema
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import is_english, t
+from loopflow.foundation.i18n import join_items, t
 
 COMMAND_ID = "LF_Nexus"
 CM_UNITS = frozenset(("cm", "centimeter", "centimeters"))
@@ -99,9 +99,8 @@ def compose_scan_apply_message(mode: str, identity, placement) -> str:
     if (placement.details or {}).get("applied"):
         written.append(t("nexus.010"))
     n_applied = len(details.get("applied") or ())
-    sep = ", " if is_english() else "、"
     if written:
-        message = t("nexus.011") % (n_applied, sep.join(written))
+        message = t("nexus.011") % (n_applied, join_items(written))
     else:
         message = t("nexus.007")
     return "%s %s" % (message, t("nexus.008"))

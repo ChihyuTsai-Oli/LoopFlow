@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Mapping, Optional
+from typing import Iterable, Mapping, Optional
 
 from loopflow.foundation.locale import LOCALE_EN, LOCALE_ZH_TW, resolved_locale
 
@@ -40,3 +40,33 @@ def t(key: str, *args, locale: Optional[str] = None) -> str:
 
 def is_english() -> bool:
     return current_locale() == LOCALE_EN
+
+
+def join_items(items: Iterable[str]) -> str:
+    """並列項目：A、B／A, B。"""
+    return (", " if is_english() else "、").join(items)
+
+
+def join_clauses(items: Iterable[str]) -> str:
+    """並列短句：A；B／A; B。"""
+    return ("; " if is_english() else "；").join(items)
+
+
+def join_columns(items: Iterable[str]) -> str:
+    """純文字清單的欄間空白。"""
+    return ("  " if is_english() else "　").join(items)
+
+
+def labelled(label: str, value: str) -> str:
+    """標籤與內容：A：B／A: B。"""
+    return "%s%s%s" % (label, ": " if is_english() else "：", value)
+
+
+def with_note(text: str, note) -> str:
+    """文字加括號註記：A（1）／A (1)。"""
+    return ("%s (%s)" if is_english() else "%s（%s）") % (text, note)
+
+
+def as_sentence(text: str) -> str:
+    """補上句號。"""
+    return text + ("." if is_english() else "。")

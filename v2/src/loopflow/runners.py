@@ -251,7 +251,15 @@ def run_document() -> Result:
 def run_language() -> Result:
     from loopflow.features.document.language import run_language as run_locale
 
-    return run_locale()
+    opened = _open_live_session()
+    session = opened.details.get("session") if opened.ok else None
+    result = run_locale(session=session)
+    details = result.details or {}
+    if details.get("relabelled") or details.get("conflicts") or details.get("failed"):
+        from loopflow.platform.rhino.prompts import show_message
+
+        show_message(result.message)
+    return result
 
 
 RUNNERS: Dict[str, Runner] = {

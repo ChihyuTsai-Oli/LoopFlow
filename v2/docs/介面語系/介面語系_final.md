@@ -14,7 +14,7 @@ Claude 與 Codex 各自翻譯並互相校對後的整合定稿，來源為 `2_cl
 這份是給人核對用的句子表，**不是程式執行時會讀的語系檔**。程式目前仍顯示繁中；記住語系選擇後，畫面要等句子接上這份表才會真的切換。
 
 抽出去的：彈窗、按鈕、清單標題、成功／失敗說明、選單給人看的字。
-留在程式裡的：註解、指令 ID、JSON／machine key、物件 UserText 鍵、網址與檔名。
+留在程式裡的：註解、指令 ID、JSON／machine key、網址與檔名。物件欄名的中英對照放在 `foundation/usertext.py`，會跟著介面語言切換。
 
 English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或名稱，翻譯時請保留。
 
@@ -191,6 +191,9 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `document.008` | 無法開啟 LoopFlow 文件頁。 / %s。請確認網路連線後重試。 | Could not open the LoopFlow documentation page. / %s. Check the network connection and retry. |
 | `document.009` | 已開啟 LoopFlow 使用說明與文件\LoopFlow 範本資料夾。 | Opened the LoopFlow documentation and the Documents\LoopFlow templates folder. |
 | `document.010` | 無法開啟文件\LoopFlow 範本資料夾。 / %s。請確認範本資料夾位置。 | Could not open the Documents\LoopFlow templates folder. / %s. Check the template folder location. |
+| `document.011` | 這份檔案有 %s 個物件的欄位名稱已改為目前語言，內容沒有變動。請記得存檔。 | Field names on %s objects in this file now match the interface language. Their values were not changed. Remember to save the file. |
+| `document.012` | %s 個物件的同一欄位同時有中文與英文名稱，內容也不同，已保留原樣並選取。請在物件屬性刪除不要的那一欄，再執行一次 LFLanguage。 | %s objects have both the Chinese and English names for the same field, with different values. They were left unchanged and are now selected. Delete the field you do not want in the object properties, then run LFLanguage again. |
+| `document.013` | %s 個物件的欄位名稱沒有改成功，原有內容仍可使用。請確認物件沒有被鎖定，再執行一次 LFLanguage。 | Field names on %s objects could not be changed. Their existing data still works. Make sure the objects are not locked, then run LFLanguage again. |
 
 ## Extract CP
 
@@ -868,6 +871,9 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `prompts.022` | 請先選一個 Detail。 | Select a Detail first. |
 | `prompts.023` | 頁序 | Page order |
 | `prompts.024` | 頁名 | Page name |
+| `prompts.025` | 確定 | OK |
+| `prompts.026` | 所有檔案 | All files |
+| `prompts.027` | 文字檔 | Text files |
 
 ## 尚未實作
 

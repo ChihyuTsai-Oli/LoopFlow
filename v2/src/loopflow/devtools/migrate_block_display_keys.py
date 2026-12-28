@@ -27,7 +27,7 @@ from loopflow.features.tagger.keys import (
 from loopflow.features.tagger.templates import resolve_tag_templates_path
 from loopflow.foundation import results
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_items, t
 
 STAGE = "d08_migrate_display_keys"
 COMMAND_ID = "LF_D08_Migrate_Display_Keys"
@@ -226,7 +226,7 @@ def _preview_lines(steps: Sequence[dict]) -> List[str]:
     ]
     names = sorted(set(by_object.values()))
     show = names[:12]
-    lines.append(t("block_cleanup.006") + "、".join(show) + (" …" if len(names) > 12 else ""))
+    lines.append(t("block_cleanup.006") + join_items(show) + (" …" if len(names) > 12 else ""))
     if copied:
         lines.append(t("block_cleanup.007") % copied)
     lines.append("")

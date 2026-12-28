@@ -2,8 +2,9 @@
 """NX-07：Verify 通過才發布；payload 不含 Tag／尺寸；C03 失敗保留 last-good。"""
 from __future__ import annotations
 
-import sys
 import json
+import os
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -29,9 +30,16 @@ from loopflow.features.model_data.space import (
 from loopflow.features.registry.handoff import publish_from_session, run_publish_exchange
 from loopflow.features.registry.lock import acquire_lock, release_lock
 from loopflow.features.registry.validate import validate_payload
+from loopflow.foundation import locale as locale_store
 from loopflow.foundation.atomic_io import read_json
 from loopflow.foundation.paths import CONFIG_DIR_NAME, PRODUCT_DIR_NAME
-from loopflow.foundation.usertext import DATA_REVISION_KEY, LEVEL_ID_KEY, OBJECT_ID_KEY
+from loopflow.foundation.usertext import (
+    DATA_REVISION_KEY,
+    ENGLISH_KEYS,
+    LEVEL_ID_KEY,
+    OBJECT_ID_KEY,
+    REMARKS_KEY,
+)
 from loopflow.platform.excel import write_table
 from loopflow.platform.rhino.memory import MemorySession
 
@@ -110,6 +118,74 @@ def _apply(session, catalog):
     placed = apply_placement(session, catalog=catalog, guarded=False)
     if not placed.ok:
         raise AssertionError(placed.message)
+
+
+class SwitchLanguageTests(unittest.TestCase):
+    """中文欄名的檔案在英文介面照常檢核、寫入、發布，且欄名統一成英文。"""
+
+    def setUp(self):
+        self._prefs = tempfile.TemporaryDirectory()
+        self._old = os.environ.get(locale_store.PREFS_ENV)
+        os.environ[locale_store.PREFS_ENV] = str(Path(self._prefs.name) / "preferences.json")
+        locale_store.write_locale(locale_store.LOCALE_ZH_TW)
+
+    def tearDown(self):
+        if self._old is None:
+            os.environ.pop(locale_store.PREFS_ENV, None)
+        else:
+            os.environ[locale_store.PREFS_ENV] = self._old
+        self._prefs.cleanup()
+
+    def _model(self, raw, catalog):
+        session = _session(raw)
+        _add_space(session)
+        _add_wall(session)
+        _apply(session, catalog)
+        session.set_object_user_text("wall", REMARKS_KEY, "人工備註")
+        return session
+
+    def _assert_english(self, session, *object_ids):
+        for object_id in object_ids:
+            leftover = [
+                key
+                for key in session.object_user_text_keys(object_id)
+                if key in ENGLISH_KEYS and ENGLISH_KEYS[key] != key
+            ]
+            self.assertEqual(leftover, [], object_id)
+
+    def test_verify_and_apply_after_switch(self):
+        catalog = _catalog(_row())
+        with tempfile.TemporaryDirectory(prefix="loopflow-locale-") as raw:
+            session = self._model(raw, catalog)
+            object_id = session.get_object_user_text("wall", OBJECT_ID_KEY)
+            locale_store.write_locale(locale_store.LOCALE_EN)
+            checked = compare_apply_usertext(session, catalog=catalog)
+            self.assertEqual(checked.details["mismatch_object_ids"], ())
+            _apply(session, catalog)
+            self._assert_english(session, "wall", "s1")
+            self.assertEqual(session.get_object_user_text("wall", "_08_Remarks*"), "人工備註")
+            self.assertEqual(session.get_object_user_text("s1", "_01_Space Name*"), "客廳")
+            self.assertEqual(session.get_object_user_text("wall", "_01_Space Name"), "客廳")
+            self.assertEqual(session.get_object_user_text("wall", OBJECT_ID_KEY), object_id)
+
+    def test_publish_after_switch_has_same_registry_content(self):
+        catalog = _catalog(_row())
+        with tempfile.TemporaryDirectory(prefix="loopflow-locale-") as raw:
+            session = self._model(raw, catalog)
+            official = _registry_folder(raw) / "Project_Registry.json"
+            first = publish_from_session(session, catalog=catalog, show_message=lambda _m: None)
+            self.assertTrue(first.ok, first.message)
+            chinese = read_json(official).details["payload"]
+            locale_store.write_locale(locale_store.LOCALE_EN)
+            second = publish_from_session(session, catalog=catalog, show_message=lambda _m: None)
+            self.assertTrue(second.ok, second.message)
+            english = read_json(official).details["payload"]
+            strip = lambda rows: [
+                {k: v for k, v in row.items() if k != "data_revision"} for row in rows
+            ]
+            self.assertEqual(strip(english["objects"]), strip(chinese["objects"]))
+            self.assertEqual(english["spaces"], chinese["spaces"])
+            self._assert_english(session, "wall")
 
 
 class PublishHandoffTests(unittest.TestCase):

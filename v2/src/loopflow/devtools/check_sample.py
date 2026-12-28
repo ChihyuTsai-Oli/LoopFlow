@@ -47,7 +47,7 @@ from loopflow.foundation.project_config import (
 from loopflow.foundation.usertext import LEGACY_KEYS, STALE_OBJECT_KEYS
 from loopflow.foundation.version import check_schema
 from loopflow.platform.rhino.session import RhinoSession
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_items, t, with_note
 
 COMMAND_ID = "LF_G01_Check_Sample"
 STAGE = "check_sample"
@@ -187,7 +187,7 @@ def _group_lines(findings: Sequence[Finding], severity: str) -> List[str]:
         extra = ""
         if places:
             show = places[:MAX_WHERE]
-            extra = "（%s）" % "、".join(show)
+            message = with_note(message, join_items(show))
             if len(places) > MAX_WHERE:
                 extra += " " + t("sample_check.001") % (len(places) - MAX_WHERE)
         lines.append("[%s] %s%s" % (label, message, extra))

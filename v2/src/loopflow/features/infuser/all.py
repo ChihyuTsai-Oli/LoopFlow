@@ -15,7 +15,7 @@ from loopflow.features.tagger.templates import TagTemplateSet, load_tag_template
 from loopflow.features.viewer.inspect import check_document_schema, ensure_project_schema
 from loopflow.foundation import results
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import labelled, t
 
 COMMAND_ID = "LF_Infuser_All"
 STAGE = "infuse_tags"
@@ -111,7 +111,7 @@ def run_infuser_all(
                 if t("infuser.003") in str(note):
                     used_live = True
                     continue
-                notes.append("%s：%s" % (page_name, note))
+                notes.append(labelled(page_name, note))
             if outcome.get("used_live_object"):
                 used_live = True
         if used_live:

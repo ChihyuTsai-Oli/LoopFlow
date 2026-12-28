@@ -61,7 +61,7 @@ from loopflow.foundation.usertext import (
     read_text,
 )
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import as_sentence, join_items, t
 
 COMMAND_ID = "LF_Infuser_Part"
 STAGE = "infuse_tags"
@@ -981,7 +981,7 @@ def _summary(page_name: str, revision, counts: Mapping[str, int], notes: Sequenc
         t("infuser.013") % (page_name or t("tag_o.032")),
     ]
     if revision not in (None, ""):
-        lines.append("Registry revision %s。" % revision)
+        lines.append(as_sentence("Registry revision %s" % revision))
     lines.append(
         t("infuser.014") % counts.get("updated", 0)
     )
@@ -996,7 +996,7 @@ def _summary(page_name: str, revision, counts: Mapping[str, int], notes: Sequenc
         if counts.get(key):
             skipped.append("%s %s" % (label, counts[key]))
     if skipped:
-        lines.append(t("infuser.032") % "、".join(skipped))
+        lines.append(t("infuser.032") % join_items(skipped))
     problems = []
     problem_labels = (
         ("unknown_template", t("infuser.018")),
@@ -1014,7 +1014,7 @@ def _summary(page_name: str, revision, counts: Mapping[str, int], notes: Sequenc
         if counts.get(key):
             problems.append("%s %s" % (label, counts[key]))
     if problems:
-        lines.append(t("infuser.033") % "、".join(problems))
+        lines.append(t("infuser.033") % join_items(problems))
     for note in notes[:8]:
         lines.append(note)
     if len(notes) > 8:

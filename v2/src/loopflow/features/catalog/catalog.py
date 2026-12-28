@@ -50,7 +50,7 @@ from loopflow.features.tagger.templates import TagTemplateSet, load_tag_template
 from loopflow.features.viewer.inspect import check_document_schema
 from loopflow.foundation import results
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_columns, t
 
 COMMAND_ID = "LF_Catalog"
 STAGE = "catalog"
@@ -268,9 +268,9 @@ def preview_lines(rows: Sequence[CatalogRow]) -> Tuple[str, ...]:
         drawing_no = row.drawing_no or "—"
         drawing_name = row.drawing_name or "—"
         if row.skip_reason:
-            lines.append("%s　%s　[%s]" % (drawing_no, drawing_name, row.skip_reason))
+            lines.append(join_columns((drawing_no, drawing_name, "[%s]" % row.skip_reason)))
         else:
-            lines.append("%s　%s" % (drawing_no, drawing_name))
+            lines.append(join_columns((drawing_no, drawing_name)))
     return tuple(lines)
 
 
@@ -1177,7 +1177,7 @@ def _default_ask_path(default: Optional[str]) -> Optional[str]:
         filename = path.name
     return ask_save_filename(
         t("catalog.006"),
-        "Text Files (*.txt)|*.txt",
+        "%s (*.txt)|*.txt" % t("prompts.027"),
         folder=folder,
         filename=filename,
     )

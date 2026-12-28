@@ -25,7 +25,9 @@ from loopflow.foundation.usertext import (
     TYPE_CATEGORY_KEY,
     TYPE_ID_KEY,
     TYPE_SEQUENCE_KEY,
+    current_keys,
     legacy_keys,
+    stored_key,
 )
 from loopflow.foundation.project_config import (
     PROJECT_ID_FIELD,
@@ -37,7 +39,7 @@ from loopflow.foundation.project_config import (
 )
 from loopflow.foundation.version import check_schema
 from loopflow.platform.rhino.session import RhinoSession
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_clauses, join_items, t
 
 COMMAND_ID = "LF_Data_Viewer"
 
@@ -182,9 +184,10 @@ def check_document_schema(session: RhinoSession) -> results.Result:
 
 
 def _resolve_field(session: RhinoSession, object_id: str, key: str, layer: Optional[str]) -> FieldView:
-    current = _text(session.get_object_user_text(object_id, key))
-    if current is not None:
-        return FieldView(key, current, "canonical", key)
+    for name in current_keys(key):
+        current = _text(session.get_object_user_text(object_id, name))
+        if current is not None:
+            return FieldView(key, current, "canonical", name)
     for legacy in legacy_keys(key):
         value = _text(session.get_object_user_text(object_id, legacy))
         if value is not None:
@@ -323,19 +326,19 @@ def format_report(report: ObjectReport) -> str:
     lines.append("-" * 48)
 
     visible = report.fields
-    labels = [field.key for field in visible]
+    labels = [stored_key(field.key) for field in visible]
     key_width = max([_display_width(label) for label in labels] + [12])
     for field, label in zip(visible, labels):
         value = field.value if field.value is not None else missing_mark()
-        suffix = ("  " + "；".join(field.notes)) if field.notes else ""
+        suffix = ("  " + join_clauses(field.notes)) if field.notes else ""
         lines.append("  %s : %s%s" % (_pad_key(label, key_width), value, suffix))
 
     if report.missing_keys:
         lines.append("")
-        lines.append(t("data_viewer.016") % "、".join(report.missing_keys))
+        lines.append(t("data_viewer.016") % join_items(stored_key(key) for key in report.missing_keys))
     if report.stale:
         lines.append("")
-        lines.append(t("data_viewer.017") % "、".join(report.stale))
+        lines.append(t("data_viewer.017") % join_items(report.stale))
     for note in report.notes:
         lines.append("")
         lines.append(note)

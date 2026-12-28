@@ -567,6 +567,18 @@
     "zh-TW": "無法開啟文件\\LoopFlow 範本資料夾。 / %s。請確認範本資料夾位置。",
     "en": "Could not open the Documents\\LoopFlow templates folder. / %s. Check the template folder location."
   },
+  "document.011": {
+    "zh-TW": "這份檔案有 %s 個物件的欄位名稱已改為目前語言，內容沒有變動。請記得存檔。",
+    "en": "Field names on %s objects in this file now match the interface language. Their values were not changed. Remember to save the file."
+  },
+  "document.012": {
+    "zh-TW": "%s 個物件的同一欄位同時有中文與英文名稱，內容也不同，已保留原樣並選取。請在物件屬性刪除不要的那一欄，再執行一次 LFLanguage。",
+    "en": "%s objects have both the Chinese and English names for the same field, with different values. They were left unchanged and are now selected. Delete the field you do not want in the object properties, then run LFLanguage again."
+  },
+  "document.013": {
+    "zh-TW": "%s 個物件的欄位名稱沒有改成功，原有內容仍可使用。請確認物件沒有被鎖定，再執行一次 LFLanguage。",
+    "en": "Field names on %s objects could not be changed. Their existing data still works. Make sure the objects are not locked, then run LFLanguage again."
+  },
   "extract_cp.001": {
     "zh-TW": "沒有對到 View。",
     "en": "No matching View was found."
@@ -2874,6 +2886,18 @@
   "prompts.024": {
     "zh-TW": "頁名",
     "en": "Page name"
+  },
+  "prompts.025": {
+    "zh-TW": "確定",
+    "en": "OK"
+  },
+  "prompts.026": {
+    "zh-TW": "所有檔案",
+    "en": "All files"
+  },
+  "prompts.027": {
+    "zh-TW": "文字檔",
+    "en": "Text files"
   },
   "runners.001": {
     "zh-TW": "這是 2.0 測試入口「%s」，功能尚未實作（%s）。請回報。",

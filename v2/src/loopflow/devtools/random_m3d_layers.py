@@ -2,7 +2,7 @@
 """把選取物件隨機分到專案 M3D 的類型子圖層。僅供測試，不是產品指令。"""
 from __future__ import annotations
 
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import join_items, t
 
 import random
 from typing import Optional, Sequence
@@ -94,7 +94,7 @@ def assign_selected_to_random_type_layers(session, rng: Optional[random.Random] 
             t("random_layers.003"),
             details={"skipped": skipped, "targets": targets},
         )
-    samples = "、".join(path.rsplit("::", 1)[-1] for _, path in assigned[:8])
+    samples = join_items(path.rsplit("::", 1)[-1] for _, path in assigned[:8])
     extra = "…" if len(assigned) > 8 else ""
     message = t("random_layers.004") % (
         len(assigned),

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""LF_Language：記住這台電腦的介面語系。不寫 .3dm。"""
+"""LF_Language：記住這台電腦的介面語系，並把目前檔案的物件欄名換成同一種語言。"""
 from __future__ import annotations
 
 from typing import Callable, Optional
@@ -7,6 +7,7 @@ from typing import Callable, Optional
 from loopflow.foundation import locale as locale_store
 from loopflow.foundation import results
 from loopflow.foundation.i18n import t
+from loopflow.foundation.usertext import relabel_objects
 
 COMMAND_ID = "LF_Language"
 STAGE = "choose_locale"
@@ -61,8 +62,29 @@ def ensure_locale(*, ask: Optional[AskLocale] = None) -> Optional[results.Result
     return None
 
 
-def run_language(*, ask: Optional[AskLocale] = None) -> results.Result:
-    """Document 右鍵／LFLanguage：每次都問，記住後回報。"""
+def _relabel_document(session):
+    """目前檔案的物件欄名換成剛選的語言。回傳 (報告, 訊息, 警告代碼)。"""
+    report = relabel_objects(
+        session, session.iter_object_ids(include_hidden=True, include_locked=True)
+    )
+    lines = []
+    warnings = []
+    if report.changed:
+        lines.append(t("document.011") % len(report.changed))
+    if report.conflicts:
+        lines.append(t("document.012") % len(report.conflicts))
+        warnings.append("field_name_conflict")
+        from loopflow.features.model_data.verify import select_only
+
+        select_only(session, report.conflicts)
+    if report.failed:
+        lines.append(t("document.013") % len(report.failed))
+        warnings.append("field_name_not_changed")
+    return report, lines, tuple(warnings)
+
+
+def run_language(*, ask: Optional[AskLocale] = None, session=None) -> results.Result:
+    """Document 右鍵／LFLanguage：每次都問，記住後轉換目前檔案的欄名並回報。"""
     picker = ask or _live_ask
     try:
         choice = picker()
@@ -80,9 +102,18 @@ def run_language(*, ask: Optional[AskLocale] = None) -> results.Result:
             command_id=COMMAND_ID,
         )
     path = locale_store.write_locale(locale)
-    return results.ok(
-        STAGE,
-        saved_message(locale),
-        command_id=COMMAND_ID,
-        details={"locale": locale, "preferences_path": str(path)},
-    )
+    details = {"locale": locale, "preferences_path": str(path)}
+    lines = [saved_message(locale)]
+    warnings = ()
+    if session is not None:
+        report, notes, warnings = _relabel_document(session)
+        lines.extend(notes)
+        details.update(
+            relabelled=report.changed, conflicts=report.conflicts, failed=report.failed
+        )
+    message = "\n".join(lines)
+    if warnings:
+        return results.ok_with_warnings(
+            STAGE, message, warnings, command_id=COMMAND_ID, details=details
+        )
+    return results.ok(STAGE, message, command_id=COMMAND_ID, details=details)

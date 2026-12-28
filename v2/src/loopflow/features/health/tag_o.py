@@ -58,7 +58,7 @@ from loopflow.foundation.usertext import (
     read_text,
 )
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import as_sentence, join_items, t
 
 COMMAND_ID = "LF_TAG-O"
 STAGE = "health_check"
@@ -667,7 +667,7 @@ def build_panel_lines(
 def _summary(counts: Mapping[str, int], revision, notes: Sequence[str]) -> str:
     lines = [t("tag_o.011") % counts.get("scanned", 0)]
     if revision not in (None, ""):
-        lines.append("Registry revision %s。" % revision)
+        lines.append(as_sentence("Registry revision %s" % revision))
     lines.append(t("tag_o.012") % counts.get("healthy", 0))
     problems = []
     labels = (
@@ -682,7 +682,7 @@ def _summary(counts: Mapping[str, int], revision, notes: Sequence[str]) -> str:
         if counts.get(key):
             problems.append("%s %s" % (label, counts[key]))
     if problems:
-        lines.append(t("tag_o.024") % "、".join(problems))
+        lines.append(t("tag_o.024") % join_items(problems))
     if counts.get("locked_disconnected"):
         lines.append(t("tag_o.025") % counts["locked_disconnected"])
     if counts.get("unchecked"):
@@ -695,7 +695,7 @@ def _summary(counts: Mapping[str, int], revision, notes: Sequence[str]) -> str:
     if counts.get("skipped_elev_0"):
         extra.append("TAG_ELEV_0 %s" % counts["skipped_elev_0"])
     if extra:
-        lines.append(t("tag_o.029") % "、".join(extra))
+        lines.append(t("tag_o.029") % join_items(extra))
     lines.append(t("tag_o.008"))
     for note in notes[:6]:
         lines.append(note)

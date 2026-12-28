@@ -27,7 +27,7 @@ from loopflow.features.viewer.inspect import check_document_schema
 from loopflow.foundation import results
 from loopflow.foundation.usertext import OBJECT_ID_KEY, read_text
 from loopflow.platform.rhino.session import RhinoSession, run_guarded
-from loopflow.foundation.i18n import t
+from loopflow.foundation.i18n import t, with_note
 
 COMMAND_ID = "LF_Tagger_Laser"
 DRAW_DEBUG_RAY = False
@@ -200,7 +200,7 @@ def numbered_labels(base: Sequence[str]) -> tuple:
             labels.append(label)
             continue
         seen[label] = seen.get(label, 0) + 1
-        labels.append("%s（%s）" % (label, seen[label]))
+        labels.append(with_note(label, seen[label]))
     return tuple(labels)
 
 
