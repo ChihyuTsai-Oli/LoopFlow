@@ -1205,7 +1205,7 @@
   },
   "nexus_metadata.040": {
     "zh-TW": "空間名稱",
-    "en": "Space name"
+    "en": "Space Name"
   },
   "nexus_metadata.041": {
     "zh-TW": "使用者取消輸入空間名稱。",
@@ -1241,11 +1241,11 @@
   },
   "nexus_metadata.049": {
     "zh-TW": "類型序號",
-    "en": "Type Sequence"
+    "en": "Type Number"
   },
   "nexus_metadata.050": {
     "zh-TW": "建構狀態",
-    "en": "Construction Status"
+    "en": "Construction"
   },
   "nexus_metadata.051": {
     "zh-TW": "備註",

@@ -208,6 +208,40 @@ class DisplayTests(LocaleCase):
         self.assertNotIn("_03_Type ID", text)
         self.assertIn(SPACE_DISPLAY_KEY + "、", text)
 
+    def test_verify_labels_match_field_names(self):
+        """檢核訊息的欄位叫法要和物件欄名一致。"""
+        from loopflow.features.model_data.verify import field_labels
+
+        for locale in (ZH, EN):
+            self.use(locale)
+            for key, label in field_labels().items():
+                expected = stored_key(key).split("_", 2)[2].rstrip("*")
+                self.assertEqual(label, expected, locale)
+
+    def test_level_id_is_only_expected_on_boundaries(self):
+        """樓層 ID 只寫在高程框與空間框，一般 3D 物件不列為缺值。"""
+        level = usertext.LEVEL_ID_KEY
+        for layer, shown in (
+            ("M3D::02_Wall_牆面::Paint.油漆", False),
+            ("M3D::_Data::Space_Boundaries", True),
+            ("M3D::_Data::Level_Boundaries_FFL", True),
+            ("M3D::_Data::Level_Boundaries_FL", True),
+        ):
+            for locale in (ZH, EN):
+                self.use(locale)
+                session = MemorySession()
+                session.add_object("item", layer=layer)
+                report = inspect_object(session, "item")
+                self.assertEqual(level in report.missing_keys, shown, layer)
+                self.assertEqual(stored_key(level) in format_report(report), shown, layer)
+
+    def test_level_id_left_on_an_object_is_still_shown(self):
+        self.use(EN)
+        session = MemorySession()
+        session.add_object("item", layer="M3D::02_Wall_牆面::Paint.油漆")
+        session.set_object_user_text("item", usertext.LEVEL_ID_KEY, "abc")
+        self.assertIn("_10_Level ID", format_report(inspect_object(session, "item")))
+
     def test_punctuation_helpers(self):
         self.use(ZH)
         self.assertEqual(i18n.join_items(("A", "B")), "A、B")

@@ -9,7 +9,7 @@ Claude 與 Codex 各自翻譯並互相校對後的整合定稿，來源為 `2_cl
 - 引號後的句號放在引號外（`"%s".`），避免句號被誤讀成名稱的一部分。
 - 標點跟著繁中：繁中沒有句號的短語，英文也不加句號。
 - 術語固定：定位點 anchors、圖目錄 drawing index、斷連 Disconnected、高程框／樓層框 level boundary、正式 Registry primary Registry。
-- 按鈕與選單標籤用句首大寫（Select all），資料欄位標籤用標題大寫（Elevation Basis）。
+- 按鈕與選單標籤用句首大寫（Select all），資料欄位標籤用標題大寫（Elevation Basis），且與物件欄名同字。
 
 這份是給人核對用的句子表，**不是程式執行時會讀的語系檔**。程式目前仍顯示繁中；記住語系選擇後，畫面要等句子接上這份表才會真的切換。
 
@@ -370,7 +370,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.037` | 高程（例如 0 或 320） | Elevation (e.g. 0 or 320) |
 | `nexus_metadata.038` | 使用者取消輸入高程。 | Elevation entry cancelled. |
 | `nexus_metadata.039` | 使用者取消選取空間框。 | Space-boundary selection cancelled. |
-| `nexus_metadata.040` | 空間名稱 | Space name |
+| `nexus_metadata.040` | 空間名稱 | Space Name |
 | `nexus_metadata.041` | 使用者取消輸入空間名稱。 | Space-name entry cancelled. |
 | `nexus_metadata.042` | 有 %s 條無效曲線（未封閉、頂點不足、或缺名稱／樓層）。請修正曲線與資料後重新登記。 | %s curves are invalid (open, too few vertices, or missing a name or level). Correct the curves and their data and register again. |
 | `nexus_metadata.043` | 有 %s 個空間同時對到多個同高程樓層框。請調整重疊的樓層框後重試。 | %s spaces match multiple level boundaries at the same elevation. Adjust overlapping level boundaries and retry. |
@@ -379,8 +379,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus_metadata.046` | 請執行 Nexus 5 寫入模型 Metadata，把正確資料寫回。 | Run Nexus 5 — Write Model Metadata to write the correct data back to the model. |
 | `nexus_metadata.047` | ID編號 | Type ID |
 | `nexus_metadata.048` | 類型類別 | Type Category |
-| `nexus_metadata.049` | 類型序號 | Type Sequence |
-| `nexus_metadata.050` | 建構狀態 | Construction Status |
+| `nexus_metadata.049` | 類型序號 | Type Number |
+| `nexus_metadata.050` | 建構狀態 | Construction |
 | `nexus_metadata.051` | 備註 | Remarks |
 | `nexus_metadata.052` | 資料版次 | Data Revision |
 | `nexus_metadata.053` | 空間ID | Space ID |

@@ -233,11 +233,14 @@ def _should_show(field: FieldView, layer: Optional[str]) -> bool:
         return SPACE_LAYER_MARK in (layer or "")
     if field.key == SPACE_DISPLAY_KEY:
         return SPACE_LAYER_MARK not in (layer or "")
-    if field.key != LEVEL_DATUM_KEY:
-        return True
     if not field.missing:
         return True
-    return LEVEL_LAYER_MARK in (layer or "")
+    # 樓層 ID 與樓層高程只寫在框線上，一般 3D 物件沒有這些欄不算缺值。
+    if field.key == LEVEL_ID_KEY:
+        return LEVEL_LAYER_MARK in (layer or "") or SPACE_LAYER_MARK in (layer or "")
+    if field.key == LEVEL_DATUM_KEY:
+        return LEVEL_LAYER_MARK in (layer or "")
+    return True
 
 
 def inspect_object(
