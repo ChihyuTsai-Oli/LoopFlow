@@ -136,7 +136,7 @@ Open LoopFlow's public documentation entry and official templates folder.
 
 ### `LFLanguage` — Switch interface language
 
-Switch the LoopFlow command interface between English and Traditional Chinese. LoopFlow field names on objects in the open file change to the same language; their values stay the same. Save the file afterward. For another file, open it and run this command again. Computers sharing a file must all use a version that supports English field names. You can also right-click the Document toolbar button.
+Switch the LoopFlow command interface between English and Traditional Chinese. LoopFlow field names on objects in the open file change to the same language; their values stay the same. Save the file afterward. For another file, open it and run this command again. Before switching to English, update every computer that shares the file to 2.5.0 or later; earlier versions cannot read English field names. You can also right-click the Document toolbar button.
 
 ---
 

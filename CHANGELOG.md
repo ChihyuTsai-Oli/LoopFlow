@@ -6,6 +6,26 @@ All notable changes to LoopFlow will be documented here.
 
 ---
 
+## [2.5.0] - 2026-12-28
+
+Install this version. Language display fixes: field names on objects now follow the interface language. Commands and the toolbar are unchanged.
+
+- With the English interface, object fields are written with English names such as `_03_Type ID`. Previously they were always written in Chinese
+- After you choose a language in `LFLanguage`, LoopFlow field names in the open file change to that language right away; their values stay the same. Save the file afterward. For another file, open it and run the command again
+- `LFNexus` option 5 and `LFPublishExchange` also change the objects they process to the current language. If the Chinese and English versions of a field hold different values, both are kept and the object is selected for you to decide
+- Message punctuation, confirmation buttons, save dialogs, and Data Viewer follow the interface language; validation messages use the same field names as the objects
+- Data Viewer no longer reports a missing Level ID on ordinary 3D objects
+- The Item Tag number hint in the official `Tag_Blocks.3dm` is now `Code`
+
+**Compatibility with earlier versions**
+
+- Existing files open directly in 2.5.0 with no conversion. If you keep using the Chinese interface, field names do not change
+- Once field names are in English, 2.4.0 and earlier cannot read them and treat those fields as empty. Update every computer that shares the files to 2.5.0 before switching to English
+- If you must go back to an earlier version, first switch to 正體中文 with `LFLanguage` in 2.5.0 and save the file
+- Quit Rhino completely after install, then reopen it
+
+---
+
 ## [2.4.0] - 2026-12-21
 
 Install this version. Safety update: fixes from a full feature review that prevent data loss and wrong drawings. Commands and the toolbar are unchanged.

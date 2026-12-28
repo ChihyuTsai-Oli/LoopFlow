@@ -33,10 +33,10 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 
 ### 安裝
 
-1. 開啟 Rhino 8 或 Rhino 9，命令列執行 `PackageManager`，搜尋 `LoopFlow`，安裝 2.4.0
+1. 開啟 Rhino 8 或 Rhino 9，命令列執行 `PackageManager`，搜尋 `LoopFlow`，安裝 2.5.0
 2. **完全關掉 Rhino 再開**
 
-也可從 [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) 下載 `loopflow-2.4.0-rh8_0-win.yak`，在 Package Manager 選擇從檔案安裝。
+也可從 [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) 下載 `loopflow-2.5.0-rh8_0-win.yak`，在 Package Manager 選擇從檔案安裝。
 
 裝完後：
 
@@ -60,7 +60,7 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 - **Rhino 8 或 Rhino 9**（2D 出圖使用 Rhino 原生 Section / Clipping Drawing）
 - Windows 10 或 Windows 11
 
-支援雙語介面：English / 正體中文
+支援雙語介面：English / 正體中文。物件的欄位名稱跟著介面語言；共用檔案的電腦請使用同一版 LoopFlow
 
 ## 支援與回報
 

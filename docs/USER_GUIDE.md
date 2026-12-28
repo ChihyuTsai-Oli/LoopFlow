@@ -23,6 +23,7 @@ Save the `.3dm` first. Its folder is the project folder; keep the Excel Dictiona
 - After 3D dimensions change, rebuild the 2D section first, then run `LFAnchorUpdate`.
 - Text Dots from Extract are on the `LoopFlow_Extract::Text` layer.
 - Objects on `00_STR` structure layers are not Tag sources.
+- When several computers share files, use the same LoopFlow version and interface language on all of them. Field names follow the language, and 2.4.0 or earlier cannot read English field names.
 - After splitting or rebuilding objects, run `LFNexus` option 5 and follow the prompts, rebind the affected Tags, then validate and publish. Do not edit `_07_UUID` by hand.
 
 ---
