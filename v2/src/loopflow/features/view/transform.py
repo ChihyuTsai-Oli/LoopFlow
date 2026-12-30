@@ -142,8 +142,11 @@ def map_2d_to_cp_local(payload: Mapping, point_2d: Sequence[float]) -> Tuple[flo
     return (float(local[0]) + dx, float(local[1]) + dy)
 
 
-def ray_from_transform(payload: Mapping, point_2d: Sequence[float]):
-    """固定 transform：2D 點 → 射線原點與 CP 法線。"""
+def ray_from_transform(payload: Mapping, point_2d: Sequence[float], *, against_normal: bool = False):
+    """固定 transform：2D 點 → 射線原點與方向。
+
+    方向預設沿 CP 法線；Reflected 天花圖畫的是剖切面另一側，用 against_normal 反向。
+    """
     local_x, local_y = map_2d_to_cp_local(payload, point_2d)
     origin = payload["cp_origin"]
     x_axis = payload["cp_x_axis"]
@@ -154,5 +157,6 @@ def ray_from_transform(payload: Mapping, point_2d: Sequence[float]):
         float(origin[1]) + local_x * float(x_axis[1]) + local_y * float(y_axis[1]),
         float(origin[2]) + local_x * float(x_axis[2]) + local_y * float(y_axis[2]),
     )
-    direction = (float(z_axis[0]), float(z_axis[1]), float(z_axis[2]))
+    sign = -1.0 if against_normal else 1.0
+    direction = tuple(sign * float(value) + 0.0 for value in z_axis[:3])
     return world, direction

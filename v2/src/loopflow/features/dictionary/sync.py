@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable, List, Optional, Set
+from typing import Callable, List, Optional, Sequence, Set
 
 from loopflow.features.dictionary import schema
 from loopflow.features.dictionary.layer_paths import (
@@ -72,7 +72,14 @@ DIFF_HEADERS = (
 DIFF_TITLE = "LoopFlow layer diff v2.0"
 
 
-def _rollback(session: RhinoSession, layers_before: Set[str], objects_before: Set[str]) -> None:
+def _rollback(
+    session: RhinoSession,
+    layers_before: Set[str],
+    objects_before: Set[str],
+    filled_layers: Sequence[str] = (),
+) -> None:
+    for path in filled_layers:
+        session.set_layer_user_text(path, LAYER_TYPE_ID_KEY, "")
     for object_id in session.iter_object_ids():
         if object_id not in objects_before:
             session.delete_object(object_id)
@@ -114,6 +121,7 @@ def _sync_body(
     skipped_dw_children = []
     created_types = []
     kept_types = []
+    filled = {}
     try:
         for system_path in system_layers(prefix):
             session.ensure_layer(system_path)
@@ -137,6 +145,10 @@ def _sync_body(
                 created_types.append(record.type_id)
             else:
                 kept_types.append(record.type_id)
+                # 只補空的 Type ID；已有的值與建構狀態都不動。
+                if not session.get_layer_user_text(full, LAYER_TYPE_ID_KEY):
+                    filled[full] = record.type_id
+                    session.set_layer_user_text(full, LAYER_TYPE_ID_KEY, record.type_id)
             _ensure_dna_ref(session, full, record.type_id)
         if export_path is not None:
             exported = export_layer_diff(
@@ -147,10 +159,10 @@ def _sync_body(
                 prefix=prefix,
             )
             if not exported.ok:
-                _rollback(session, layers_before, objects_before)
+                _rollback(session, layers_before, objects_before, tuple(filled))
                 return exported
     except Exception as exc:
-        _rollback(session, layers_before, objects_before)
+        _rollback(session, layers_before, objects_before, tuple(filled))
         return results.failed(
             "sync_type_layers",
             t("dictionary.040"),
@@ -161,6 +173,7 @@ def _sync_body(
     payload = {
         "created_type_ids": tuple(created_types),
         "kept_type_ids": tuple(kept_types),
+        "filled_type_ids": tuple(filled.values()),
         "skipped_dw_children": tuple(skipped_dw_children),
         "created_layer_count": len(created_types),
         "layer_prefix": prefix,
@@ -170,6 +183,8 @@ def _sync_body(
     if skipped_dw_children:
         warnings = (t("dictionary.041") % len(skipped_dw_children),)
     message = t("dictionary.033") % (prefix, len(created_types), len(kept_types))
+    if filled:
+        message += " " + t("dictionary.049") % len(filled)
     if warnings:
         return results.ok_with_warnings(
             "sync_type_layers",
@@ -351,7 +366,7 @@ def _diff_rows(session: RhinoSession, catalog: TypeCatalog, prefix: str) -> List
         rhino_type = session.get_layer_user_text(full, LAYER_TYPE_ID_KEY)
         rhino_cons = session.get_layer_user_text(full, LAYER_CONSTRUCTION_KEY)
         status = "unchanged"
-        if (rhino_type and rhino_type != record.type_id) or (
+        if rhino_type != record.type_id or (
             rhino_cons and rhino_cons != (record.construction_default or "")
         ):
             status = "modified"
@@ -448,7 +463,7 @@ def _dictionary_export_rows(session: RhinoSession, catalog: TypeCatalog, prefix:
         rhino_type = session.get_layer_user_text(full, LAYER_TYPE_ID_KEY) or ""
         rhino_cons = session.get_layer_user_text(full, LAYER_CONSTRUCTION_KEY) or ""
         status = "unchanged"
-        if (rhino_type and rhino_type != record.type_id) or (
+        if rhino_type != record.type_id or (
             rhino_cons and rhino_cons != (record.construction_default or "")
         ):
             status = "modified"

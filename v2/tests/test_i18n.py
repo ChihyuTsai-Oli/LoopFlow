@@ -106,7 +106,7 @@ class I18nCatalogTests(unittest.TestCase):
         message = compose_scan_apply_message("apply", identity, placement)
         self.assertEqual(
             message,
-            "Updated 46 objects with ID/Type, Space/elevation. Publishing is unavailable.",
+            "Updated 46 objects with ID/Type, Space/elevation. Run Nexus 6 to verify before publishing.",
         )
         self.assertNotIn("不可發布", message)
         self.assertNotIn("、", message)

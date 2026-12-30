@@ -1505,17 +1505,20 @@ def format_result_popup(result) -> str:
     if "missing_series_start" in blocking:
         return message
     lines = [message]
+    shown = set(message.splitlines())
     details = getattr(result, "details", None) or {}
     for issue in details.get("issues") or ():
         text = str(issue).strip()
-        if text and text not in lines:
+        if text and text not in lines and text not in shown:
             lines.append(text)
-    for item in details.get("skipped") or ():
-        if not isinstance(item, dict):
-            continue
-        text = labelled(item.get("page_name") or t("tag_o.032"), item.get("reason") or "")
-        if text not in lines:
-            lines.append(text)
+    skipped = [
+        labelled(item.get("page_name") or t("tag_o.032"), item.get("reason") or "")
+        for item in details.get("skipped") or ()
+        if isinstance(item, dict)
+    ]
+    # 訊息本身已列出跳過頁（超過 12 頁會寫「另有幾頁」）就不再列一次。
+    if not shown.intersection(skipped):
+        lines.extend(text for text in dict.fromkeys(skipped) if text not in lines)
     return "\n".join(item for item in lines if item)
 
 

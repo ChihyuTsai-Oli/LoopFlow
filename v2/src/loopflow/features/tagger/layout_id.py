@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Optional, Sequence, Tuple
 
+from loopflow.features.health.appearance import MODE_CLEAR, apply_queued_appearances, queue_appearance
 from loopflow.features.sheet.keys import (
     DRAWING_NAME_KEY,
     DRAWING_NO_KEY,
@@ -37,7 +38,7 @@ from loopflow.features.sheet.naming import (
     parse_drawing_no,
 )
 from loopflow.features.tagger.binding import UUID_V4_RE, ensure_identity, new_id, text
-from loopflow.features.tagger.keys import TARGET_LAYOUT_KEY, is_tag_locked
+from loopflow.features.tagger.keys import HEALTH_STATE_KEY, TARGET_LAYOUT_KEY, is_tag_locked
 from loopflow.features.tagger.templates import TagTemplateSet, load_tag_templates
 from loopflow.features.viewer.inspect import check_document_schema
 from loopflow.foundation import results
@@ -330,8 +331,12 @@ def _write_page_tags(
     scan: PageScan,
     catalog: TagTemplateSet,
     sheet_code: str,
+    cache: dict,
 ) -> int:
-    """本頁圖號 Tag（TAG_ELEV_0）寫目前頁的 lf_sheet_code；鎖定的不覆寫。"""
+    """本頁圖號 Tag（TAG_ELEV_0）寫目前頁的 lf_sheet_code；鎖定的不覆寫。
+
+    複製頁面留下的斷連標記一併排入清除，塗色等 run_guarded 結束後才做。
+    """
     objects_fn = getattr(session, "objects_on_layout_page", None)
     if not callable(objects_fn):
         return 0
@@ -345,6 +350,8 @@ def _write_page_tags(
         if is_tag_locked(session, object_id):
             continue
         session.set_object_user_text(object_id, SHEET_CODE_KEY, sheet_code)
+        if text(session.get_object_user_text(object_id, HEALTH_STATE_KEY)):
+            queue_appearance(cache, object_id, (SHEET_CODE_KEY,), MODE_CLEAR)
         written += 1
     return written
 
@@ -471,6 +478,7 @@ def apply_sheet_rows(
     renamed = 0
     stuck: Tuple[str, ...] = ()
     tagged = 0
+    cache: dict = {}
     rename_fn = getattr(session, "rename_layout_page", None)
     for row in rows:
         sheet_id = row.sheet_id
@@ -496,7 +504,7 @@ def apply_sheet_rows(
         scan = scan_by_page.get(row.page_name)
         if scan is not None:
             sheet_code = format_sheet_ref(rules, row.plan.number or "")
-            tagged += _write_page_tags(session, scan, catalog, sheet_code)
+            tagged += _write_page_tags(session, scan, catalog, sheet_code, cache)
     if callable(rename_fn):
         renamed, stuck = _rename_pages(session, rows, rename_fn)
     for row in rows:
@@ -510,6 +518,7 @@ def apply_sheet_rows(
         "renamed_pages": renamed,
         "stuck_pages": stuck,
         "page_tags": tagged,
+        "appearances": tuple(cache.get("appearances") or ()),
     }
 
 
@@ -662,4 +671,7 @@ def run_tagger_layout_id(
             )
         return results.ok(STAGE, message, command_id=COMMAND_ID, details=summary)
 
-    return run_guarded(session, action, command_id=COMMAND_ID)
+    guarded = run_guarded(session, action, command_id=COMMAND_ID)
+    if guarded.ok:
+        apply_queued_appearances(session, (guarded.details or {}).get("appearances"))
+    return guarded

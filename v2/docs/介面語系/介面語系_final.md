@@ -176,6 +176,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `dictionary.046` | 字典 %s 無法讀取：%s 請選擇要使用的字典檔。 | The Dictionary %s could not be read: %s Choose the Dictionary file to use. |
 | `dictionary.047` | 設定沒有變動。請修正字典，或在 Nexus 選單 2 改選其他字典。 | Settings were not changed. Fix the Dictionary, or choose another one in Nexus menu 2. |
 | `dictionary.048` | 圖層已同步，但設定未存入：%s 請再跑一次 Nexus 選單 2。 | Layers were synced, but settings were not saved: %s Run Nexus menu 2 again. |
+| `dictionary.049` | 已為 %s 個既有圖層補上 Type ID。 | Added the missing Type ID to %s existing layers. |
 
 ## Document／語系
 
@@ -432,7 +433,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `nexus.005` | 登記空間框（封閉曲線，須在高程框內） | Register space boundaries (closed curves, inside a level boundary) |
 | `nexus.006` | 寫入／檢核模型 Metadata | Write/verify model metadata |
 | `nexus.007` | 沒有可寫入的欄位。 | No fields to write. |
-| `nexus.008` | 不可發布。 | Publishing is unavailable. |
+| `nexus.008` | 發布前請先執行 Nexus 6 檢核。 | Run Nexus 6 to verify before publishing. |
 | `nexus.009` | Scan 完成，%s 個物件。尚未寫入。空間 %s 個 EXT。不可發布。 | Scan completed for %s objects. No data has been written. EXT spaces: %s. Publishing is unavailable. |
 | `nexus.010` | 空間／高程 | Space/elevation |
 | `nexus.011` | 已寫入 %s 個物件的 %s。 | Updated %s objects with %s. |
@@ -766,6 +767,8 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `sync_worksession.006` | 已開始監看：%s（延遲 %s 秒） | Monitoring started: %s (%s-second delay) |
 | `sync_worksession.007` | 無法監看「%s」（%s）。請檢查資料夾後重試。 | Cannot monitor "%s" (%s). Check the folder and retry. |
 | `sync_worksession.008` | 監看資料夾已變更，改監看：%s（延遲 %s 秒） | Monitoring folder changed to: %s (%s-second delay) |
+| `sync_worksession.009` | 參照檔還在寫入或暫時讀不到：%s。寫完會自動更新；若一直沒有更新，請確認檔案還在原位置。 | Reference files are still being saved or cannot be read: %s. They will update when saving finishes. If they do not, check that the files have not been moved. |
+| `sync_worksession.010` | Worksession 更新後少了參照檔：%s。請用 Worksession 指令重新附加。 | The Worksession lost these reference files during the update: %s. Attach them again with the Worksession command. |
 
 ## Foundation
 

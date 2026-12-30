@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import math
 from typing import Optional, Tuple
 
 from loopflow.foundation import results
@@ -1519,6 +1520,17 @@ class LiveSession:
             float(box.Max.Z),
         )
 
+    def _is_page_space(self, item) -> bool:
+        """Layout 紙面上的物件。紙面座標和模型座標重疊，不可混用。"""
+        space = getattr(getattr(self._rhino, "DocObjects", None), "ActiveSpace", None)
+        page_space = getattr(space, "PageSpace", None)
+        if page_space is None:
+            return False
+        try:
+            return bool(item.Attributes.Space == page_space)
+        except Exception:
+            return False
+
     def _within_frame(self, box, frame_box) -> bool:
         """只收完整落在 Anchor 框內的剖面幾何，避免跨框物件拉動中心。"""
         return (
@@ -1592,7 +1604,7 @@ class LiveSession:
         for item in self._iter_rhino_objects(include_linked=False):
             if str(item.Id) == str(frame_id):
                 continue
-            if getattr(item, "IsReference", False):
+            if getattr(item, "IsReference", False) or self._is_page_space(item):
                 continue
             geom = getattr(item, "Geometry", None)
             if geom is None or self._skip_section_annotation(geom, rhino, annotation):
@@ -1616,7 +1628,7 @@ class LiveSession:
         for item in self._iter_rhino_objects(include_linked=False):
             if not isinstance(item, rhino.DocObjects.InstanceObject):
                 continue
-            if getattr(item, "IsReference", False):
+            if getattr(item, "IsReference", False) or self._is_page_space(item):
                 continue
             geom = getattr(item, "Geometry", None)
             if geom is None:
@@ -1888,6 +1900,39 @@ class LiveSession:
             return "BACKFACE"
         return hit_type
 
+    def _nearest_brep_hit(self, breps, origin, direction):
+        """射線與實體最近的交點。不用 RayShoot：它會把門窗開口也當成命中。"""
+        geometry = self._rhino.Geometry
+        start = geometry.Point3d(*(float(value) for value in origin[:3]))
+        length = math.sqrt(sum(float(value) ** 2 for value in direction[:3]))
+        if length < 1e-9:
+            return None
+        tolerance = float(self._sc.doc.ModelAbsoluteTolerance) * 0.1
+        best = None
+        for brep in breps:
+            reach = 1.0 + max(
+                start.DistanceTo(corner) for corner in brep.GetBoundingBox(False).GetCorners()
+            )
+            end = geometry.Point3d(*(
+                float(a) + float(b) * reach / length for a, b in zip(origin[:3], direction[:3])
+            ))
+            try:
+                found, overlaps, points = geometry.Intersect.Intersection.CurveBrep(
+                    geometry.LineCurve(start, end), brep, tolerance
+                )
+            except Exception:
+                continue
+            if not found:
+                continue
+            candidates = list(points or ())
+            for curve in overlaps or ():
+                candidates.extend((curve.PointAtStart, curve.PointAtEnd))
+            for point in candidates:
+                distance = start.DistanceTo(point)
+                if best is None or distance < best[0]:
+                    best = (distance, point)
+        return best[1] if best else None
+
     def shoot_ray_hits(self, origin, direction):
         """沿方向射線，回傳帶 UUID 的命中（含 worksession 連結檔）。"""
         rhino = self._rhino
@@ -1911,12 +1956,8 @@ class LiveSession:
             normal = None
             breps = self._breps_from_obj(obj)
             if breps:
-                try:
-                    shot = rhino.Geometry.Intersect.Intersection.RayShoot(ray, breps, 1)
-                except Exception:
-                    shot = None
-                if shot:
-                    hit_pt = shot[0]
+                hit_pt = self._nearest_brep_hit(breps, origin, direction)
+                if hit_pt is not None:
                     normal = self._hit_normal(breps, hit_pt)
             if hit_pt is None:
                 for mesh in self._meshes_from_obj(obj):

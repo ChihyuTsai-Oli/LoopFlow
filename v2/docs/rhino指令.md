@@ -90,7 +90,7 @@
 ### Laser
 
 - 在 **Layout** 先選 Height／Finish 的 Laser Tag，再在目標 Detail 內點一下剖面位置。
-- 點須落在已登記的 Anchor Frame 內；用框內剖面 Hatch／Curve 中心對位（不含 Visible 背景），3D 用 Anchor Frame 寫死的 transform，不跟現況 Clipping Plane 元件，沿 Clipping Plane 法線從剖平面稍後方射出（含 Mesh／SubD 與圖塊裡的 srf／燈具／壁面設備）。
+- 點須落在已登記的 Anchor Frame 內；用框內剖面 Hatch／Curve 中心對位（不含 Visible 背景），3D 用 Anchor Frame 寫死的 transform，不跟現況 Clipping Plane 元件，沿 Clipping Plane 法線從剖平面稍後方射出（含 Mesh／SubD 與圖塊裡的 srf／燈具／壁面設備）。Reflected 天花圖反向，往上打天花。
 - 同一物件只算一次，穿過兩個物件就停止，清單最多兩個。
 - 沒有框時提示請先執行 Anchor Frame。
 - 框與圖一起平移不必重跑 Anchor Frame。
@@ -124,7 +124,7 @@
 - Layout 起點頁名保留 `**`，接續頁為三欄無星號；圖框 `lf_drawing_no` 寫空格格式（不含 `**`／`//`），並寫 `lf_drawing_name`、`lf_sheet_id`。
 - 不寫 `lf_scale`。
 - 不寫舊欄 `DWG_NO`／`DWG_NAME`。
-- `TAG_ELEV_0` 寫目前頁編號。
+- `TAG_ELEV_0` 寫目前頁編號，並清掉複製頁面留下的紅色斷連樣式；鎖定的不動。
 - 未登錄 Block 勾選真正的圖框（預設全不勾）。
 - 只改圖名：改第三欄再跑。
 - 要改編號：該頁再加 `**` 再跑。
@@ -157,7 +157,7 @@
 - 面板標題顯示目錄編號前八碼。指定圖號點與圖名點、生成、匯出、清除都只處理選定的目錄。要換另一份，請重開指令。
 - 用 Duplicate Layout 複製目錄頁後，先跑 Layout ID。原目錄和複本請分別選取、生成，匯出 TXT 時使用不同檔名。
 - 選獨立 Point 作為圖號（紅 `LoopFlow::Drawing_Number`）與圖名（綠 `LoopFlow::Drawing_Name`）定位點；選 Sheet 為頁序／圖號／圖名／頁名四欄，Shift 連選、Ctrl 加選或取消，反白即選取。
-- 圖號／圖名來自 Sheet metadata。
+- 圖號／圖名來自 Sheet metadata。改過頁名裡的圖名但還沒跑 Layout ID 時會停止。
 - 「生成 圖號/圖名」預覽後寫 `lf_catalog_sheet_id` 並在 `LoopFlow::Drawing_Text`（`#CDB38B`）產生文字，左下角對齊定位點。
 - 再生成會更新內容，已移動的文字留在原處；生成、清除、匯出成功後關面板。
 - 面板有六顆鈕，沒有 Refresh 與關閉鈕（用視窗右上角 X 或 Esc）。
@@ -215,7 +215,7 @@
 
 - 在 **2D 模型空間**跑 `LF_Extract_CP`。
 - 勾選 Clipping Drawing 的剖面根圖層（底下有 Visible／Hatch／Curve）。
-- 根名稱以 `//` 開頭的不列入。
+- 根名稱以 `//` 開頭的不列入，一般 2D 圖層 `M2D` 也不列入。
 - 複製到 `LoopFlow_Extract::Visible`、`::Hatch`、`::Curve_#RRGGBB`，Text Dot 另到 `::Text`，可列印；Visible／Hatch 列印色灰 `#BEBEBE`，其餘黑。
 - 標註與再包的圖塊不複製。
 - Text Dot 保留已對上的剖面名稱，供圖 B 的 Anchor Frame 對名。先擷取再登記時，重新擷取會按原剖面根圖層回查舊稿。
@@ -247,9 +247,9 @@
 
 - 跑 `LF_Sync_Worksession`。
 - 須先存檔。
-- 第一次**彈窗**「已開始監看」並監看目前檔案同資料夾的 `.3dm`（略過 `~`／`tmp` 暫存名），偵測到變動後等 0.5 秒、Rhino idle 時執行 Worksession Refresh。
+- 第一次**彈窗**「已開始監看」並監看目前檔案同資料夾的 `.3dm`（略過 `~`／`tmp` 暫存名），偵測到變動後，等附加的檔案都寫完，再於 Rhino idle 時執行 Worksession Refresh。
 - 只 Refresh，不 Attach／Detach、不改 `.rws`。
-- 失敗延遲再試，不拆上一份參照。
+- 失敗延遲再試，不拆上一份參照。更新後若有參照檔不見，會列出檔名並請你重新附加。
 - 再跑一次**彈窗**停止。
 - 另存到別的資料夾後再跑會改監看新位置。
 - 未存檔說明並停止。

@@ -10,7 +10,7 @@ import json
 import uuid
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from loopflow.features.dictionary.layer_paths import project_id_from_session
+from loopflow.features.dictionary.layer_paths import LAYER_PREFIX_2D, project_id_from_session
 from loopflow.features.drawing import keys as drawing_keys
 from loopflow.features.infuser.reader import load_published_registry
 from loopflow.features.view.keys import SCHEMA_ID_KEY as VIEW_SCHEMA_ID_KEY
@@ -102,6 +102,7 @@ def _source_color(session: RhinoSession, object_id: str, path: str):
 
 
 def listed_section_roots(session: RhinoSession) -> Tuple[str, ...]:
+    """可取出的剖面根圖層。`M2D` 是一般 2D 圖層，底下有 HATCH 也不算剖面。"""
     roots = []
     for path in session.layer_paths():
         if _is_extract_path(path):
@@ -109,7 +110,7 @@ def listed_section_roots(session: RhinoSession) -> Tuple[str, ...]:
         if _layer_kind(path) is None:
             continue
         root = str(path).split("::", 1)[0]
-        if str(root).startswith("//"):
+        if str(root).startswith("//") or _norm(root) == _norm(LAYER_PREFIX_2D):
             continue
         if root and root not in roots:
             roots.append(root)

@@ -2,6 +2,7 @@
 """Space Boundary：封閉曲線建立穩定空間身分。不改模型物件的空間欄。"""
 from __future__ import annotations
 
+import math
 import re
 import uuid
 from dataclasses import dataclass
@@ -35,6 +36,8 @@ LEVEL_BOUNDARY_LAYERS = SYSTEM_LAYERS[1:3]
 LEVEL_FFL_LAYER = SYSTEM_LAYERS[1]
 # 模型單位；文件建議 cm 時即 ±20 cm。
 LEVEL_Z_TOLERANCE = 20.0
+# 模型單位；比這更近的邊與點視為貼齊。旋轉過的模型，共線座標會有極小誤差。
+EDGE_EPS = 1e-6
 UUID_V4_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 )
@@ -98,7 +101,7 @@ def point_in_polygon(polygon, x: float, y: float) -> bool:
     return inside
 
 
-def _point_on_segment(px: float, py: float, ax: float, ay: float, bx: float, by: float, eps: float = 1e-6) -> bool:
+def _point_on_segment(px: float, py: float, ax: float, ay: float, bx: float, by: float, eps: float = EDGE_EPS) -> bool:
     dx, dy = bx - ax, by - ay
     length2 = dx * dx + dy * dy
     if length2 < eps * eps:
@@ -131,15 +134,22 @@ def _edges(polygon):
 
 
 def _crosses(edges_a, edges_b):
-    """兩條邊在各自內部穿越，不含端點或共邊。"""
-    def side(a, b, p):
-        return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    """兩條邊在各自內部穿越，不含端點或共邊。端點貼著對方的邊不算，避免把計算誤差當成穿越。"""
+    def apart(a, b, p, q):
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        first, second = (
+            ((b[0] - a[0]) * (r[1] - a[1]) - (b[1] - a[1]) * (r[0] - a[0])) / length
+            for r in (p, q)
+        )
+        return min(first, second) < -EDGE_EPS and max(first, second) > EDGE_EPS
 
-    for a, b in edges_a:
-        for c, d in edges_b:
-            if side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0:
-                return True
-    return False
+    return any(apart(a, b, c, d) and apart(c, d, a, b)
+               for a, b in edges_a for c, d in edges_b)
+
+
+def _sliver_area(edges):
+    """沿最長邊、寬 EDGE_EPS 的細縫面積。斜邊共線時的計算誤差不會超過它。"""
+    return EDGE_EPS * max((math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in edges), default=0.0)
 
 
 def _interior_spans(edges, y):
@@ -153,7 +163,7 @@ def _interior_rows(first, second):
     heights = sorted({a[1] for a, _ in first + second})
     for low, high in zip(heights, heights[1:]):
         y = (low + high) / 2
-        yield _interior_spans(first, y), _interior_spans(second, y)
+        yield high - low, _interior_spans(first, y), _interior_spans(second, y)
 
 
 def interiors_overlap(left, right) -> bool:
@@ -162,9 +172,10 @@ def interiors_overlap(left, right) -> bool:
     first, second = _edges(left), _edges(right)
     if _crosses(first, second):
         return True
-    return any(min(b, d) - max(a, c) > 1e-9
-               for xs, ys in _interior_rows(first, second)
+    area = sum(height * max(0.0, min(b, d) - max(a, c))
+               for height, xs, ys in _interior_rows(first, second)
                for a, b in xs for c, d in ys)
+    return area > _sliver_area(first + second)
 
 
 def polygon_inside(inner, outer) -> bool:
@@ -177,8 +188,10 @@ def polygon_inside(inner, outer) -> bool:
     first, second = _edges(inner), _edges(outer)
     if _crosses(first, second):
         return False
-    return all(any(c - 1e-9 <= a and b <= d + 1e-9 for c, d in ys)
-               for xs, ys in _interior_rows(first, second) for a, b in xs)
+    outside = sum(
+        height * (b - a - sum(max(0.0, min(b, d) - max(a, c)) for c, d in ys))
+        for height, xs, ys in _interior_rows(first, second) for a, b in xs)
+    return outside <= _sliver_area(first + second)
 
 
 def parse_level_datum(name: str):

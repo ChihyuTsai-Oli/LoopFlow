@@ -32,6 +32,7 @@ from loopflow.features.dictionary.sync import (
     export_layer_diff,
     sync_type_layers,
 )
+from loopflow.foundation.i18n import t
 from loopflow.platform.excel import (
     DICTIONARY_FONT_NAME,
     DICTIONARY_FONT_NAME_EN,
@@ -154,6 +155,43 @@ class LayerSyncTests(unittest.TestCase):
         self.assertEqual(session.get_layer_user_text(full, LAYER_TYPE_ID_KEY), "OLD")
         self.assertEqual(session.layer_color(full), (202, 16, 16))
         self.assertEqual(session.layer_material_name(full), "00_STR_結構::Beam.樑")
+
+    def test_existing_layer_without_type_id_is_filled(self):
+        """只補空的 Type ID；已有的值與建構狀態都不動。"""
+        session = _session()
+        beam = to_full_path("00_STR_結構::Beam.樑")
+        column = to_full_path("00_STR_結構::Column.柱")
+        session.ensure_layer(beam)
+        session.set_layer_user_text(beam, LAYER_CONSTRUCTION_KEY, "Demolished")
+        session.ensure_layer(column)
+        session.set_layer_user_text(column, LAYER_TYPE_ID_KEY, "OLD")
+        catalog = _catalog(_row(), _row(layer_path="00_STR_結構::Column.柱", type_id="EX-02"))
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx02-") as raw:
+            root = _bind(session, raw)
+            export_dictionary(session, catalog=catalog, show_message=lambda _m: None)
+            before = [row[-1] for row in read_table(root / EXPORT_FILENAME).details["rows"]]
+            result = sync_type_layers(session, catalog=catalog)
+            again = sync_type_layers(session, catalog=catalog)
+        self.assertEqual(before, ["modified", "modified"])
+        self.assertTrue(result.ok, result.message)
+        self.assertEqual(result.details["filled_type_ids"], ("EX-01",))
+        self.assertIn(t("dictionary.049") % 1, result.message)
+        self.assertEqual(session.get_layer_user_text(beam, LAYER_TYPE_ID_KEY), "EX-01")
+        self.assertEqual(session.get_layer_user_text(beam, LAYER_CONSTRUCTION_KEY), "Demolished")
+        self.assertEqual(session.get_layer_user_text(column, LAYER_TYPE_ID_KEY), "OLD")
+        self.assertEqual(again.details["filled_type_ids"], ())
+
+    def test_failed_sync_removes_filled_type_id(self):
+        session = _session()
+        full = to_full_path("00_STR_結構::Beam.樑")
+        session.ensure_layer(full)
+        with tempfile.TemporaryDirectory(prefix="loopflow-nx02-") as raw:
+            root = _bind(session, raw)
+            result = sync_type_layers(
+                session, catalog=_catalog(_row()), export_path=root / "missing" / "diff.xlsx"
+            )
+        self.assertFalse(result.ok)
+        self.assertFalse(session.get_layer_user_text(full, LAYER_TYPE_ID_KEY))
 
     def test_dna_ref_replaces_and_does_not_accumulate(self):
         session = _session()

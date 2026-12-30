@@ -84,6 +84,204 @@ class DrawingBoundsTests(unittest.TestCase):
                 None, box(1983.693, 31.835, 2307.693, 355.835), frame
             )
         )
+
+
+class _Box:
+    """只夠 LiveSession 找剖面中心用的 BoundingBox。"""
+
+    def __init__(self, box=None):
+        self.box = box
+
+    @property
+    def IsValid(self):
+        return self.box is not None
+
+    @property
+    def Min(self):
+        return SimpleNamespace(X=self.box[0], Y=self.box[1], Z=0.0)
+
+    @property
+    def Max(self):
+        return SimpleNamespace(X=self.box[2], Y=self.box[3], Z=0.0)
+
+    def Union(self, other):
+        if self.box is None:
+            self.box = other.box
+            return
+        a, b = self.box, other.box
+        self.box = (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+
+
+class _EmptyBox:
+    def __get__(self, _instance, _owner):
+        return _Box()
+
+
+class _BoundingBox:
+    Empty = _EmptyBox()
+
+
+class _Geometry:
+    def __init__(self, box):
+        self.box = box
+
+    def GetBoundingBox(self, _accurate):
+        return _Box(self.box)
+
+    def Duplicate(self):
+        return type(self)(self.box)
+
+    def Transform(self, _xform):
+        return True
+
+
+class _Curve(_Geometry):
+    pass
+
+
+class _Hatch(_Geometry):
+    pass
+
+
+class _BlockGeometry(_Geometry):
+    pass
+
+
+class _InstanceObject(SimpleNamespace):
+    pass
+
+
+class PaperSpaceCenterTests(unittest.TestCase):
+    """平面圖靠近原點時，Layout 紙面座標會落進框內，不可拉動剖面中心。"""
+
+    FRAME = (0.0, 0.0, 0.0, 400.0, 400.0, 0.0)
+    SECTION = (62, 34, 386, 362)
+    CENTER_BOX = (62, 34, 0, 386, 362, 0)
+
+    def _session(self, objects):
+        geometry = SimpleNamespace(
+            BoundingBox=_BoundingBox,
+            Hatch=_Hatch,
+            Curve=_Curve,
+            TextEntity=type("TextEntity", (), {}),
+            TextDot=type("TextDot", (), {}),
+            InstanceReferenceGeometry=_BlockGeometry,
+        )
+        session = LiveSession.__new__(LiveSession)
+        session._rhino = SimpleNamespace(
+            Geometry=geometry,
+            DocObjects=SimpleNamespace(
+                InstanceObject=_InstanceObject,
+                ActiveSpace=SimpleNamespace(ModelSpace="model", PageSpace="page"),
+            ),
+        )
+        session._iter_rhino_objects = lambda include_linked=True: tuple(objects)
+        session._object_layer_path = lambda item: item.Layer
+        session.object_bbox = lambda _object_id: self.FRAME
+        return session
+
+    @staticmethod
+    def _item(object_id, box, *, space, layer, geometry=_Curve, kind=SimpleNamespace, **extra):
+        return kind(
+            Id=object_id,
+            Geometry=geometry(box),
+            Attributes=SimpleNamespace(Space=space),
+            Layer=layer,
+            IsReference=False,
+            **extra
+        )
+
+    def _block(self, object_id, box, *, space):
+        member = self._item("m-" + object_id, box, space="model", layer="SEC_Plan::Curve")
+        return self._item(
+            object_id,
+            box,
+            space=space,
+            layer="SEC_Plan",
+            geometry=_BlockGeometry,
+            kind=_InstanceObject,
+            InstanceDefinition=SimpleNamespace(GetObjects=lambda: (member,)),
+            InstanceXform=None,
+        )
+
+    def test_layout_curve_does_not_replace_block_section_center(self):
+        tag = self._item("tag", (58, 79, 68, 88), space="page", layer="Layout::L_TAG")
+        session = self._session((tag, self._block("section", self.SECTION, space="model")))
+        self.assertEqual(session.drawing_content_bbox("frame"), self.CENTER_BOX)
+
+    def test_layout_curve_does_not_join_loose_section(self):
+        tag = self._item("tag", (1, 1, 5, 5), space="page", layer="SEC_Plan::Hatch", geometry=_Hatch)
+        cut = self._item("cut", self.SECTION, space="model", layer="SEC_Plan::Hatch", geometry=_Hatch)
+        session = self._session((tag, cut))
+        self.assertEqual(session.drawing_content_bbox("frame"), self.CENTER_BOX)
+
+    def test_layout_block_does_not_move_section_center(self):
+        title = self._block("title", (0, 0, 40, 30), space="page")
+        session = self._session((title, self._block("section", self.SECTION, space="model")))
+        self.assertEqual(session.drawing_content_bbox("frame"), self.CENTER_BOX)
+
+
+class _Vec:
+    def __init__(self, x, y, z):
+        self.X, self.Y, self.Z = float(x), float(y), float(z)
+
+    def DistanceTo(self, other):
+        return ((self.X - other.X) ** 2 + (self.Y - other.Y) ** 2 + (self.Z - other.Z) ** 2) ** 0.5
+
+
+class OpeningRayTests(unittest.TestCase):
+    """射線穿過門窗開口時，不可把開口當成牆面。"""
+
+    def _hits(self, *objects):
+        def curve_brep(line, brep, _tolerance):
+            points = [_Vec(x, 0, 0) for x in brep.points if x <= line.end.X]
+            overlaps = [SimpleNamespace(PointAtStart=_Vec(a, 0, 0), PointAtEnd=_Vec(b, 0, 0))
+                        for a, b in brep.overlaps]
+            return bool(points or overlaps), overlaps, points
+
+        # RayShoot 會回報開口所在的平面，實際沒有碰到物件。
+        ray_shoot = lambda _ray, breps, _count: [_Vec(breps[0].plane, 0, 0)]
+        session = LiveSession.__new__(LiveSession)
+        session._rhino = SimpleNamespace(Geometry=SimpleNamespace(
+            Point3d=_Vec,
+            Vector3d=_Vec,
+            Ray3d=lambda point, direction: SimpleNamespace(Position=point, Direction=direction),
+            LineCurve=lambda start, end: SimpleNamespace(start=start, end=end),
+            Intersect=SimpleNamespace(Intersection=SimpleNamespace(
+                CurveBrep=curve_brep, RayShoot=ray_shoot)),
+        ))
+        session._sc = SimpleNamespace(doc=SimpleNamespace(
+            ModelAbsoluteTolerance=0.1,
+            Layers=[SimpleNamespace(IsVisible=True, FullPath="M3D::Tiles", Name="Tiles")]))
+        session._iter_rhino_objects = lambda include_linked=True: objects
+        session._object_uuid_text = lambda item: item.Id
+        session._breps_from_obj = lambda item: item.breps
+        session._meshes_from_obj = lambda _item: ()
+        session._hit_normal = lambda _breps, _point: None
+        session._hit_type_from_normal = lambda _ray, _normal: "FRONTAL"
+        return {hit["object_id"]: hit["dist"] for hit in session.shoot_ray_hits((0, 0, 0), (1, 0, 0))}
+
+    @staticmethod
+    def _object(object_id, *points, plane=90.0, overlaps=()):
+        far = max(points + (plane,))
+        brep = SimpleNamespace(
+            points=points, overlaps=overlaps, plane=plane,
+            GetBoundingBox=lambda _accurate: SimpleNamespace(
+                GetCorners=lambda: (_Vec(0, 0, 0), _Vec(far, 0, 0))))
+        return SimpleNamespace(
+            Id=object_id, IsHidden=False, breps=[brep],
+            Attributes=SimpleNamespace(LayerIndex=0, Name=""))
+
+    def test_ray_through_opening_skips_the_wall(self):
+        wall = self._object("wall")
+        toilet = self._object("toilet", 160.0, 140.0, plane=140.0)
+        self.assertEqual(self._hits(wall, toilet), {"toilet": 140.0})
+
+    def test_ray_along_a_face_hits_its_near_end(self):
+        floor = self._object("floor", overlaps=((80.0, 30.0),))
+        self.assertEqual(self._hits(floor), {"floor": 30.0})
+
+
 STRUCTURE_LAYER = "M3D::00_STR_結構::Beam.樑"
 STRUCTURE_ID = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
 POINT_2D = (10.0, 5.0, 0.0)
@@ -701,6 +899,44 @@ class CommandTests(unittest.TestCase):
         expected_origin, expected_dir = ray_from_transform(unmoved, (15.0, 5.0, 0.0))
         self.assertEqual(captured[0][0], origin_behind_plane(expected_origin, expected_dir))
         self.assertEqual(captured[0][1], expected_dir)
+
+    def _ceiling_ray(self, view_name, scale_x, *, object_name="ViewFrame"):
+        """天花框的射線。剖切面法線朝 +Z，回傳 (原點, 方向)。"""
+        session = _session()
+        payload = _transform()
+        payload["scale_x"] = scale_x
+        session.set_object_user_text("frame", VIEW_TRANSFORM_KEY, encode_transform(payload))
+        if view_name:
+            session.set_object_user_text("frame", VIEW_NAME_KEY, view_name)
+        session.set_object_name("frame", object_name)
+        captured = []
+
+        def probe(_session, origin, direction):
+            captured.append((origin, direction))
+            return ({"object_id": "wall", "dist": 9.0, "hit_type": "FRONTAL", "layer": "M3D"},)
+
+        result = _run(session, probe=probe)
+        self.assertTrue(result.ok, result.message)
+        return captured[0]
+
+    def test_reflected_ceiling_shoots_against_plane_normal(self):
+        for name in ("天花平面圖", "1F_Ceiling", "RCP-01"):
+            origin, direction = self._ceiling_ray(name, 1.0)
+            self.assertEqual(direction, (0.0, 0.0, -1.0), name)
+            self.assertEqual(origin, (10.0, 5.0, 5.0), name)
+
+    def test_reflected_ceiling_uses_object_name_when_view_name_missing(self):
+        _origin, direction = self._ceiling_ray(None, 1.0, object_name="1F_CEILING")
+        self.assertEqual(direction, (0.0, 0.0, -1.0))
+
+    def test_manually_mirrored_ceiling_keeps_plane_normal(self):
+        origin, direction = self._ceiling_ray("天花平面圖", -1.0)
+        self.assertEqual(direction, (0.0, 0.0, 1.0))
+        self.assertEqual(origin, (10.0, 5.0, -5.0))
+
+    def test_other_views_keep_plane_normal(self):
+        _origin, direction = self._ceiling_ray("平面圖", 1.0)
+        self.assertEqual(direction, (0.0, 0.0, 1.0))
 
     def test_structure_only_hit_is_no_hit_and_zero_write(self):
         session = _session()

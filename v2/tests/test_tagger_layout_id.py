@@ -18,6 +18,7 @@ if str(SRC) not in sys.path:
 
 from loopflow.bootstrap import run_command
 from loopflow.command_catalog import get_command
+from loopflow.features.health.appearance import COLOR_BROKEN_RGB
 from loopflow.features.sheet.keys import (
     DRAWING_NAME_KEY,
     DRAWING_NO_KEY,
@@ -29,6 +30,8 @@ from loopflow.features.sheet.keys import (
 from loopflow.features.sheet.metadata import get_sheet_field
 from loopflow.features.tagger.binding import UUID_V4_RE
 from loopflow.features.tagger.keys import (
+    HEALTH_STATE_BROKEN,
+    HEALTH_STATE_KEY,
     BINDING_MODE_KEY,
     LOCK_LEGACY_KEY,
     LOCK_LEGACY_HINT,
@@ -476,6 +479,51 @@ class LayoutIdCommandTests(unittest.TestCase):
         self.assertTrue(result.ok, result.message)
         self.assertEqual(session.get_object_user_text("elev0", SHEET_CODE_KEY), "101")
         self.assertEqual(session.get_object_user_text("elev0", LOCK_LEGACY_KEY), LOCK_LEGACY_HINT)
+
+    def _broken_elev0(self, **user_text):
+        """複製頁面後的樣子：編號變 ?、標為斷連、整顆塗紅。"""
+        session = _session([START_IN])
+        _add_block(session, "frame-1", START_IN, "Sample_Frame")
+        values = {SHEET_CODE_KEY: "?", HEALTH_STATE_KEY: HEALTH_STATE_BROKEN}
+        values.update(user_text)
+        _add_block(session, "elev0", START_IN, "TAG_ELEV_0", **values)
+        session.set_view_state(
+            ObjectViewState("elev0", False, False, False, COLOR_BROKEN_RGB, False)
+        )
+        return session
+
+    def test_elev0_broken_mark_is_cleared_after_number_is_written(self):
+        session = self._broken_elev0()
+        result = run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ())
+        self.assertTrue(result.ok, result.message)
+        self.assertEqual(session.get_object_user_text("elev0", SHEET_CODE_KEY), "101")
+        self.assertFalse(session.get_object_user_text("elev0", HEALTH_STATE_KEY))
+        self.assertTrue(session.get_view_state("elev0").color_by_layer)
+
+    def test_locked_or_cancelled_elev0_keeps_broken_mark(self):
+        for confirm, extra in ((True, {LOCK_STATE_KEY: "x"}), (False, {})):
+            with self.subTest(confirm=confirm):
+                session = self._broken_elev0(**extra)
+                run_tagger_layout_id(session, confirm=lambda _lines: confirm, ask_register=lambda _names: ())
+                self.assertEqual(session.get_object_user_text("elev0", SHEET_CODE_KEY), "?")
+                self.assertEqual(session.get_object_user_text("elev0", HEALTH_STATE_KEY), HEALTH_STATE_BROKEN)
+                self.assertFalse(session.get_view_state("elev0").color_by_layer)
+
+    def test_elev0_own_color_is_kept_when_not_marked(self):
+        session = self._broken_elev0(**{HEALTH_STATE_KEY: ""})
+        run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ())
+        self.assertFalse(session.get_view_state("elev0").color_by_layer)
+
+    def test_failure_popup_lists_each_skipped_page_once(self):
+        pages = ["PAGE %02d" % index for index in range(1, 15)]
+        for count in (2, 14):
+            with self.subTest(count=count):
+                session = _session(pages[:count])
+                result = run_tagger_layout_id(session, confirm=lambda _lines: True, ask_register=lambda _names: ())
+                self.assertFalse(result.ok)
+                lines = format_result_popup(result).splitlines()
+                self.assertEqual(len(lines), len(set(lines)), lines)
+                self.assertEqual(sum(1 for line in lines if line.startswith("PAGE ")), min(count, 12))
 
     def test_missing_schema_blocks(self):
         session = MemorySession()

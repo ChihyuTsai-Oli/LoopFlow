@@ -460,6 +460,26 @@ class AssignAndBuildTests(unittest.TestCase):
         self.assertIn("stale", result.blocking)
         self.assertEqual(generated_text_ids(session, CATALOG_ID), ())
 
+    def test_renamed_page_without_layout_id_is_stale(self):
+        """只改頁名裡的圖名、沒重跑 Layout ID，不得安靜輸出舊圖名。"""
+        start = "**IN__101__一樓"
+        for renamed, stale in ((start, False), ("**IN__101__一樓平面", True)):
+            with self.subTest(renamed=renamed):
+                session = _session()
+                session.set_layout_pages([start])
+                _add_sheet(session, start, SHEET_A, "IN 101", "一樓", 1)
+                if renamed != start:
+                    self.assertTrue(session.rename_layout_page(start, renamed))
+                _add_anchor(
+                    session, "n1", (100, 200, 0), page=renamed, layer=NUMBER_LAYER, field=FIELD_DRAWING_NO, sheet_id=SHEET_A
+                )
+                _add_anchor(
+                    session, "m1", (180, 200, 0), page=renamed, layer=NAME_LAYER, field=FIELD_DRAWING_NAME, sheet_id=SHEET_A
+                )
+                result = refresh_catalog(session, catalog=_catalog())
+                self.assertEqual("stale" in (result.blocking or ()), stale, result.message)
+                self.assertEqual(result.ok, not stale, result.message)
+
     def test_shared_sheet_id_on_copy_does_not_block_original(self):
         session = _session()
         session.set_layout_pages(["P1", "P2"])

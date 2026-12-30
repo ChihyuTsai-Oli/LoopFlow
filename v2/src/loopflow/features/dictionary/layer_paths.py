@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Optional, Sequence, Tuple
 
 LAYER_PREFIX_3D = "M3D"
+LAYER_PREFIX_2D = "M2D"
 DATA_SUFFIX = "_Data"
 DNA_REF_PREFIX = "DNA_REF_"
 LAYER_TYPE_ID_KEY = "lf_type_id"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -24,7 +25,9 @@ from loopflow.features.model_data.space import (
     UUID_V4_RE,
     SpaceDraft,
     drafts_from_selection,
+    interiors_overlap,
     isolate_closed_curves,
+    polygon_inside,
     register_level_boundaries_interactive,
     register_space_boundaries,
     register_space_boundaries_interactive,
@@ -48,6 +51,16 @@ ROOM_POLY = [[1, 1], [5, 1], [5, 5], [1, 5]]
 
 def _fixture_cases():
     return json.loads(CASES_PATH.read_text(encoding="utf-8"))["cases"]
+
+
+def _rotated(polygon, degrees, center=(223.9, 250.0)):
+    """模擬整個模型在平面上旋轉；座標會帶計算誤差。"""
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return [
+        ((x - center[0]) * c - (y - center[1]) * s + center[0],
+         (x - center[0]) * s + (y - center[1]) * c + center[1])
+        for x, y in polygon
+    ]
 
 
 def _session(root=None) -> MemorySession:
@@ -453,6 +466,30 @@ class SpaceBoundaryTests(unittest.TestCase):
             session.get_object_user_text("room", LEVEL_ID_KEY),
             session.get_object_user_text("ffl-1", LEVEL_ID_KEY),
         )
+
+    def test_shared_edges_pass_at_any_rotation(self):
+        # 兩房共用一道牆線，且貼齊樓層框；轉到任何角度都不是重疊，也沒有超出。
+        bath = [(77.4, 145), (273.9, 145), (273.9, 459), (77.4, 459)]
+        hall = [(273.9, 150), (391.4, 150), (391.4, 415), (273.9, 415)]
+        floor = [(77.4, 40), (418.1, 40), (418.1, 459), (77.4, 459)]
+        for degrees in range(360):
+            with self.subTest(degrees=degrees):
+                a, b, frame = (_rotated(item, degrees) for item in (bath, hall, floor))
+                self.assertFalse(interiors_overlap(a, b))
+                self.assertFalse(interiors_overlap(b, a))
+                self.assertTrue(polygon_inside(a, frame))
+
+    def test_real_overlap_and_outside_still_found_at_any_rotation(self):
+        bath = [(77.4, 145), (273.9, 145), (273.9, 459), (77.4, 459)]
+        hall = [(273.89, 150), (391.4, 150), (391.4, 415), (273.89, 415)]
+        inner = [(100, 200), (101, 200), (101, 201), (100, 201)]
+        floor = [(77.41, 40), (418.1, 40), (418.1, 500), (77.41, 500)]
+        for degrees in range(360):
+            with self.subTest(degrees=degrees):
+                a, b, c, frame = (_rotated(item, degrees) for item in (bath, hall, inner, floor))
+                self.assertTrue(interiors_overlap(a, b))
+                self.assertTrue(interiors_overlap(a, c))
+                self.assertFalse(polygon_inside(a, frame))
 
     def test_two_floors_get_distinct_level_ids(self):
         session = _session()

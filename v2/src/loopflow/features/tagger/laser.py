@@ -18,6 +18,7 @@ from loopflow.features.view.keys import (
     VIEW_SCHEMA_ID,
     VIEW_TRANSFORM_KEY,
 )
+from loopflow.features.view.register import mirror_scale
 from loopflow.features.view.transform import (
     bbox_center_2d,
     decode_transform,
@@ -111,6 +112,14 @@ def apply_live_view_origins(session: RhinoSession, frame_id: str, payload: dict)
     if live_2d is not None:
         updated["origin_2d"] = [live_2d[0], live_2d[1], live_2d[2]]
     return updated
+
+
+def is_reflected_ceiling(session: RhinoSession, frame_id: str, payload: dict) -> bool:
+    """天花框且沒有手動翻轉（scale_x 為正），就是 Reflected 投影圖。"""
+    name = str(session.get_object_user_text(frame_id, VIEW_NAME_KEY) or "").strip()
+    if not name:
+        name = str(session.object_name(frame_id) or "").strip()
+    return mirror_scale(name) < 0 and float(payload["scale_x"]) > 0
 
 
 def debug_ray_enabled() -> bool:
@@ -436,7 +445,11 @@ def run_tagger_laser(
                 details={"frame_id": frame_id},
             )
         payload = apply_live_view_origins(current, frame_id, payload)
-        origin, direction = ray_from_transform(payload, point_2d)
+        origin, direction = ray_from_transform(
+            payload,
+            point_2d,
+            against_normal=is_reflected_ceiling(current, frame_id, payload),
+        )
         probe_origin = origin_behind_plane(origin, direction)
         draw_debug_ray(current, origin, probe_origin, direction)
         hits = cluster_hits(probe_fn(current, probe_origin, direction))

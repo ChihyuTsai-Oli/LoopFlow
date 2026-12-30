@@ -527,6 +527,10 @@
     "zh-TW": "圖層已同步，但設定未存入：%s 請再跑一次 Nexus 選單 2。",
     "en": "Layers were synced, but settings were not saved: %s Run Nexus menu 2 again."
   },
+  "dictionary.049": {
+    "zh-TW": "已為 %s 個既有圖層補上 Type ID。",
+    "en": "Added the missing Type ID to %s existing layers."
+  },
   "document.001": {
     "zh-TW": "正體中文",
     "en": "Traditional Chinese"
@@ -1432,8 +1436,8 @@
     "en": "No fields to write."
   },
   "nexus.008": {
-    "zh-TW": "不可發布。",
-    "en": "Publishing is unavailable."
+    "zh-TW": "發布前請先執行 Nexus 6 檢核。",
+    "en": "Run Nexus 6 to verify before publishing."
   },
   "nexus.009": {
     "zh-TW": "Scan 完成，%s 個物件。尚未寫入。空間 %s 個 EXT。不可發布。",
@@ -2566,6 +2570,14 @@
   "sync_worksession.008": {
     "zh-TW": "監看資料夾已變更，改監看：%s（延遲 %s 秒）",
     "en": "Monitoring folder changed to: %s (%s-second delay)"
+  },
+  "sync_worksession.009": {
+    "zh-TW": "參照檔還在寫入或暫時讀不到：%s。寫完會自動更新；若一直沒有更新，請確認檔案還在原位置。",
+    "en": "Reference files are still being saved or cannot be read: %s. They will update when saving finishes. If they do not, check that the files have not been moved."
+  },
+  "sync_worksession.010": {
+    "zh-TW": "Worksession 更新後少了參照檔：%s。請用 Worksession 指令重新附加。",
+    "en": "The Worksession lost these reference files during the update: %s. Attach them again with the Worksession command."
   },
   "foundation.001": {
     "zh-TW": "已讀取 JSON",

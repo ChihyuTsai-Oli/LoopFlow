@@ -24,6 +24,10 @@ from loopflow.features.worksession.sync import (
 )
 
 
+HOUSE = r"E:\proj\House.3dm"
+UPDATED = "已更新 Worksession 參照。"
+
+
 class FakeHost:
     def __init__(self, path=None, refresh_ok=True) -> None:
         self.path = path
@@ -38,6 +42,11 @@ class FakeHost:
         self.stopped_idle = 0
         self._now = 0.0
         self.watch_error = None
+        self.models = ()
+        self.file_states = {}
+        self.unreadable = set()
+        self.drop_on_refresh = ()
+        self.read_checks = 0
 
     def document_path(self):
         return self.path
@@ -53,7 +62,18 @@ class FakeHost:
         if self.fail_remaining > 0:
             self.fail_remaining -= 1
             return False
+        self.models = tuple(m for m in self.models if m not in self.drop_on_refresh)
         return bool(self.refresh_ok)
+
+    def referenced_models(self):
+        return tuple(self.models)
+
+    def file_state(self, path: str):
+        return self.file_states.get(path)
+
+    def file_readable(self, path: str) -> bool:
+        self.read_checks += 1
+        return path not in self.unreadable
 
     def start_watch(self, directory: str, on_changed):
         if self.watch_error:
@@ -180,6 +200,90 @@ class WorksessionCommandTests(unittest.TestCase):
         host.idle_cb()
         self.assertEqual(host.refresh_calls, 2)
         self.assertIn("已更新 Worksession 參照。", host.notes)
+
+    def _saving_host(self):
+        host = FakeHost(path=r"E:\proj\sheet.3dm")
+        host.models = (HOUSE,)
+        host.file_states[HOUSE] = (100, 1.0)
+        run_sync_worksession(host, {}, delay_seconds=0.5)
+        host._now = 1.0
+        host.watch_cb("House.3dm")
+        return host
+
+    def _idle_at(self, host, now: float) -> None:
+        host._now = now
+        host.idle_cb()
+
+    def test_file_still_growing_is_not_refreshed(self):
+        host = self._saving_host()
+        self._idle_at(host, 1.6)
+        host.file_states[HOUSE] = (200, 1.5)
+        self._idle_at(host, 2.2)
+        host.file_states[HOUSE] = (300, 2.0)
+        self._idle_at(host, 2.8)
+        self.assertEqual(host.refresh_calls, 0)
+        self._idle_at(host, 3.4)
+        self.assertEqual(host.refresh_calls, 1)
+        self.assertIn(UPDATED, host.notes)
+
+    def test_growing_file_is_never_opened(self):
+        """讀取檢查可能擋到對方存檔，大小還在變時不可開檔。"""
+        host = self._saving_host()
+        self._idle_at(host, 1.6)
+        host.file_states[HOUSE] = (200, 1.5)
+        self._idle_at(host, 2.2)
+        self.assertEqual(host.read_checks, 0)
+
+    def test_paused_but_locked_file_waits_and_says_so_once(self):
+        host = self._saving_host()
+        host.unreadable.add(HOUSE)
+        for step in range(1, 7):
+            self._idle_at(host, 1.0 + step * 0.6)
+        self.assertEqual(host.refresh_calls, 0)
+        waiting = [note for note in host.notes if "還在寫入" in note]
+        self.assertEqual(len(waiting), 1)
+        self.assertIn("House.3dm", waiting[0])
+        host.unreadable.clear()
+        self._idle_at(host, 6.0)
+        self.assertEqual(host.refresh_calls, 1)
+        self.assertIn(UPDATED, host.notes)
+
+    def test_missing_reference_file_is_not_refreshed(self):
+        host = self._saving_host()
+        host.file_states.pop(HOUSE)
+        for step in range(1, 5):
+            self._idle_at(host, 1.0 + step * 0.6)
+        self.assertEqual(host.refresh_calls, 0)
+        self.assertEqual(host.models, (HOUSE,))
+
+    def test_dropped_reference_is_not_reported_as_updated(self):
+        host = self._saving_host()
+        host.drop_on_refresh = (HOUSE,)
+        self._idle_at(host, 1.6)
+        self._idle_at(host, 2.2)
+        self.assertEqual(host.refresh_calls, 1)
+        self.assertNotIn(UPDATED, host.notes)
+        lost = [note for note in host.notes if "重新附加" in note]
+        self.assertEqual(len(lost), 1)
+        self.assertIn("House.3dm", lost[0])
+        self._idle_at(host, 9.0)
+        self.assertEqual(host.refresh_calls, 1)
+
+    def test_one_save_prints_one_change_note(self):
+        host = self._saving_host()
+        for _ in range(30):
+            host.watch_cb("House.3dm")
+        self.assertEqual(sum("偵測到檔案變動" in n for n in host.notes), 1)
+        self._idle_at(host, 1.6)
+        self._idle_at(host, 2.2)
+        host.watch_cb("House.3dm")
+        self.assertEqual(sum("偵測到檔案變動" in n for n in host.notes), 2)
+
+    def test_rhino_backup_file_is_ignored(self):
+        """Windows 的 *.3dm 篩選也會收到 .3dmbak。"""
+        host = self._saving_host()
+        host.watch_cb("House.3dmbak")
+        self.assertFalse(any("3dmbak" in note for note in host.notes))
 
     def test_idle_after_stop_does_not_refresh(self):
         host = FakeHost(path=r"E:\proj\sheet.3dm")

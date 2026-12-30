@@ -6,8 +6,9 @@
 """
 from __future__ import annotations
 
+import os
 import time
-from typing import Any, Callable, MutableMapping, Optional
+from typing import Any, Callable, MutableMapping, Optional, Tuple
 
 from loopflow.platform.rhino.live import _load_rhino
 from loopflow.foundation.i18n import t
@@ -49,8 +50,6 @@ class FileWatchHandle:
     def _dispatch(self, _sender, event) -> None:
         name = getattr(event, "Name", None) or getattr(event, "FullPath", "") or ""
         if "\\" in str(name) or "/" in str(name):
-            import os
-
             name = os.path.basename(str(name))
         self._on_changed(str(name))
 
@@ -133,6 +132,45 @@ class LiveWorksessionHost:
 
     def now(self) -> float:
         return time.time()
+
+    def referenced_models(self) -> Tuple[str, ...]:
+        """Worksession 附加的參照檔路徑，不含目前作用中的檔案。"""
+        try:
+            Rhino, _rs, sc = _rhino_modules()
+        except RuntimeError:
+            return ()
+        doc = getattr(sc, "doc", None) or getattr(Rhino.RhinoDoc, "ActiveDoc", None)
+        paths = getattr(getattr(doc, "Worksession", None), "ModelPaths", None)
+        active = os.path.normcase(os.path.normpath(self.document_path() or ""))
+        return tuple(
+            str(path)
+            for path in (paths or ())
+            if path and os.path.normcase(os.path.normpath(str(path))) != active
+        )
+
+    def file_state(self, path: str) -> Optional[Tuple[int, float]]:
+        """檔案大小與修改時間。只查屬性，不開檔；檔案不在時回傳 None。"""
+        try:
+            info = os.stat(path)
+        except OSError:
+            return None
+        return (int(info.st_size), float(info.st_mtime))
+
+    def file_readable(self, path: str) -> bool:
+        """有人正在寫入時會讀不到。允許對方同時讀寫，不擋住存檔。"""
+        import System.IO  # type: ignore
+
+        try:
+            stream = System.IO.File.Open(
+                path,
+                System.IO.FileMode.Open,
+                System.IO.FileAccess.Read,
+                System.IO.FileShare.ReadWrite | System.IO.FileShare.Delete,
+            )
+        except Exception:
+            return False
+        stream.Dispose()
+        return True
 
     def refresh_worksession(self) -> bool:
         try:

@@ -252,7 +252,7 @@ def stale_among_sheet_ids(
     catalog: TagTemplateSet,
     sheet_ids: Sequence[str],
 ) -> Tuple[str, ...]:
-    """被選中的 sheet_id 是否過期。
+    """被選中的 sheet_id 是否過期。圖目錄會輸出圖名，所以頁名裡的圖名改了也算。
 
     同一 id 若有任一頁的 page_position 對得上，來源頁就不被複本連坐。
     全新複製、尚未跑 Layout ID 的 id（沒有對得上的頁）仍算過期。
@@ -263,11 +263,17 @@ def stale_among_sheet_ids(
     wanted_set = set(wanted)
     current = set()
     present = set()
-    expected = _expected_numbers(session, catalog)
+    from loopflow.features.sheet.numbering import expected_sheets
+
+    expected = expected_sheets(session, catalog)
     for sheet in list_active_sheets(session, catalog):
         if sheet.sheet_id not in wanted_set:
             continue
         present.add(sheet.sheet_id)
-        if sheet_state(session, sheet.sheet_id, sheet.page_number, expected.get(sheet.sheet_id)) == STATE_CURRENT:
-            current.add(sheet.sheet_id)
+        item = expected.get(sheet.sheet_id)
+        if sheet_state(session, sheet.sheet_id, sheet.page_number, item and item[:2]) != STATE_CURRENT:
+            continue
+        if item and (text(get_sheet_field(session, sheet.sheet_id, "drawing_name")) or "") != item[2].strip():
+            continue
+        current.add(sheet.sheet_id)
     return tuple(sid for sid in wanted if sid in present and sid not in current)

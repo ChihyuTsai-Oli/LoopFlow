@@ -169,6 +169,12 @@ class ExtractTests(unittest.TestCase):
             "LoopFlow_Extract::Curve_#FF0000",
         )
 
+    def test_general_2d_layers_are_not_section_roots(self):
+        session = _session()
+        for path in ("M2D::Section::MS_8_HATCH", "m2d::Curve", "M2D_A::Hatch", "SEC_1::Section::Hatches"):
+            session.ensure_layer(path)
+        self.assertEqual(listed_section_roots(session), ("A-A", "M2D_A", "SEC_1"))
+
     def test_copies_visible_hatch_curve_and_writes_ids(self):
         session = _session()
         result, messages = _run(session)
