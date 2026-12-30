@@ -23,7 +23,7 @@ The main workflow stays inside Rhino, allowing model data, drawings, and Layout 
 - Cut plans, elevations, or sections with Rhino Section, then arrange sheet numbers, material tags, and elevation or section indexes.
 - Stale or missing sources are marked on the drawing. You decide whether to rebind or update. LoopFlow does not change things on its own.
 - When two computers or several people draw from the same folder, LoopFlow can watch the 3D files for updates.
-- Every step and every action is started by you. You can stop at any time. It is not a black box and will not run the whole chain by itself.
+- You decide when each step runs, and you can stop at any time. It is not a black box and will not run the whole chain by itself.
 
 For complete command and workflow instructions, see the [LoopFlow Navigation](./docs/README.md).
 
@@ -33,10 +33,10 @@ For complete command and workflow instructions, see the [LoopFlow Navigation](./
 
 ### Installation
 
-1. Open Rhino 8 or 9, run `PackageManager`, search for `LoopFlow`, and install 2.5.0.
+1. Open Rhino 8 or 9, run `PackageManager`, search for `LoopFlow`, and install 2.5.1.
 2. **Quit Rhino completely and reopen it.**
 
-You can also download `loopflow-2.5.0-rh8_0-win.yak` from [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) and install from file.
+You can also download `loopflow-2.5.1-rh8_0-win.yak` from [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) and install from file.
 
 After install:
 
@@ -55,9 +55,15 @@ After install:
 
 Each step can pause, rerun, or continue later. You do not have to finish the chain in one sitting.
 
+## Working with AI
+
+LoopFlow's main workflow has been tested in Rhino 9 with an AI operating it through MCP, from Dictionary sync, model validation, and publishing to section alignment, sheet numbers, and Tag updates. The data lives in Rhino objects and open file formats, so at any stage you can ask an AI to help read, check, or organize it, then take over yourself.
+
+Steps that need pop-up windows or picking are still mainly done by hand. An AI can modify and save files, so try it on a copy first.
+
 ## System requirements
 
-- **Rhino 8 or Rhino 9** (2D drawings use native Section / Clipping Drawing)
+- **Rhino 8 or Rhino 9** (2D drawings use native Section / Clipping Drawing). Rhino 9 is the main version for development and testing. Rhino 8 can still be installed but is no longer tested for every release; please report problems in [Issues](https://github.com/ChihyuTsai-Oli/LoopFlow/issues)
 - Windows 10 or Windows 11
 
 Bilingual interface: English / Traditional Chinese. Field names on objects follow the interface language; computers that share files should run the same LoopFlow version

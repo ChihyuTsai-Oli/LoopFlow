@@ -6,6 +6,23 @@ All notable changes to LoopFlow will be documented here.
 
 ---
 
+## [2.5.1] - 2026-12-30
+
+Install this version. Fixes Laser binding to the wrong source, 3D references disappearing, and rotated models that could not be published. Commands and the toolbar are unchanged. Existing files open directly, and registered Anchor Frames do not need to be redone.
+
+- `LFTaggerLaser`: Reflected ceiling plans in Rhino 9 bind to the ceiling instead of the floor; plans near the origin are no longer misaligned; clicking a door or window opening no longer lists the wall the ray did not touch. Please check Tags you bound earlier on ceiling plans or at openings
+- `LFSyncWorksession`: waits until the 3D file has finished saving before refreshing; if a reference goes missing, it lists the file name and asks you to attach it again
+- `LFNexus` and `LFPublishExchange`: after a model is rotated in plan, rooms that share a wall line are no longer reported as overlapping
+- `LFNexus` Dictionary sync fills in a missing Type ID on existing layers and never changes existing values
+- `LFCatalog`: if you changed the drawing name in a page name but have not run Layout ID, it stops and tells you instead of using the old name
+- `LFTaggerLayoutID`: after updating the number, clears the red disconnected style left on `TAG_ELEV_0` by copied pages; locked Tags are unchanged; when it fails, each page is listed only once
+- `LFExtractCP`: the list no longer includes the general 2D layer `M2D`
+- After model data is written successfully, the message asks you to run option 6 to validate instead of saying the model cannot be published
+- Rhino 9 is the main version for development and testing. Rhino 8 can still be installed but is no longer tested for every release; please report problems in Issues
+- Quit Rhino completely after install, then reopen it
+
+---
+
 ## [2.5.0] - 2026-12-28
 
 Install this version. Language display fixes: field names on objects now follow the interface language. Commands and the toolbar are unchanged.

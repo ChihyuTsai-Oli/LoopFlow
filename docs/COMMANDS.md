@@ -83,7 +83,7 @@ Use the Layout page names to assign drawing numbers and titles and create sheet 
 
 ### `LFCatalog` — Create a drawing list
 
-Use numbered Layouts to place drawing numbers and titles on a drawing-list page. You can also export the list as text.
+Use numbered Layouts to place drawing numbers and titles on a drawing-list page. You can also export the list as text. After changing a drawing number or name in a page name, run `LFTaggerLayoutID` first.
 
 If the file contains several lists, choose one by page name and list ID. Assigning anchors, generating text, exporting and clearing apply only to that list. One list can span multiple pages. Run the command again to switch lists.
 
@@ -92,7 +92,7 @@ If the file contains several lists, choose one by page name and list ID. Assigni
 <a id="09-laser-projection"></a>
 ### `LFTaggerLaser` — Bind by drawing position
 
-Click a position on the drawing to find the corresponding 3D model object and bind it to a Tag. Use it with a registered section View. Objects on `00_STR` structure layers are not Tag sources.
+Click a position on the drawing to find the corresponding 3D model object and bind it to a Tag. Use it with a registered section View. Objects on `00_STR` structure layers are not Tag sources. Clicking a door or window opening finds the object behind it.
 
 <a id="10-direct-grab"></a>
 ### `LFTaggerGrab` — Bind by selecting a source
@@ -124,7 +124,7 @@ Color bound Tags to show whether they are current, stale, or disconnected. It ch
 
 ### `LFSyncWorksession` — Refresh reference models
 
-Watch work files in the same folder and refresh Worksession references so drawings can show a newer model. Run it again to stop watching.
+Watch work files in the same folder and refresh Worksession references so drawings can show a newer model. The refresh waits until the 3D file has finished saving; if a reference goes missing, attach it again as prompted. Run it again to stop watching.
 
 ### `LFDataViewer` — View object data
 

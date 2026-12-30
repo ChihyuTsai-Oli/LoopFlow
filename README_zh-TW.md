@@ -23,7 +23,7 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 - 用 Rhino 剖面出平面、立面或剖面，再編排圖號、材質標註與剖立面索引
 - 圖上資料過期或來源不見時會標出來，由你決定重綁或再更新；系統不會主動更改
 - 同資料夾雙機或多人出圖時，可監看 3D 檔更新
-- 每一步、每個動作都需要自己執行，隨時可以停下，不是黑盒模式，不會一次自動執行完畢
+- 每一步都由你決定何時執行，隨時可以停下；不是黑盒模式，不會自動一次跑完
 
 完整指令與操作方式請參考 [LoopFlow 導覽](./docs/README.md)。
 
@@ -33,10 +33,10 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 
 ### 安裝
 
-1. 開啟 Rhino 8 或 Rhino 9，命令列執行 `PackageManager`，搜尋 `LoopFlow`，安裝 2.5.0
+1. 開啟 Rhino 8 或 Rhino 9，命令列執行 `PackageManager`，搜尋 `LoopFlow`，安裝 2.5.1
 2. **完全關掉 Rhino 再開**
 
-也可從 [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) 下載 `loopflow-2.5.0-rh8_0-win.yak`，在 Package Manager 選擇從檔案安裝。
+也可從 [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) 下載 `loopflow-2.5.1-rh8_0-win.yak`，在 Package Manager 選擇從檔案安裝。
 
 裝完後：
 
@@ -55,9 +55,15 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 
 各步驟可依專案狀況暫停、重跑或日後接續，不需要一次做到底
 
+## 可與 AI 協作
+
+LoopFlow 的主要流程已由 AI 透過 MCP 在 Rhino 9 實際操作測試，從字典同步、模型檢核與發布，到剖面對位、圖號與 Tag 更新。資料都存在 Rhino 物件與開放格式的檔案裡，你可以在任一階段請 AI 協助讀取、檢查或整理，再由自己接手。
+
+需要彈窗或點選的步驟仍以人工操作為主。AI 能修改並儲存檔案，請先用副本嘗試。
+
 ## 系統需求
 
-- **Rhino 8 或 Rhino 9**（2D 出圖使用 Rhino 原生 Section / Clipping Drawing）
+- **Rhino 8 或 Rhino 9**（2D 出圖使用 Rhino 原生 Section / Clipping Drawing）。以 Rhino 9 為主要開發與測試版本；Rhino 8 仍可安裝，但不再逐版測試，遇到問題請到 [Issues](https://github.com/ChihyuTsai-Oli/LoopFlow/issues) 回報
 - Windows 10 或 Windows 11
 
 支援雙語介面：English / 正體中文。物件的欄位名稱跟著介面語言；共用檔案的電腦請使用同一版 LoopFlow
