@@ -38,7 +38,7 @@
 
 所有教學（含日後的 QTY）都從**同一個 QTY 專用模型原型**出發，讓讀者在不同產品間看到同一個案子：
 
-- 規格：[`測試模型.md`](../../../LoopFlow_QTY/docs/前期評估/測試模型.md)
+- 規格：[`測試模型.md`](https://github.com/ChihyuTsai-Oli/LoopFlow_QTY/blob/main/docs/前期評估/測試模型.md)
 - 原型工作檔：`<LOOPFLOW_QTY_WORKFILES_ROOT>`（雙機路徑見工作區根目錄 `工作檔路徑.md`），目前為 `loopflow_qty_3D.3dm`、`loopflow_qty_2D.3dm`、`loopflow_qty.rws` 與測試 Dictionary
 - **現況：模型尚未完成。** 正式截圖與錄影須等模型完成；在那之前只做篇章規劃與文字草稿。
 
