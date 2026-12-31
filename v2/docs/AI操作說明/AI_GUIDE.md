@@ -120,7 +120,7 @@ Unknown answer names are rejected. `ai.commands()` prints the full list.
 | `LFCatalog` | `action`: `number_points`, `name_points` (with `points`), `build` (with `sheets`, `confirm`), `reset` (`confirm`), `export` (`path` is optional). Give `catalog` when there are several |
 | `LFSyncWorksession` | `watch`: `True` to start watching, `False` to stop. Give `True` again while watching, and `last` in `details` shows the latest refresh result |
 | `LFLanguage` | `language`: `zh-TW` or `en`. Renames the object fields in the current file |
-| `LFDocument` | None. Opens the documentation page and the templates folder |
+| `LFDocument` | None. Opens the documentation page and the template folder on the user's computer, so run it only when the user wants to look at them. If the user asks you to run it to get the guide, you are already reading it and do not need to run it; use `ai.guide()` to read it again |
 
 If no interface language has been chosen on this computer, every call asks for `language` first. Ask the user, then add `language="en"` or `"zh-TW"` to the same call.
 

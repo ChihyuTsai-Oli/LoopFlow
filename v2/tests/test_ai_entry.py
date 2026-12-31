@@ -491,6 +491,12 @@ class GuideTests(unittest.TestCase):
             for page in ("", "/discussions", "/issues"):
                 self.assertIn("https://github.com/ChihyuTsai-Oli/LoopFlow%s" % page, last)
 
+    def test_guides_say_document_opens_windows_for_the_user(self):
+        """使用者說「執行 LFDocument 取得說明」時，已讀到說明的 AI 不必再開網頁與資料夾。"""
+        for guide in self.guides:
+            row = next(line for line in guide.splitlines() if line.startswith("| `LFDocument`"))
+            self.assertIn("`ai.guide()`", row)
+
     def test_user_manuals_are_packed(self):
         from loopflow.foundation.templates import HELP_FILES
 

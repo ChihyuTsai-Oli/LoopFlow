@@ -120,7 +120,7 @@ show(ai.status(doc))
 | `LFCatalog` | `action`：`number_points`、`name_points`（給 `points`）、`build`（給 `sheets`、`confirm`）、`reset`（`confirm`）、`export`（`path` 可省略）。有多份目錄時給 `catalog` |
 | `LFSyncWorksession` | `watch`：`True` 開始監看，`False` 停止。監看中再給一次 `True`，`details` 的 `last` 是最近一次更新結果 |
 | `LFLanguage` | `language`：`zh-TW` 或 `en`。會改寫目前檔案的物件欄位名稱 |
-| `LFDocument` | 無。開啟說明網頁與範本資料夾 |
+| `LFDocument` | 無。在使用者的電腦開啟說明網頁與範本資料夾，只在使用者想自己看時執行。使用者請你用它取得說明時，你已經讀到這份，不必再執行；要重讀用 `ai.guide()` |
 
 第一次使用若還沒選過介面語言，任何呼叫都會先問 `language`。問過使用者後，把 `language="zh-TW"` 或 `"en"` 加進同一個呼叫。
 
