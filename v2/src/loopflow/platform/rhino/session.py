@@ -135,6 +135,27 @@ class RhinoSession(Protocol):
     def object_bbox(self, object_id: str) -> Optional[Sequence[float]]:
         ...
 
+    def object_outline(self, object_id: str) -> Optional[Sequence[Sequence[float]]]:
+        """物件實際形狀投影到 XY 的點。取不到時回傳 None。"""
+        ...
+
+    def capture_active_view(self):
+        """目前畫面的代號，交給 restore_active_view 還原。"""
+        ...
+
+    def restore_active_view(self, token) -> None:
+        ...
+
+    def activate_model_view(self) -> bool:
+        ...
+
+    def page_point_to_model(self, page_name: str, x: float, y: float):
+        """Layout 紙面座標換成 2D 模型座標。不在任何 Detail 內時回傳 None。"""
+        ...
+
+    def has_object(self, object_id: str) -> bool:
+        ...
+
     def is_local_object(self, object_id: str) -> bool:
         ...
 

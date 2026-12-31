@@ -727,6 +727,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `anchor_update.008` | 沒有既有框。請先執行 Anchor Frame。 | No frames found. Run Anchor Frame first. |
 | `anchor_update.009` | 沒有可更新的框。請依下列提示處理。 | No frames could be updated. Follow the steps below. |
 | `anchor_update.010` | 「%s」無法確認是圖 A 或圖 B，已略過。請在目標圖重跑 Anchor Frame。 | Skipped "%s" because the frame could belong to drawing A or B. Run Anchor Frame on the intended drawing. |
+| `anchor_update.011` | 「%s」是舊框，無法得知原本的外擴，已改用 %s。要換距離請重跑 Anchor Frame。 | "%s" is an older frame with no recorded margin, so %s was used. Rerun Anchor Frame to change it. |
 
 ## Data Viewer
 
@@ -877,6 +878,43 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `prompts.025` | 確定 | OK |
 | `prompts.026` | 所有檔案 | All files |
 | `prompts.027` | 文字檔 | Text files |
+
+## AI 入口
+
+AI 透過 `loopflow.ai` 執行指令時回傳的句子，不出現在視窗。
+
+| id | 繁中 | English |
+|---|---|---|
+| `ai.001` | 需要先回答下列問題，尚未寫入。 | Answer the questions below first. Nothing was written. |
+| `ai.002` | 沒有這些答案名稱：%s。可用的名稱：%s。 | Unknown answer names: %s. Available names: %s. |
+| `ai.003` | 沒有「%s」。可用：%s。 | "%s" does not exist. Available: %s. |
+| `ai.004` | 選擇介面語言。 | Choose the interface language. |
+| `ai.005` | 找不到 AI 說明檔。請重新安裝 LoopFlow。 | The AI guide is missing. Reinstall LoopFlow. |
+| `ai.006` | 沒有「%s」這個選項。 | "%s" is not one of the options. |
+| `ai.007` | 這個視窗不能由 AI 代答，請使用者自己執行指令。 | AI cannot answer this window. Ask the user to run the command. |
+| `ai.008` | 已取消，未寫入。 | Cancelled. Nothing was written. |
+| `ai.009` | 檔案裡沒有編號「%s」的物件。 | No object with ID "%s" in this file. |
+| `ai.010` | 封閉曲線的物件編號，可給多個。 | Object IDs of closed curves; more than one is allowed. |
+| `ai.011` | 將把編號、類型、空間與高程寫入 %s 個物件。要繼續嗎？ | This writes IDs, types, spaces, and elevations to %s objects. Continue? |
+| `ai.012` | 這些物件跨在多個空間。請各指定一個空間，再執行一次寫入。 | These objects touch more than one space. Assign one space to each, then run write again. |
+| `ai.013` | 將發布專案「%s」，來源檔 %s。2D 圖面會改用這份資料。要繼續嗎？ | This publishes project "%s" from %s, and 2D drawings will use this data. Continue? |
+| `ai.014` | Layout 頁名。 | Layout page name. |
+| `ai.015` | 這些圖塊還沒登錄為圖框。請列出真正的圖框；都不是就給空清單。 | These Blocks are not registered as title blocks. List the actual title blocks, or give an empty list if none are. |
+| `ai.016` | 將依下表改寫圖號、圖名與頁名。要繼續嗎？ | This rewrites drawing numbers, drawing names, and page names as listed below. Continue? |
+| `ai.017` | 要綁定的 Tag 物件編號。 | Object ID of the Tag to bind. |
+| `ai.018` | 來源物件的編號。可請使用者在 Rhino 選取來源，再讀取選取的物件。 | Object ID of the source. You can ask the user to select it in Rhino, then read the selection. |
+| `ai.019` | 要標註的位置，2D 模型座標 [x, y]。也可用 page_point 給 Layout 紙面座標。 | Point to tag, as 2D model coordinates [x, y]. You can also give Layout paper coordinates with page_point. |
+| `ai.020` | 要指向的 Detail。 | Detail to point to. |
+| `ai.021` | 要列入圖目錄的 Layout 頁，依序排列。 | Layout pages to include in the drawing index, in order. |
+| `ai.022` | 圖目錄要執行的動作。 | Drawing index action to run. |
+| `ai.023` | 將依下列內容產生圖目錄文字。要繼續嗎？ | This creates the drawing index text listed below. Continue? |
+| `ai.024` | 是否監看 3D 檔，存檔後自動更新參照？ | Watch the 3D files and refresh references after each save? |
+| `ai.025` | 已經在監看。 | Already watching. |
+| `ai.026` | 目前沒有在監看。 | Not watching. |
+| `ai.027` | 剖面圖塊的編號；若剖面已炸開，給全部線與填充，加上對應的 Text Dot。 | Object ID of the section block. If the section is exploded, give all its curves and hatches plus the matching Text Dot. |
+| `ai.028` | 定位點的物件編號，須是獨立的 Point。 | Object IDs of the anchors. They must be standalone Points. |
+| `ai.030` | 要執行哪一步？ | Which step should run? |
+| `ai.029` | 要查看的物件編號，可給多個。 | Object IDs to inspect; more than one is allowed. |
 
 ## 尚未實作
 

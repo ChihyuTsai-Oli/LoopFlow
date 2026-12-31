@@ -378,17 +378,21 @@ def _catalog_groups(session: RhinoSession) -> Dict[str, List[str]]:
     return groups
 
 
-def _choose_catalog(session: RhinoSession, choose: Callable) -> Optional[str]:
-    groups = _catalog_groups(session)
-    if not groups:
-        return _new_id()
-    if len(groups) == 1:
-        return next(iter(groups))
+def catalog_choices(session: RhinoSession) -> Dict[str, str]:
+    """既有目錄的顯示名稱對編號。"""
     options = {}
-    for index, (cid, points) in enumerate(groups.items(), 1):
+    for index, (cid, points) in enumerate(_catalog_groups(session).items(), 1):
         pages = sorted({session.layout_page_name_of(oid) or "?" for oid in points})
-        label = "%s. %s  [%s]" % (index, ", ".join(pages), cid)
-        options[label] = cid
+        options["%s. %s  [%s]" % (index, ", ".join(pages), cid)] = cid
+    return options
+
+
+def _choose_catalog(session: RhinoSession, choose: Callable) -> Optional[str]:
+    options = catalog_choices(session)
+    if not options:
+        return _new_id()
+    if len(options) == 1:
+        return next(iter(options.values()))
     return options.get(choose(t("catalog.057"), tuple(options), t("catalog.025")))
 
 

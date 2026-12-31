@@ -36,6 +36,13 @@ def parse_locale_choice(text: Optional[str]) -> Optional[str]:
     return None
 
 
+def locale_options() -> tuple:
+    return (
+        {"value": LOCALE_ZH_TW, "label": LABEL_ZH},
+        {"value": LOCALE_EN, "label": LABEL_EN},
+    )
+
+
 def saved_message(locale: str) -> str:
     if locale == LOCALE_EN:
         return t("locale.saved.en")

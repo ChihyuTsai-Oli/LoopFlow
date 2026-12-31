@@ -14,6 +14,7 @@ CLIPPING_PLANE_ID_KEY = "lf_clipping_plane_id"
 VIEW_NAME_KEY = "lf_view_name"
 VIEW_TRANSFORM_KEY = "lf_view_transform"
 DETAIL_ID_KEY = "lf_detail_id"
+FRAME_OFFSET_KEY = "lf_frame_offset"
 
 LEGACY_ROLE_KEY = "Role"
 LEGACY_TARGET_CP_KEY = "Target_CP"

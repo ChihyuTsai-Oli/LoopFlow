@@ -24,6 +24,7 @@ class MemorySession:
         self._layers: Dict[str, dict] = {}
         self._curves: Dict[str, dict] = {}
         self._bboxes: Dict[str, tuple] = {}
+        self._outlines = {}
         self._blocks: Dict[str, tuple] = {}
         self._block_names: Dict[str, str] = {}
         self._block_members: Dict[str, list] = {}
@@ -561,6 +562,12 @@ class MemorySession:
     def set_bbox(self, object_id: str, min_xyz, max_xyz) -> None:
         self._bboxes[object_id] = (tuple(min_xyz), tuple(max_xyz))
 
+    def set_outline(self, object_id: str, points) -> None:
+        self._outlines[object_id] = points
+
+    def object_outline(self, object_id: str):
+        return self._outlines.get(object_id)
+
     def object_bbox(self, object_id: str):
         box = self._bboxes.get(object_id)
         if not box:
@@ -835,6 +842,23 @@ class MemorySession:
         self.zoomed_layout_objects.append(
             {"layout": str(page_name or ""), "object_id": str(object_id or "")}
         )
+
+    def has_object(self, object_id: str) -> bool:
+        return str(object_id) in self._objects
+
+    def capture_active_view(self):
+        return self._layout_active, self._current_layout_page
+
+    def restore_active_view(self, token) -> None:
+        self._layout_active, self._current_layout_page = token
+        self._modified = True  # Rhino 切回 Layout 也會標成已修改
+
+    def activate_model_view(self) -> bool:
+        self._layout_active = False
+        return True
+
+    def page_point_to_model(self, page_name: str, x: float, y: float):
+        return None
 
     def set_layout_active(self, value: bool) -> None:
         self._layout_active = bool(value)

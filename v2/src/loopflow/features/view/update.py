@@ -2,6 +2,7 @@
 """LF_Anchor_Update：3D 尺寸變更且 2D 剖面重出後，就地更新既有 Anchor Frame。"""
 from __future__ import annotations
 
+import math
 from typing import Optional
 
 from loopflow.features.drawing import keys as drawing_keys
@@ -9,6 +10,7 @@ from loopflow.features.view.keys import (
     CLIPPING_PLANE_ID_KEY,
     DEFAULT_OFFSET,
     DETAIL_ID_KEY,
+    FRAME_OFFSET_KEY,
     SCHEMA_ID_KEY,
     VIEW_ID_KEY,
     VIEW_NAME_KEY,
@@ -22,6 +24,7 @@ from loopflow.features.view.register import (
     _write_view_usertext,
     section_block_name,
     unique_named_records,
+    write_frame_offset,
 )
 from loopflow.features.view.transform import (
     bbox_center_2d,
@@ -43,8 +46,17 @@ COMMAND_ID = "LF_Anchor_Update"
 STAGE = "update_anchor_frames"
 
 
-def recover_offset(frame_box, geom_box) -> float:
-    """從舊框四邊留白取出現最多次、且不小於 0 的距離。對不齊時用預設 50。"""
+def stored_offset(session: RhinoSession, frame_id: str) -> Optional[float]:
+    """登記時記下的外擴。舊框沒有紀錄，或內容不是有效距離時回傳 None。"""
+    try:
+        value = float(_text(session.get_object_user_text(frame_id, FRAME_OFFSET_KEY)) or "")
+    except ValueError:
+        return None
+    return value if math.isfinite(value) and value >= 0.0 else None
+
+
+def recover_offset(frame_box, geom_box) -> Optional[float]:
+    """舊框沒有紀錄時，從四邊留白取出現最多次、且不小於 0 的距離。對不齊時回傳 None。"""
     gaps = (
         float(geom_box[0]) - float(frame_box[0]),
         float(frame_box[3]) - float(geom_box[3]),
@@ -58,11 +70,11 @@ def recover_offset(frame_box, geom_box) -> float:
         key = round(max(gap, 0.0), 6)
         counts[key] = counts.get(key, 0) + 1
     if not counts:
-        return float(DEFAULT_OFFSET)
+        return None
     best = max(counts.values())
     winners = [key for key, count in counts.items() if count == best]
     if best < 2 or len(winners) != 1:
-        return float(DEFAULT_OFFSET)
+        return None
     return float(winners[0])
 
 
@@ -80,7 +92,8 @@ def section_root(path: Optional[str]) -> Optional[str]:
     return text
 
 
-def _frame_ids(session: RhinoSession) -> tuple:
+def registered_frames(session: RhinoSession) -> tuple:
+    """已登記的 Anchor Frame。"""
     found = []
     for object_id in session.iter_object_ids(include_hidden=True, include_locked=True):
         if _text(session.get_object_user_text(object_id, SCHEMA_ID_KEY)) != VIEW_SCHEMA_ID:
@@ -166,7 +179,7 @@ def _frame_label(session: RhinoSession, frame_id: str) -> str:
 
 
 def update_frame(session: RhinoSession, frame_id: str):
-    """更新一張框。回傳 (updated, reason)。reason 為 None 代表已寫入。"""
+    """更新一張框。回傳 (updated, reason)。已寫入時 reason 為 None，外擴改用預設值時為 "default_offset"。"""
     view_name = _text(session.get_object_user_text(frame_id, VIEW_NAME_KEY))
     view_id = _text(session.get_object_user_text(frame_id, VIEW_ID_KEY))
     cp_id = _text(session.get_object_user_text(frame_id, CLIPPING_PLANE_ID_KEY))
@@ -201,7 +214,12 @@ def update_frame(session: RhinoSession, frame_id: str):
     )
     if not transform_ok(payload):
         return False, "invalid_transform"
-    offset = recover_offset(frame_box, geom_box)
+    offset = stored_offset(session, frame_id)
+    if offset is None:
+        offset = recover_offset(frame_box, geom_box)
+    defaulted = offset is None
+    if defaulted:
+        offset = float(DEFAULT_OFFSET)
     replaced = session.replace_closed_polyline(frame_id, _offset_rectangle(geom_box, offset))
     if not replaced:
         return False, "invalid_transform"
@@ -214,7 +232,8 @@ def update_frame(session: RhinoSession, frame_id: str):
         hint=view_name,
         detail_id=_text(session.get_object_user_text(frame_id, DETAIL_ID_KEY)),
     )
-    return True, None
+    write_frame_offset(session, frame_id, offset)
+    return True, "default_offset" if defaulted else None
 
 
 def update_anchor_frames(session: RhinoSession) -> results.Result:
@@ -226,7 +245,7 @@ def update_anchor_frames(session: RhinoSession) -> results.Result:
             ("layout_active",),
             command_id=COMMAND_ID,
         )
-    frames = _frame_ids(session)
+    frames = registered_frames(session)
     if not frames:
         return results.blocked(
             STAGE,
@@ -236,10 +255,15 @@ def update_anchor_frames(session: RhinoSession) -> results.Result:
         )
     updated = []
     skipped = []
+    defaulted = []
     for frame_id in frames:
         changed, reason = update_frame(session, frame_id)
         if changed:
             updated.append(frame_id)
+            if reason == "default_offset":
+                defaulted.append(
+                    t("anchor_update.011") % (_frame_label(session, frame_id), "%g" % DEFAULT_OFFSET)
+                )
             continue
         skipped.append(_skip_message(_frame_label(session, frame_id), reason or "invalid_transform"))
     if not updated:
@@ -251,11 +275,11 @@ def update_anchor_frames(session: RhinoSession) -> results.Result:
             details={"updated": [], "skipped": skipped},
         )
     message = t("anchor_update.001") % len(updated)
-    if skipped:
+    if skipped or defaulted:
         return results.ok_with_warnings(
             STAGE,
             message,
-            tuple(skipped),
+            tuple(skipped + defaulted),
             command_id=COMMAND_ID,
             details={"updated": updated, "skipped": skipped},
         )

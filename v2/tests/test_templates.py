@@ -70,7 +70,7 @@ class OfficialTemplateSeedTests(unittest.TestCase):
         (dest / "Tag_Blocks.3dm").write_bytes(b"user-edited")
         result = seed.seed_official_templates(open_folder=False)
         self.assertIn("Tag_Blocks.3dm", result.skipped)
-        self.assertEqual(len(result.copied), 2)
+        self.assertEqual(len(result.copied), len(seed.TEMPLATE_FILES) - 1)
         self.assertEqual((dest / "Tag_Blocks.3dm").read_bytes(), b"user-edited")
         self.assertEqual(self._stamp_text(), PACKAGE_VERSION)
 
@@ -105,7 +105,7 @@ class OfficialTemplateSeedTests(unittest.TestCase):
         Path(os.environ[seed.SOURCE_ENV], "Tag_Blocks.3dm").unlink()
         result = seed.seed_official_templates(open_folder=False)
         self.assertEqual(result.missing, ("Tag_Blocks.3dm",))
-        self.assertEqual(len(result.copied), 2)
+        self.assertEqual(len(result.copied), len(seed.TEMPLATE_FILES) - 1)
         dest = Path(self._dest.name)
         self.assertFalse((dest / seed.STAMP_FILENAME).is_file())
 

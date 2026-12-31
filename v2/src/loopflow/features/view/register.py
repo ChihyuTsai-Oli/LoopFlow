@@ -12,6 +12,7 @@ from loopflow.features.view.keys import (
     CLIPPING_PLANE_ID_KEY,
     DEFAULT_OFFSET,
     DETAIL_ID_KEY,
+    FRAME_OFFSET_KEY,
     INVERT_Y,
     LEGACY_ROLE_KEY,
     LEGACY_ROLE_VALUE,
@@ -168,6 +169,11 @@ def _offset_rectangle(box, offset: float):
         (max_x + offset, max_y + offset, min_z),
         (min_x - offset, max_y + offset, min_z),
     )
+
+
+def write_frame_offset(session: RhinoSession, frame_id: str, offset: float) -> None:
+    """記住畫框時的外擴，Anchor Update 直接沿用。"""
+    session.set_object_user_text(frame_id, FRAME_OFFSET_KEY, "%.10g" % float(offset))
 
 
 def _write_view_usertext(
@@ -327,6 +333,9 @@ def register_view(
             hint=hint,
             detail_id=_text(detail_id),
         )
+        # 只選框、沒有重畫時，框仍是原來的外擴，不改紀錄。
+        if created or (linked and geom):
+            write_frame_offset(session, frame_id, offset)
     except Exception:
         if created:
             session.delete_object(frame_id)

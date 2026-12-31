@@ -13,6 +13,8 @@ from loopflow.features.model_data.space import (
     SPACE_ID_KEY,
     UUID_V4_RE,
     collect_level_frames,
+    convex_hull,
+    hull_center,
     point_in_polygon,
 )
 from loopflow.foundation import results
@@ -97,6 +99,42 @@ def hit_space(point, spaces: Sequence[dict]) -> Tuple[Optional[dict], Optional[s
     if len(matches) > 1:
         return None, "ambiguous_space"
     return matches[0], None
+
+
+# 輪廓往中心縮的比例。貼著牆線的點才不會因計算誤差算到隔壁。
+OUTLINE_INSET = 0.001
+
+
+def outline_space_hits(outline, spaces: Sequence[dict]) -> Tuple[dict, ...]:
+    """實際輪廓的中心與各角命中的不重複空間。"""
+    hull = convex_hull(outline or ())
+    if not hull:
+        return ()
+    cx, cy = hull_center(hull)
+    samples = [(cx, cy)] + [
+        (x + (cx - x) * OUTLINE_INSET, y + (cy - y) * OUTLINE_INSET) for x, y in hull
+    ]
+    return tuple(
+        space
+        for space in spaces
+        if any(point_in_polygon(space["polygon"], x, y) for x, y in samples)
+    )
+
+
+def resolve_object_spaces(
+    session: RhinoSession, object_id: str, bbox, spaces: Sequence[dict]
+) -> Tuple[Tuple[dict, ...], Optional[str]]:
+    """先用外接矩形；判斷不出來或中心不在該空間時，改看實際輪廓。輪廓也沒有答案就維持原結果。"""
+    hits, reason = object_space_hits(bbox, spaces)
+    if not hits:
+        return hits, reason
+    center = ((float(bbox[0]) + float(bbox[3])) / 2.0, (float(bbox[1]) + float(bbox[4])) / 2.0)
+    if reason is None and point_in_polygon(hits[0]["polygon"], *center):
+        return hits, reason
+    actual = outline_space_hits(session.object_outline(object_id), spaces)
+    if not actual:
+        return hits, reason
+    return actual, "ambiguous_space" if len(actual) > 1 else None
 
 
 def object_space_hits(bbox, spaces: Sequence[dict]) -> Tuple[Tuple[dict, ...], Optional[str]]:
@@ -263,7 +301,7 @@ def scan_placement(
             elif bbox is None:
                 ext_reason = EXT_NO_BBOX
             else:
-                hits, reason = object_space_hits(bbox, spaces)
+                hits, reason = resolve_object_spaces(current, object_id, bbox, spaces)
                 hit, reason, candidates = _resolve_hit(current, object_id, hits, reason)
                 if hit is None:
                     ext_reason = reason

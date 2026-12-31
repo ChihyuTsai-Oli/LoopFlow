@@ -1,0 +1,151 @@
+# LoopFlow: guide for AI assistants
+
+This guide is for an AI that operates Rhino through MCP. You need only this file and an installed copy of LoopFlow, not the source code.
+
+LoopFlow writes data onto 3D model objects, checks it, and publishes it as a record (the Registry). Tags in the 2D drawings read that record. Data flows from 3D to 2D only.
+
+## 1. Ask the user first
+
+1. Is the open file the original or a copy? **Use a copy the first time.** Copy the whole project folder: the `.3dm` files, the Excel Dictionary, and `_LoopFlow_Config`.
+2. Which `.3dm` is the 3D main model, and which is the 2D drawing file? If several Rhino windows are open, confirm which file is in which.
+3. How far should this session go? Should the file be saved at the end?
+
+Do not assume. Without consent, do not save, publish, or overwrite files.
+
+## 2. Connect to LoopFlow
+
+Run this in Rhino's Python 3:
+
+```python
+import json, os, sys
+import Rhino, System
+doc = globals().get("__rhino_doc__") or Rhino.RhinoDoc.ActiveDoc
+rhp = Rhino.PlugIns.PlugIn.PathFromId(System.Guid("e6822bb2-91ef-4bee-9564-45de3508ccfb"))
+lib = os.path.join(os.path.dirname(rhp), "lib")
+if lib not in sys.path:
+    sys.path.insert(0, lib)
+from loopflow import ai
+
+def show(value):
+    print(json.dumps(value, ensure_ascii=False, indent=1))
+
+show(ai.status(doc))
+```
+
+Start every script with this block. After that you need three functions:
+
+- `ai.status(doc)`: read-only. Project name, Dictionary, published revision, and counts.
+- `ai.status(doc, "tags")`: read-only details. Use `objects`, `spaces`, `sections`, `pages`, `tags`, or `catalogs`. Get all IDs from here.
+  - `pages` lists which section each Detail shows (`section`) and its paper extents (`box`: left, bottom, right, top)
+  - `tags` lists each Tag's page, paper extents, and whether it is bound or locked
+- `ai.run("CommandName", doc, answer_name=value, ...)`: run a command.
+
+**Do not run `LF...` commands through the Rhino command line** (such as `RunScript` or `run_command`). Those are for people. They open windows and wait for clicks, and MCP will hang.
+
+## 3. Read the result
+
+| `status` | Meaning | What to do |
+|---|---|---|
+| `ok` | Done | Tell the user what `message` says |
+| `ok_with_warnings` | Done, with something to look at | Pass on `message` and `notices` |
+| `needs_input` | An answer is missing. **Nothing was written** | Read `questions`; see below |
+| `blocked` | A condition is not met. Nothing was written | `message` gives the cause and the next step. Follow it; do not work around it |
+| `cancelled` | Cancelled. Nothing was written | Nothing |
+| `failed` | An error occurred and changes were rolled back | Stop, and give the user `message` and `details` |
+
+Each question in `needs_input` has `answer` (the answer name), `message` (the question), and sometimes `options` (pass the `value`).
+
+- If it is a **choice or a confirmation**, relay the question and options to the user as they are. Then run again with the new answer plus the earlier ones.
+- If it asks for **object IDs** and the user has already said which object, you may find it yourself in `options` or `ai.status`.
+- Set `confirm`, `accept_changes`, `release_lock`, or `new_identity` to `True` only after the user has seen that question and agreed. Never fill them in ahead of time.
+- If `answer` starts with `unsupported:`, ask the user to run that command in Rhino.
+
+A result with `ok` can also carry `questions`: the rest is done, and those items still need an answer.
+
+## 4. What you may do on your own
+
+**Run directly** (file content does not change): `ai.status`, `LFNexus` with `check` or `verify`, `LFDataViewer`.
+
+**Explain what will change and get consent first**: everything else. Publishing, replacing linework, renumbering sheets, and clearing a drawing index also ask for `confirm`.
+
+**Leave to the user**: installing and updating LoopFlow, creating sections with Rhino (Clipping Drawing), creating Layouts and placing Tag Blocks, and deciding materials and space names.
+
+## 5. Workflow
+
+In the 3D main model:
+
+1. `ai.run("LFNexus", doc, step="check")`
+2. `step="sync"`: create layers from the Dictionary. The first time it asks for `prefix` (project name) and `dictionary`
+3. `step="level"`: storey frames. Give `kind` (`FFL` or `FL`), `objects` (closed curves), and `datum` (elevation value)
+4. `step="space"`: space frames. Give `objects` and `name`. Each frame must lie completely inside one storey frame
+5. `step="write"`: write object data. It may also ask for `spaces`, `new_identity`, or `registry`
+6. `step="verify"`: validate
+7. `ai.run("LFPublishExchange", doc)`: publish. Publish only from the 3D main model, never from the 2D file
+
+In the 2D drawing file:
+
+8. The user creates sections with Rhino
+9. `LFAnchorFrame`: link each section to the 3D model. After 3D dimensions change and the sections are regenerated, run `LFAnchorUpdate` instead
+10. `LFTaggerLayoutID`: number the sheets. It returns a table of the changes first
+11. Bind Tags: `LFTaggerLaser` (by drawing position), `LFTaggerGrab` (by source object), `LFTaggerIndex` (section and elevation index)
+12. `LFInfuserPart` or `LFInfuserAll`: fill Tags with the published data
+13. `LFTagO`: find outdated or disconnected Tags. It marks the drawing: outdated Tags show `!` in orange, disconnected Tags show `?` in red
+14. Use `LFCatalog` for a drawing index when needed
+
+After the model changes, repeat from step 5, then run steps 12 and 13 again.
+
+## 6. Commands and answers
+
+Unknown answer names are rejected. `ai.commands()` prints the full list.
+
+| Command | Answers |
+|---|---|
+| `LFNexus` | `step`: `check`, `sync`, `level`, `space`, `write`, `verify`. See section 5 for the rest. `spaces` is `{object ID: space name}`; `registry` is `reuse` (continue the old project record) or `new` |
+| `LFPublishExchange` | `confirm`; asks `accept_changes` or `release_lock` when something needs a decision |
+| `LFExportTypeLayers` | None. Exports the current layers to Excel |
+| `LFOpenDictionary`, `LFOpenDictExport` | None. Opens Excel on the user's computer |
+| `LFDataViewer` | `objects` |
+| `LFAnchorFrame` | `objects`: the Block ID of one section. `offset`: frame margin, 50 by default. `ceiling`: asked for ceiling plans only; `reflected` for Rhino's reflected ceiling, `manual` if it was mirrored by hand |
+| `LFAnchorUpdate` | None |
+| `LFExtractCP` | `sections`, `mode` (`add`, `replace`, `skip`); replacing also asks for `drawing` and `confirm` |
+| `LFDuplicateLayout` | `pages`, `count` (1 by default) |
+| `LFTaggerLayoutID` | `confirm`; asks `title_frames` when there are unregistered Blocks |
+| `LFTaggerLaser` | `tag`, plus `point` (2D model coordinates `[x, y]`) or `page_point` (Layout paper coordinates). Asks `source` or `frame` when several overlap |
+| `LFTaggerGrab` | `tag`, `source` |
+| `LFTaggerIndex` | `tag`, `detail` |
+| `LFInfuserPart` | `page`; uses the current Layout page if omitted |
+| `LFInfuserAll`, `LFTagO` | None |
+| `LFCatalog` | `action`: `number_points`, `name_points` (with `points`), `build` (with `sheets`, `confirm`), `reset` (`confirm`), `export` (`path` is optional). Give `catalog` when there are several |
+| `LFSyncWorksession` | `watch`: `True` to start watching, `False` to stop |
+| `LFLanguage` | `language`: `zh-TW` or `en`. Renames the object fields in the current file |
+| `LFDocument` | None. Opens the documentation page and the templates folder |
+
+If no interface language has been chosen on this computer, every call asks for `language` first. Ask the user, then add `language="en"` or `"zh-TW"` to the same call.
+
+## 7. Data on objects
+
+Data is stored as Attribute User Text. Field names differ between the Chinese and English interfaces, but the meaning is the same.
+
+**The user may edit** fields whose names end in `*`, such as `_02_Construction*` and `_08_Remarks*` (in Chinese, `_02_建構狀態*` and `_08_備註*`). Change the object's User Text in Rhino, then write, validate, and publish again.
+
+**Never edit directly**:
+
+- `_07_UUID`, `_03_Type ID`, `_09_Space ID`, and every field starting with `lf_`
+- Any file in the `_LoopFlow_Config` folder, including `Project_Registry.json`
+- Tag display fields filled by LoopFlow. Change the 3D source, then publish and fill the Tags again
+
+Damaging these disconnects Tags from their sources. To change a material type, edit the Dictionary or move the object to the correct layer, then repeat steps 5, 6, and 7.
+
+Do not move the model into a new file by copy and paste or import and then publish from it; object IDs would change. To switch the main model, have the user use Save As.
+
+## 8. When using MCP
+
+- If two Rhino windows are open, name the one you mean in every call, and check `document` in `ai.status` first.
+- Do not create a new file, clear the document, or import in place of opening while the user's file is loaded.
+- Let the user open the `.rws` and any second file.
+- LoopFlow does not save the file for you. Publishing and Dictionary sync write to the project folder at once, and Rhino's Undo cannot reverse that.
+- Work one step at a time, and report each result before the next step.
+
+## 9. When you finish
+
+Tell the user which steps ran, the published revision, which Tags are still outdated or unbound, whether the file was saved, and what is left for them to do.

@@ -258,6 +258,8 @@ def open_console(
     ask_space=None,
     confirm_conflicts=None,
     ask_dictionary=None,
+    dictionary_filename=None,
+    choose_registry_action=None,
 ) -> results.Result:
     """開案檢查並列出 Console 步驟。step 指定時才執行該步。"""
     from loopflow.features.dictionary.sync import sync_type_layers
@@ -298,6 +300,7 @@ def open_console(
                 layer_prefix=layer_prefix,
                 ask_prefix=ask_prefix,
                 ask_dictionary=ask_dictionary,
+                dictionary_filename=dictionary_filename,
                 show_message=show_message,
             )
         if step == "level_boundary":
@@ -400,7 +403,13 @@ def open_console(
                         return confirm_conflicts(rows)
                     return ask_yes_no(conflict_message(rows) + "\n" + t("nexus_metadata.079"))
 
-                identity = apply_identity(current, mappings=mappings, confirm_conflicts=confirm, **kwargs)
+                identity = apply_identity(
+                    current,
+                    mappings=mappings,
+                    confirm_conflicts=confirm,
+                    choose_registry_action=choose_registry_action,
+                    **kwargs
+                )
                 if not identity.ok:
                     return identity
                 placement = apply_placement(

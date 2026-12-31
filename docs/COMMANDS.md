@@ -41,7 +41,7 @@ Option 5 lists objects with uncertain IDs. Choose No to skip them and update the
 
 After splitting or rebuilding objects, their original IDs may no longer match: run option 5 and confirm new IDs when asked, rebind the Tags that pointed to those objects, then run option 6 and publish. Do not edit an object's `_07_UUID` by hand.
 
-Spaces with the same name have numbered entries. Select an entry to preview its boundary. If options 5 or 6 find objects outside registered spaces (EXT), the summary asks you to run options 3 and 4 first, and those objects stay selected.
+For slanted objects, the space is decided from the actual outline; you are asked only when an object really sits in two spaces. Spaces with the same name have numbered entries. Select an entry to preview its boundary. If options 5 or 6 find objects outside registered spaces (EXT), the summary asks you to run options 3 and 4 first, and those objects stay selected.
 
 ### `LFPublishExchange` — Publish exchange data
 
@@ -61,7 +61,7 @@ Link a 2D section to the 3D model so Laser Tags can find model sources from draw
 
 ### `LFAnchorUpdate` — Update a View
 
-When 3D dimensions change, rebuild the 2D section first, then run Anchor Update. If it cannot tell whether a frame belongs to the original or the extracted drawing, it lists the frame and leaves it unchanged. Run Anchor Frame on the intended drawing.
+When 3D dimensions change, rebuild the 2D section first, then run Anchor Update. The frame keeps the margin set at registration; if the margin of an older frame cannot be worked out, 50 is used and the frame is listed. If it cannot tell whether a frame belongs to the original or the extracted drawing, it lists the frame and leaves it unchanged. Run Anchor Frame on the intended drawing.
 
 ### `LFExtractCP` — Extract linework
 
@@ -137,6 +137,16 @@ Open LoopFlow's public documentation entry and official templates folder.
 ### `LFLanguage` — Switch interface language
 
 Switch the LoopFlow command interface between English and Traditional Chinese. LoopFlow field names on objects in the open file change to the same language; their values stay the same. Save the file afterward. For another file, open it and run this command again. Before switching to English, update every computer that shares the file to 2.5.0 or later; earlier versions cannot read English field names. You can also right-click the Document toolbar button.
+
+## Using an AI
+
+An AI does not press these buttons. It runs the same commands by following `Documents\LoopFlow\AI_GUIDE.md`. To connect one, see [Working with AI](../README.md#working-with-ai).
+
+| Category | Commands |
+|---|---|
+| The AI may run these directly; files do not change | `LFNexus` project check and validation, `LFDataViewer` |
+| The AI must explain and get your consent first | All other commands. `LFPublishExchange`, writing in `LFNexus`, `LFTaggerLayoutID`, replacing in `LFExtractCP`, and building or resetting in `LFCatalog` also list the details and ask again before running |
+| You do these yourself | Create sections with Rhino, create Layouts, place Tag Blocks, and edit the Excel Dictionary |
 
 ---
 

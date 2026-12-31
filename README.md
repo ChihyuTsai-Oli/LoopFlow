@@ -33,15 +33,15 @@ For complete command and workflow instructions, see the [LoopFlow Navigation](./
 
 ### Installation
 
-1. Open Rhino 8 or 9, run `PackageManager`, search for `LoopFlow`, and install 2.5.1.
+1. Open Rhino 8 or 9, run `PackageManager`, search for `LoopFlow`, and install 2.6.0.
 2. **Quit Rhino completely and reopen it.**
 
-You can also download `loopflow-2.5.1-rh8_0-win.yak` from [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) and install from file.
+You can also download `loopflow-2.6.0-rh8_0-win.yak` from [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) and install from file.
 
 After install:
 
 - The first LoopFlow command asks English / 正體中文 if this computer has not chosen a language yet.
-- Official `Tag_Blocks.3dm` and both Dictionary workbooks copy to `Documents\LoopFlow`. If that default folder is missing (for example you moved it), any formal command copies it again. After you install a new version, the next command replaces those official files so they match the package. Extra files in that folder are left alone. Copy what you need beside your saved `.3dm`.
+- Official `Tag_Blocks.3dm`, both Dictionary workbooks, and the AI guide copy to `Documents\LoopFlow`. If that default folder is missing (for example you moved it), any formal command copies it again. After you install a new version, the next command replaces those official files so they match the package. Extra files in that folder are left alone. Copy what you need beside your saved `.3dm`.
 - If the toolbar does not appear after restart: **Tools → Options → Plug-ins**, enable **LoopFlow**. If it still does not show, type `LFDocument` once.
 - If the toolbar is blank, in Toolbars change the file back to Default, then File > Open the package `LoopFlow.rui` and check LoopFlow.
 
@@ -57,9 +57,20 @@ Each step can pause, rerun, or continue later. You do not have to finish the cha
 
 ## Working with AI
 
-LoopFlow's main workflow has been tested in Rhino 9 with an AI operating it through MCP, from Dictionary sync, model validation, and publishing to section alignment, sheet numbers, and Tag updates. The data lives in Rhino objects and open file formats, so at any stage you can ask an AI to help read, check, or organize it, then take over yourself.
+Starting with 2.6.0, LoopFlow installs with a guide written for AI assistants. Through MCP, an AI can run every LoopFlow command in Rhino 9. When information is missing, it asks you first instead of opening a window. You can hand over at any stage and take back control at any time.
 
-Steps that need pop-up windows or picking are still mainly done by hand. An AI can modify and save files, so try it on a copy first.
+You still create sections with Rhino and place the Tag Blocks yourself. The AI must get your consent before publishing, replacing linework, or renumbering sheets.
+
+1. In Rhino 9, install McNeel's `Rhino-MCP-Platform` from `PackageManager`, then follow the [official instructions](https://mcneel.github.io/RhinoAI/) to connect your AI.
+2. Run any LoopFlow command once so the guide is copied to `Documents\LoopFlow`.
+3. Copy the whole project folder and open the copy in Rhino.
+4. Tell the AI:
+
+> Read `Documents\LoopFlow\AI_GUIDE.md` first, then follow it to work on the Rhino file I have open. Start by telling me the current project status. Do not change anything.
+
+You can then say "Validate the model data, and if it passes, ask me whether to publish" or "Update the Tags on this page and list the ones that are not bound."
+
+An AI can modify files, and publishing cannot be undone, so try it on a copy first. For the steps that ask you first, see [Commands](./docs/COMMANDS.md#using-an-ai).
 
 ## System requirements
 

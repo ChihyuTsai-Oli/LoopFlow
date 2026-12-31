@@ -7,6 +7,7 @@ import io
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -24,7 +25,7 @@ class ImportSmokeTests(unittest.TestCase):
         import loopflow
         from loopflow import bootstrap, command_catalog
 
-        self.assertEqual(loopflow.__version__, "2.5.1")
+        self.assertEqual(loopflow.__version__, "2.6.0")
         self.assertTrue(callable(bootstrap.run_command))
         self.assertGreaterEqual(len(command_catalog.CORE_COMMANDS), 1)
 
@@ -162,15 +163,17 @@ class ImportSmokeTests(unittest.TestCase):
         env = dict(os.environ)
         env["PYTHONIOENCODING"] = "utf-8"
         env["LOOPFLOW_PREFS_PATH"] = str(WIP / "tests" / "_absent_preferences.json")
-        completed = subprocess.run(
-            [sys.executable, str(ENTRY)],
-            cwd=str(WIP.parent),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            env=env,
-        )
+        with tempfile.TemporaryDirectory(prefix="loopflow-smoke-") as raw:
+            env["LOOPFLOW_TEMPLATES_DEST"] = raw  # 不寫進使用者的「文件\\LoopFlow」
+            completed = subprocess.run(
+                [sys.executable, str(ENTRY)],
+                cwd=str(WIP.parent),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=env,
+            )
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertNotIn("套用完成", completed.stdout)
         self.assertTrue(

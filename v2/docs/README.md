@@ -30,6 +30,7 @@ LoopFlow 2 的實作文件。公開使用說明在 repo 根目錄 `README*.md` �
 |---|---|---|
 | `Tag_Blocks_3dm/Tag_Blocks.3dm` | 官方 Tag 圖塊庫 | 程式與建置會讀，不可搬 |
 | `字典/LoopFlow_Dictionary_tw.xlsx`、`_en.xlsx` | 官方字典範本 | 程式、測試與建置會讀，不可搬 |
+| `AI操作說明/AI_GUIDE_TW.md`、`AI_GUIDE.md` | 給 AI 看的操作說明，隨安裝檔提供 | 使用者可見。建置、程式與測試會讀，不可搬；指令或答案有改時兩份一起改 |
 | `toolbar/LoopFlow.rui` | 正式工具列來源 | 測試與建置會讀，不可搬。圖示出處在 `toolbar/icon_ref.txt` |
 | `指令名稱.txt` | 正式指令名稱清單 | 測試會讀，不可搬 |
 | `介面語系/介面語系_final.md` | 中英畫面句子定稿 | 改完執行 `build_i18n_catalog.py` |

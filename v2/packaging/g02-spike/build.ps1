@@ -10,7 +10,7 @@ $RhinoCode = "C:\Program Files\Rhino 8\System\RhinoCode.exe"
 $Rhproj = Join-Path $Spike "LoopFlow.rhproj"
 $CommandsDir = Join-Path $Spike "commands"
 $ProductRui = Join-Path $RepoWip "docs\toolbar\LoopFlow.rui"
-$Version = "2.5.1"
+$Version = "2.6.0"
 
 if (-not (Test-Path $Rhproj)) { throw "找不到 LoopFlow.rhproj" }
 if (-not (Test-Path (Join-Path $CommandsDir "LFLanguage.py"))) { throw "找不到 commands\LFLanguage.py" }
@@ -56,6 +56,11 @@ if (-not $DictEn) { throw "missing LoopFlow_Dictionary_en.xlsx" }
 Copy-Item -LiteralPath $TagBlocks (Join-Path $TemplatesDir "Tag_Blocks.3dm")
 Copy-Item -LiteralPath $DictTw.FullName (Join-Path $TemplatesDir "LoopFlow_Dictionary_tw.xlsx")
 Copy-Item -LiteralPath $DictEn.FullName (Join-Path $TemplatesDir "LoopFlow_Dictionary_en.xlsx")
+foreach ($Guide in @("AI_GUIDE.md", "AI_GUIDE_TW.md")) {
+    $GuidePath = Get-ChildItem -LiteralPath $Docs -Recurse -Filter $Guide | Select-Object -First 1
+    if (-not $GuidePath) { throw "missing $Guide" }
+    Copy-Item -LiteralPath $GuidePath.FullName (Join-Path $TemplatesDir $Guide)
+}
 $TagTemplates = Join-Path $RepoWip "fixtures\schema\tag_templates.json"
 if (-not (Test-Path -LiteralPath $TagTemplates)) { throw "missing tag_templates.json" }
 Copy-Item -LiteralPath $TagTemplates (Join-Path $TemplatesDir "tag_templates.json")
@@ -95,6 +100,8 @@ try {
             "templates/Tag_Blocks.3dm",
             "templates/LoopFlow_Dictionary_tw.xlsx",
             "templates/LoopFlow_Dictionary_en.xlsx",
+            "templates/AI_GUIDE.md",
+            "templates/AI_GUIDE_TW.md",
             "templates/tag_templates.json"
         )
         $Names = @($Zip.Entries | ForEach-Object { $_.FullName -replace '\\','/' })

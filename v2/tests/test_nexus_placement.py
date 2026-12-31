@@ -238,6 +238,78 @@ class PlacementTests(unittest.TestCase):
         self.assertTrue(applied.ok, applied.message)
         self.assertEqual(session.get_object_user_text("wall", SPACE_DISPLAY_KEY), "衛浴")
 
+    def _slanted(self, *polygons, outline, saved=None):
+        """斜放物件：外接矩形取輪廓的極值，輪廓另外給。"""
+        session = _session()
+        for index, (polygon, space_id, name) in enumerate(polygons):
+            _add_space(session, "s%s" % index, polygon, space_id, name)
+        xs, ys = [p[0] for p in outline], [p[1] for p in outline]
+        _add_model(session, "item", bbox=((min(xs), min(ys), 0), (max(xs), max(ys), 3)))
+        session.set_outline("item", outline)
+        if saved:
+            session.set_object_user_text("item", SPACE_ID_KEY, saved)
+        return session
+
+    ROOM_A = ([[0, 0], [10, 0], [10, 10], [0, 10]], SPACE_A, "客廳")
+    ROOM_B = ([[10, 0], [20, 0], [20, 10], [10, 10]], SPACE_B, "餐廳")
+
+    def test_slanted_object_is_judged_by_its_outline(self):
+        """平行四邊形：外接矩形的角落在隔壁，物件本身完全在客廳。"""
+        room = ([[0, 0], [10, 0], [14, 10], [4, 10]], SPACE_A, "客廳")
+        beside = ([[10, 0], [20, 0], [24, 10], [14, 10]], SPACE_B, "餐廳")
+        outline = ((8, 1), (9, 1), (12.5, 9), (11.5, 9))
+        for saved in (None, SPACE_A, SPACE_B):
+            with self.subTest(saved=saved):
+                session = self._slanted(room, beside, outline=outline, saved=saved)
+                asked = []
+                applied = apply_placement(
+                    session, catalog=_catalog(_row()), ask_space=lambda *a: asked.append(a)
+                )
+                self.assertTrue(applied.ok, applied.message)
+                self.assertEqual(asked, [])
+                self.assertEqual(session.get_object_user_text("item", SPACE_ID_KEY), SPACE_A)
+
+    def test_outline_really_in_two_rooms_still_asks(self):
+        session = self._slanted(self.ROOM_A, self.ROOM_B, outline=((8, 5), (10, 3), (13, 6), (11, 8)))
+        item = scan_placement(session, catalog=_catalog(_row())).details["items"][0]
+        self.assertIn("ambiguous_space", item["issues"])
+        self.assertEqual({row["space_id"] for row in item["candidate_spaces"]}, {SPACE_A, SPACE_B})
+
+    def test_saved_choice_is_kept_when_outline_touches_both(self):
+        session = self._slanted(
+            self.ROOM_A, self.ROOM_B, outline=((8, 5), (10, 3), (13, 6), (11, 8)), saved=SPACE_B
+        )
+        item = scan_placement(session, catalog=_catalog(_row())).details["items"][0]
+        self.assertEqual((item["space_id"], item["issues"]), (SPACE_B, ()))
+
+    def test_same_room_at_every_angle(self):
+        """貼著共用牆線的矩形，轉到任何角度都判到同一個房間。"""
+        import math
+
+        flush = ((4, 2), (10, 2), (10, 6), (4, 6))
+        for degree in range(360):
+            angle = math.radians(degree)
+            cos, sin = math.cos(angle), math.sin(angle)
+
+            def turn(points):
+                return [[x * cos - y * sin + 731.3, x * sin + y * cos - 412.7] for x, y in points]
+
+            rooms = [(turn(poly), sid, name) for poly, sid, name in (self.ROOM_A, self.ROOM_B)]
+            session = self._slanted(*rooms, outline=turn(flush))
+            item = scan_placement(session, catalog=_catalog(_row())).details["items"][0]
+            self.assertEqual((degree, item["space_id"], item["issues"]), (degree, SPACE_A, ()))
+
+    def test_unusable_outline_keeps_bounding_box_result(self):
+        for outline in (None, (), ((-5, -5), (-4, -4))):
+            with self.subTest(outline=outline):
+                session = _session()
+                for name, room in (("s1", self.ROOM_A), ("s2", self.ROOM_B)):
+                    _add_space(session, name, *room)
+                _add_model(session, "item", bbox=((8, 3, 0), (13, 8, 3)))
+                session.set_outline("item", outline)
+                item = scan_placement(session, catalog=_catalog(_row())).details["items"][0]
+                self.assertIn("ambiguous_space", item["issues"])
+
     def test_level_datum_overrides_world_z(self):
         session = _session()
         _add_level(session, "lv", [[-1, -1], [20, -1], [20, 20], [-1, 20]], LEVEL_1, "50")

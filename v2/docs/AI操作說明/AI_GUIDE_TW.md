@@ -1,0 +1,151 @@
+# LoopFlow：給 AI 的操作說明
+
+這份說明給透過 MCP 操作 Rhino 的 AI 閱讀。你只需要這份檔案與已安裝的 LoopFlow，不需要原始碼。
+
+LoopFlow 把 3D 模型的資料寫在物件上，檢核後發布成一份紀錄（Registry），2D 圖面的 Tag 再讀這份紀錄。資料只由 3D 流向 2D。
+
+## 1. 開始前先問使用者
+
+1. 現在開著的是正本還是副本？**第一次請用副本。** 整個專案資料夾要一起複製：`.3dm`、Excel 字典、`_LoopFlow_Config`。
+2. 哪一份 `.3dm` 是 3D 主模型，哪一份是 2D 出圖檔？開著多個 Rhino 時，確認各在哪一個。
+3. 這次要做到哪一步？做完要不要存檔？
+
+不要自行假設。沒有得到同意，不存檔、不發布、不覆蓋檔案。
+
+## 2. 連到 LoopFlow
+
+在 Rhino 的 Python 3 執行：
+
+```python
+import json, os, sys
+import Rhino, System
+doc = globals().get("__rhino_doc__") or Rhino.RhinoDoc.ActiveDoc
+rhp = Rhino.PlugIns.PlugIn.PathFromId(System.Guid("e6822bb2-91ef-4bee-9564-45de3508ccfb"))
+lib = os.path.join(os.path.dirname(rhp), "lib")
+if lib not in sys.path:
+    sys.path.insert(0, lib)
+from loopflow import ai
+
+def show(value):
+    print(json.dumps(value, ensure_ascii=False, indent=1))
+
+show(ai.status(doc))
+```
+
+每次執行都帶上前面這段。之後只用三個函式：
+
+- `ai.status(doc)`：唯讀。專案名稱、字典、已發布版次與各項數量。
+- `ai.status(doc, "tags")`：唯讀明細。可用 `objects`、`spaces`、`sections`、`pages`、`tags`、`catalogs`。編號都從這裡取得。
+  - `pages` 列出每個 Detail 顯示哪張剖面（`section`）與紙面範圍（`box`：左、下、右、上）
+  - `tags` 列出每個 Tag 的頁面、紙面範圍、是否已綁定與鎖定
+- `ai.run("指令名稱", doc, 答案名稱=值, ...)`：執行指令。
+
+**不要用 Rhino 命令列執行 `LF...` 指令**（例如 `RunScript`、`run_command`）。那是給人用的，會開視窗等人點選，MCP 會停住。
+
+## 3. 讀懂回傳
+
+| `status` | 意思 | 你要做的事 |
+|---|---|---|
+| `ok` | 完成 | 向使用者說明 `message` |
+| `ok_with_warnings` | 完成，但有事要看 | 把 `message`、`notices` 告訴使用者 |
+| `needs_input` | 缺答案，**什麼都沒寫入** | 看 `questions`，見下方 |
+| `blocked` | 條件不符，沒有寫入 | `message` 已寫明原因與下一步。照做，不要繞過 |
+| `cancelled` | 已取消，沒有寫入 | 不必處理 |
+| `failed` | 發生錯誤，已還原 | 停下，把 `message` 與 `details` 給使用者 |
+
+`needs_input` 的每一題有 `answer`（答案名稱）、`message`（問題）與可能的 `options`（填 `value`）。
+
+- 問題是**選擇或確認**：把問題與選項原樣轉述給使用者，得到答案再執行一次，並帶上原本的答案。
+- 問題是**物件編號**，而使用者已說明要哪一個：可以自己從 `options` 或 `ai.status` 找出來。
+- `confirm`、`accept_changes`、`release_lock`、`new_identity` 只能在使用者看過該次的問題並同意後填 `True`。不要先填好。
+- `answer` 以 `unsupported:` 開頭：請使用者自己在 Rhino 執行該指令。
+
+`ok` 也可能帶 `questions`：其他部分已完成，剩下的等答案。
+
+## 4. 哪些可以自己做
+
+**可直接執行**（不改檔案內容）：`ai.status`、`LFNexus` 的 `check` 與 `verify`、`LFDataViewer`。
+
+**先說明會改什麼，得到同意再執行**：其餘全部。發布、取代線稿、改圖號、清除圖目錄還會再問一次 `confirm`。
+
+**留給使用者**：安裝與更新 LoopFlow、用 Rhino 產生剖面（Clipping Drawing）、建立 Layout 與擺放 Tag 圖塊、決定材質與空間名稱。
+
+## 5. 流程
+
+3D 主模型：
+
+1. `ai.run("LFNexus", doc, step="check")`
+2. `step="sync"`：從字典建立圖層。第一次會問 `prefix`（專案名稱）與 `dictionary`
+3. `step="level"`：高程框。給 `kind`（`FFL` 或 `FL`）、`objects`（封閉曲線）、`datum`（高程值）
+4. `step="space"`：空間框。給 `objects`、`name`。框必須完整落在一個高程框內
+5. `step="write"`：寫入物件資料。可能再問 `spaces`、`new_identity` 或 `registry`
+6. `step="verify"`：檢核
+7. `ai.run("LFPublishExchange", doc)`：發布。只從 3D 主模型發布，不要在 2D 檔執行
+
+2D 出圖檔：
+
+8. 使用者用 Rhino 產生剖面
+9. `LFAnchorFrame`：讓每張剖面對應 3D。3D 尺寸改變並重出剖面後，改跑 `LFAnchorUpdate`
+10. `LFTaggerLayoutID`：編排圖號。會先回傳改名對照表
+11. 綁定 Tag：`LFTaggerLaser`（圖面位置）、`LFTaggerGrab`（直接指定來源）、`LFTaggerIndex`（剖立面索引）
+12. `LFInfuserPart` 或 `LFInfuserAll`：把已發布的資料填入 Tag
+13. `LFTagO`：檢查 Tag 是否過期或斷連。會在圖面上標示：過期顯示 `!` 並塗橙，斷連顯示 `?` 並塗紅
+14. 需要時用 `LFCatalog` 做圖目錄
+
+模型改過之後，從第 5 步重跑，再跑第 12、13 步。
+
+## 6. 指令與答案
+
+沒列出的答案名稱會被拒絕。`ai.commands()` 可印出完整清單。
+
+| 指令 | 答案 |
+|---|---|
+| `LFNexus` | `step`：`check`、`sync`、`level`、`space`、`write`、`verify`。其餘見第 5 節。`spaces` 是 `{物件編號: 空間名稱}`；`registry` 是 `reuse`（沿用舊專案紀錄）或 `new` |
+| `LFPublishExchange` | `confirm`；有疑問時再問 `accept_changes`、`release_lock` |
+| `LFExportTypeLayers` | 無。把目前圖層匯出成 Excel |
+| `LFOpenDictionary`、`LFOpenDictExport` | 無。在使用者的電腦開啟 Excel |
+| `LFDataViewer` | `objects` |
+| `LFAnchorFrame` | `objects`：一張剖面的圖塊編號。`offset`：框距，預設 50。`ceiling`：只有天花圖會問，`reflected` 是 Rhino 產生的反射天花，`manual` 是人工鏡射過 |
+| `LFAnchorUpdate` | 無 |
+| `LFExtractCP` | `sections`、`mode`（`add`、`replace`、`skip`）；取代時再問 `drawing`、`confirm` |
+| `LFDuplicateLayout` | `pages`、`count`（預設 1） |
+| `LFTaggerLayoutID` | `confirm`；有未登錄的圖塊時再問 `title_frames` |
+| `LFTaggerLaser` | `tag`，加上 `point`（2D 模型座標 `[x, y]`）或 `page_point`（Layout 紙面座標）。重疊時再問 `source`、`frame` |
+| `LFTaggerGrab` | `tag`、`source` |
+| `LFTaggerIndex` | `tag`、`detail` |
+| `LFInfuserPart` | `page`；不給就用目前的 Layout 頁 |
+| `LFInfuserAll`、`LFTagO` | 無 |
+| `LFCatalog` | `action`：`number_points`、`name_points`（給 `points`）、`build`（給 `sheets`、`confirm`）、`reset`（`confirm`）、`export`（`path` 可省略）。有多份目錄時給 `catalog` |
+| `LFSyncWorksession` | `watch`：`True` 開始監看，`False` 停止 |
+| `LFLanguage` | `language`：`zh-TW` 或 `en`。會改寫目前檔案的物件欄位名稱 |
+| `LFDocument` | 無。開啟說明網頁與範本資料夾 |
+
+第一次使用若還沒選過介面語言，任何呼叫都會先問 `language`。問過使用者後，把 `language="zh-TW"` 或 `"en"` 加進同一個呼叫。
+
+## 7. 物件上的資料
+
+以物件的 Attribute User Text 存放。中文與英文介面的欄名不同，意思相同。
+
+**使用者可以改的**：欄名以 `*` 結尾的欄位，例如 `_02_建構狀態*`、`_08_備註*`（英文為 `_02_Construction*`、`_08_Remarks*`）。請用 Rhino 修改物件的 User Text，改完重跑寫入、檢核與發布。
+
+**不可直接改的**：
+
+- `_07_UUID`、`_03_ID編號`、`_09_空間ID`，以及所有 `lf_` 開頭的欄位
+- `_LoopFlow_Config` 資料夾裡的任何檔案，包含 `Project_Registry.json`
+- Tag 上由 LoopFlow 填入的顯示欄；要改內容請改 3D 來源，再發布與注入
+
+改壞這些會讓 Tag 對不到來源。要改材質類型，請改字典或把物件移到正確的圖層，再重跑第 5、6、7 步。
+
+不要用複製貼上或匯入把模型搬到新檔再發布，物件編號會換掉。要換主模型請由使用者「另存新檔」。
+
+## 8. 使用 MCP 時
+
+- 兩個 Rhino 同時開著時，每次呼叫都指明是哪一個，並先看 `ai.status` 的 `document` 是否正確。
+- 不要在使用者的檔案上開新檔、清空文件，或用匯入代替開啟。
+- `.rws` 與第二份檔案請使用者自己開。
+- LoopFlow 不會替你存檔。發布與字典同步會立刻寫進專案資料夾，Rhino 的復原（Undo）救不回來。
+- 一次做一步，每一步向使用者回報結果，再做下一步。
+
+## 9. 做完之後
+
+告訴使用者：做了哪些步驟、版次多少、還有哪些 Tag 過期或沒綁定、檔案存了沒有，以及需要他自己處理的事。

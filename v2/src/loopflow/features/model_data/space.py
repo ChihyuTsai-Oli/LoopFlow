@@ -127,6 +127,40 @@ def point_on_polygon_edge(polygon, x: float, y: float) -> bool:
     return False
 
 
+def convex_hull(points) -> Tuple[Tuple[float, float], ...]:
+    """最外圍的點，依序排列。共線的點不留。"""
+    ordered = sorted({_xy(pt) for pt in points})
+    if len(ordered) < 3:
+        return tuple(ordered)
+
+    def half(items):
+        chain = []
+        for x, y in items:
+            while len(chain) > 1 and (
+                (chain[-1][0] - chain[-2][0]) * (y - chain[-2][1])
+                - (chain[-1][1] - chain[-2][1]) * (x - chain[-2][0])
+            ) <= 0:
+                chain.pop()
+            chain.append((x, y))
+        return chain[:-1]
+
+    return tuple(half(ordered) + half(reversed(ordered)))
+
+
+def hull_center(hull) -> Tuple[float, float]:
+    """外圍形狀的面積中心。退化成線或點時取平均。"""
+    ox, oy = hull[0]
+    area = cx = cy = 0.0
+    for (ax, ay), (bx, by) in zip(hull, hull[1:] + hull[:1]):
+        cross = (ax - ox) * (by - oy) - (bx - ox) * (ay - oy)
+        area += cross
+        cx += (ax + bx - 2 * ox) * cross
+        cy += (ay + by - 2 * oy) * cross
+    if area <= EDGE_EPS * EDGE_EPS:
+        return sum(p[0] for p in hull) / len(hull), sum(p[1] for p in hull) / len(hull)
+    return ox + cx / (3 * area), oy + cy / (3 * area)
+
+
 def _edges(polygon):
     points = tuple(map(_xy, polygon))
     return tuple((points[i - 1], point) for i, point in enumerate(points)

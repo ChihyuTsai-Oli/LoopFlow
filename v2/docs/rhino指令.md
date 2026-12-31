@@ -146,7 +146,7 @@
 - 框寫入 `lf_view_id`、`lf_view_name`、Clipping Plane 物件 ID 與固定 2D↔3D transform。
 - 天花依實際圖面選 Rhino 8 手動水平翻轉或 Rhino 9 Reflected 投影；取消不寫入。
 - 3D 尺寸改變並重出 2D 剖面後，在 2D 模型空間跑 `LFAnchorUpdate`，一次更新既有框的框線與對位，保留 View 身分。
-- 外擴沿用舊框留白，對不齊用 50。
+- 外擴沿用登記時的距離。舊框沒有紀錄時由留白推算，推算不出用 50 並提示。
 - 無法分辨圖 A 或圖 B 時會列出框名並略過。請在目標圖重跑 Anchor Frame，按剖切面編號沿用原框。
 - 2D 尚未重出不要跑。
 - 按鈕在 Anchor Frame 後面。

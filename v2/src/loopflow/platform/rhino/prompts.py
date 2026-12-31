@@ -2,6 +2,8 @@
 """Rhino 提示：指令列 Enter，或彈出視窗。"""
 from __future__ import annotations
 
+import contextlib
+import functools
 import os
 import time
 from pathlib import Path
@@ -2340,3 +2342,35 @@ def show_colored_log_panel(
 
     dialog = _LogPanel()
     dialog.ShowModal(Rhino.UI.RhinoEtoApp.MainWindow)
+
+
+# ---------------------------------------------------------------- AI 模式
+# 設定後，本檔所有詢問、選取與訊息都交給它，不開任何視窗。
+_responder = None
+
+
+@contextlib.contextmanager
+def answered_by(responder):
+    """執行期間由 responder(名稱, args, kwargs) 代答，結束後恢復開視窗。"""
+    global _responder
+    before = _responder
+    _responder = responder
+    try:
+        yield
+    finally:
+        _responder = before
+
+
+def _routed(name, original):
+    @functools.wraps(original)
+    def call(*args, **kwargs):
+        if _responder is not None:
+            return _responder(name, args, kwargs)
+        return original(*args, **kwargs)
+
+    return call
+
+
+for _name in [key for key in globals() if key.startswith(("ask_", "pick_", "show_"))]:
+    if _name != "show_failure_popup":
+        globals()[_name] = _routed(_name, globals()[_name])

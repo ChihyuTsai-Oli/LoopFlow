@@ -13,6 +13,7 @@ if str(SRC) not in sys.path:
 
 from loopflow.features.view.keys import (  # noqa: E402
     CLIPPING_PLANE_ID_KEY,
+    FRAME_OFFSET_KEY,
     VIEW_ID_KEY,
     VIEW_TRANSFORM_KEY,
 )
@@ -61,8 +62,8 @@ class OffsetTests(unittest.TestCase):
     def test_repeated_nonnegative_gap_is_reused(self):
         self.assertEqual(recover_offset((-50, -50, 0, 250, 150, 0), (0, 0, 0, 300, 100, 0)), 50.0)
 
-    def test_unique_gaps_use_default(self):
-        self.assertEqual(recover_offset((-10, -20, 0, 80, 90, 0), (0, 5, 0, 40, 30, 0)), 50.0)
+    def test_unique_gaps_are_not_guessed(self):
+        self.assertIs(recover_offset((-10, -20, 0, 80, 90, 0), (0, 5, 0, 40, 30, 0)), None)
 
 
 class UpdateTests(unittest.TestCase):
@@ -128,6 +129,44 @@ class UpdateTests(unittest.TestCase):
         result = run_anchor_update(session)
         self.assertTrue(result.ok, result.message)
         self.assertEqual(session.object_bbox(frame_id), (-50.0, -45.0, 0.0, 90.0, 80.0, 0.0))
+
+    def test_registered_offset_survives_changes_in_every_direction(self):
+        session, frame_id = _curve_session()
+        register_view(session, ("curve", "dot"), 30, scale_x=1.0)
+        for box in (((-7.0, 3.0, 0.0), (260.0, 141.0, 0.0)), ((5.0, 9.0, 0.0), (90.0, 55.0, 0.0))):
+            session.set_bbox("curve", *box)
+            result = run_anchor_update(session)
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(result.warnings, ())
+            (x0, y0, _), (x1, y1, _) = box
+            self.assertEqual(
+                session.object_bbox(frame_id), (x0 - 30, y0 - 30, 0.0, x1 + 30, y1 + 30, 0.0)
+            )
+
+    def test_old_frame_records_recovered_offset_on_first_update(self):
+        session, frame_id = _curve_session()
+        register_view(session, ("curve", "dot"), 30, scale_x=1.0)
+        session.set_object_user_text(frame_id, FRAME_OFFSET_KEY, "")
+        session.set_bbox("curve", (0.0, 0.0, 0.0), (260.0, 100.0, 0.0))
+        self.assertEqual(run_anchor_update(session).warnings, ())
+        self.assertEqual(session.get_object_user_text(frame_id, FRAME_OFFSET_KEY), "30")
+        session.set_bbox("curve", (-7.0, 3.0, 0.0), (290.0, 141.0, 0.0))
+        run_anchor_update(session)
+        self.assertEqual(session.object_bbox(frame_id), (-37.0, -27.0, 0.0, 320.0, 171.0, 0.0))
+
+    def test_old_frame_without_usable_gap_warns_default(self):
+        session, frame_id = _curve_session()
+        for stored in ("", "abc", "-5", "nan"):
+            with self.subTest(stored=stored):
+                session.set_bbox(frame_id, (-50.0, -50.0, 0.0), (250.0, 150.0, 0.0))
+                session.set_object_user_text(frame_id, FRAME_OFFSET_KEY, stored)
+                session.set_bbox("curve", (0.0, 5.0, 0.0), (40.0, 30.0, 0.0))
+                result = run_anchor_update(session)
+                self.assertTrue(result.ok, result.message)
+                self.assertEqual(result.status, "ok_with_warnings")
+                self.assertIn("A-A", result.warnings[0])
+                self.assertIn("50", result.warnings[0])
+                self.assertEqual(result.details["skipped"], [])
 
     def test_ambiguous_section_leaves_frame(self):
         session, frame_id = _curve_session()

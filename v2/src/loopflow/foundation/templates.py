@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""官方 Tag 圖塊與 Dictionary 範本：套件內留一份，載入時拷到文件\\LoopFlow。"""
+"""官方 Tag 圖塊、Dictionary 範本與 AI 操作說明：套件內留一份，載入時拷到文件\\LoopFlow。"""
 from __future__ import annotations
 
 import os
@@ -20,6 +20,8 @@ TEMPLATE_FILES = (
     "Tag_Blocks.3dm",
     "LoopFlow_Dictionary_tw.xlsx",
     "LoopFlow_Dictionary_en.xlsx",
+    "AI_GUIDE.md",
+    "AI_GUIDE_TW.md",
 )
 
 
@@ -55,6 +57,7 @@ def source_search_roots() -> Tuple[Path, ...]:
         docs = src_or_lib.parent / "docs"
         roots.append(docs / "Tag_Blocks_3dm")
         roots.append(docs / "字典")
+        roots.append(docs / "AI操作說明")
     return tuple(roots)
 
 
@@ -118,7 +121,7 @@ def seed_official_templates(
     dest: Optional[Path] = None,
     open_folder: Optional[bool] = None,
 ) -> SeedResult:
-    """把官方範本拷到文件\\LoopFlow。套件版號與戳記相同時已有不蓋；版號不同或沒有戳記則先刪官方三檔再拷。失敗不擋指令。"""
+    """把官方範本拷到文件\\LoopFlow。套件版號與戳記相同時已有不蓋；版號不同或沒有戳記則先刪官方檔再拷。失敗不擋指令。"""
     if (
         _in_unittest()
         and dest is None

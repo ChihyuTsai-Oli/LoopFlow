@@ -2451,6 +2451,10 @@
     "zh-TW": "「%s」無法確認是圖 A 或圖 B，已略過。請在目標圖重跑 Anchor Frame。",
     "en": "Skipped \"%s\" because the frame could belong to drawing A or B. Run Anchor Frame on the intended drawing."
   },
+  "anchor_update.011": {
+    "zh-TW": "「%s」是舊框，無法得知原本的外擴，已改用 %s。要換距離請重跑 Anchor Frame。",
+    "en": "\"%s\" is an older frame with no recorded margin, so %s was used. Rerun Anchor Frame to change it."
+  },
   "data_viewer.001": {
     "zh-TW": "找不到物件。請重新選取物件。",
     "en": "Object not found. Select the object again."
@@ -2910,6 +2914,126 @@
   "prompts.027": {
     "zh-TW": "文字檔",
     "en": "Text files"
+  },
+  "ai.001": {
+    "zh-TW": "需要先回答下列問題，尚未寫入。",
+    "en": "Answer the questions below first. Nothing was written."
+  },
+  "ai.002": {
+    "zh-TW": "沒有這些答案名稱：%s。可用的名稱：%s。",
+    "en": "Unknown answer names: %s. Available names: %s."
+  },
+  "ai.003": {
+    "zh-TW": "沒有「%s」。可用：%s。",
+    "en": "\"%s\" does not exist. Available: %s."
+  },
+  "ai.004": {
+    "zh-TW": "選擇介面語言。",
+    "en": "Choose the interface language."
+  },
+  "ai.005": {
+    "zh-TW": "找不到 AI 說明檔。請重新安裝 LoopFlow。",
+    "en": "The AI guide is missing. Reinstall LoopFlow."
+  },
+  "ai.006": {
+    "zh-TW": "沒有「%s」這個選項。",
+    "en": "\"%s\" is not one of the options."
+  },
+  "ai.007": {
+    "zh-TW": "這個視窗不能由 AI 代答，請使用者自己執行指令。",
+    "en": "AI cannot answer this window. Ask the user to run the command."
+  },
+  "ai.008": {
+    "zh-TW": "已取消，未寫入。",
+    "en": "Cancelled. Nothing was written."
+  },
+  "ai.009": {
+    "zh-TW": "檔案裡沒有編號「%s」的物件。",
+    "en": "No object with ID \"%s\" in this file."
+  },
+  "ai.010": {
+    "zh-TW": "封閉曲線的物件編號，可給多個。",
+    "en": "Object IDs of closed curves; more than one is allowed."
+  },
+  "ai.011": {
+    "zh-TW": "將把編號、類型、空間與高程寫入 %s 個物件。要繼續嗎？",
+    "en": "This writes IDs, types, spaces, and elevations to %s objects. Continue?"
+  },
+  "ai.012": {
+    "zh-TW": "這些物件跨在多個空間。請各指定一個空間，再執行一次寫入。",
+    "en": "These objects touch more than one space. Assign one space to each, then run write again."
+  },
+  "ai.013": {
+    "zh-TW": "將發布專案「%s」，來源檔 %s。2D 圖面會改用這份資料。要繼續嗎？",
+    "en": "This publishes project \"%s\" from %s, and 2D drawings will use this data. Continue?"
+  },
+  "ai.014": {
+    "zh-TW": "Layout 頁名。",
+    "en": "Layout page name."
+  },
+  "ai.015": {
+    "zh-TW": "這些圖塊還沒登錄為圖框。請列出真正的圖框；都不是就給空清單。",
+    "en": "These Blocks are not registered as title blocks. List the actual title blocks, or give an empty list if none are."
+  },
+  "ai.016": {
+    "zh-TW": "將依下表改寫圖號、圖名與頁名。要繼續嗎？",
+    "en": "This rewrites drawing numbers, drawing names, and page names as listed below. Continue?"
+  },
+  "ai.017": {
+    "zh-TW": "要綁定的 Tag 物件編號。",
+    "en": "Object ID of the Tag to bind."
+  },
+  "ai.018": {
+    "zh-TW": "來源物件的編號。可請使用者在 Rhino 選取來源，再讀取選取的物件。",
+    "en": "Object ID of the source. You can ask the user to select it in Rhino, then read the selection."
+  },
+  "ai.019": {
+    "zh-TW": "要標註的位置，2D 模型座標 [x, y]。也可用 page_point 給 Layout 紙面座標。",
+    "en": "Point to tag, as 2D model coordinates [x, y]. You can also give Layout paper coordinates with page_point."
+  },
+  "ai.020": {
+    "zh-TW": "要指向的 Detail。",
+    "en": "Detail to point to."
+  },
+  "ai.021": {
+    "zh-TW": "要列入圖目錄的 Layout 頁，依序排列。",
+    "en": "Layout pages to include in the drawing index, in order."
+  },
+  "ai.022": {
+    "zh-TW": "圖目錄要執行的動作。",
+    "en": "Drawing index action to run."
+  },
+  "ai.023": {
+    "zh-TW": "將依下列內容產生圖目錄文字。要繼續嗎？",
+    "en": "This creates the drawing index text listed below. Continue?"
+  },
+  "ai.024": {
+    "zh-TW": "是否監看 3D 檔，存檔後自動更新參照？",
+    "en": "Watch the 3D files and refresh references after each save?"
+  },
+  "ai.025": {
+    "zh-TW": "已經在監看。",
+    "en": "Already watching."
+  },
+  "ai.026": {
+    "zh-TW": "目前沒有在監看。",
+    "en": "Not watching."
+  },
+  "ai.027": {
+    "zh-TW": "剖面圖塊的編號；若剖面已炸開，給全部線與填充，加上對應的 Text Dot。",
+    "en": "Object ID of the section block. If the section is exploded, give all its curves and hatches plus the matching Text Dot."
+  },
+  "ai.028": {
+    "zh-TW": "定位點的物件編號，須是獨立的 Point。",
+    "en": "Object IDs of the anchors. They must be standalone Points."
+  },
+  "ai.030": {
+    "zh-TW": "要執行哪一步？",
+    "en": "Which step should run?"
+  },
+  "ai.029": {
+    "zh-TW": "要查看的物件編號，可給多個。",
+    "en": "Object IDs to inspect; more than one is allowed."
   },
   "runners.001": {
     "zh-TW": "這是 2.0 測試入口「%s」，功能尚未實作（%s）。請回報。",

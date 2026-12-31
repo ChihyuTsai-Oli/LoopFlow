@@ -6,6 +6,18 @@ All notable changes to LoopFlow will be documented here.
 
 ---
 
+## [2.6.0] - 2026-12-31
+
+This version lets an AI operate LoopFlow through MCP. It also fixes the frame margin in Anchor Update and space detection for slanted objects. Commands, windows, and the toolbar are unchanged. Existing files open directly.
+
+- Adds a guide for AI assistants, `AI_GUIDE.md`, copied to `Documents\LoopFlow` the first time you run a command. See the README for how to connect and what to say
+- An AI can run every LoopFlow command. When information is missing, no window opens; it returns the question and the options, and nothing is written
+- `LFAnchorUpdate`: keeps the frame margin set at registration. Previously, when the 3D model changed in two or more directions, it switched to 50 without telling you. Now, if the margin of an older frame cannot be worked out, the frame is listed
+- `LFNexus`: the space of slanted or rotated objects is decided from their actual outline, so you are no longer asked just because the bounding box touches the next room
+- Quit Rhino completely after install, then reopen it
+
+---
+
 ## [2.5.1] - 2026-12-30
 
 Install this version. Fixes Laser binding to the wrong source, 3D references disappearing, and rotated models that could not be published. Commands and the toolbar are unchanged. Existing files open directly, and registered Anchor Frames do not need to be redone.

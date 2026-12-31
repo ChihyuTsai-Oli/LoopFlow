@@ -80,6 +80,7 @@ ALLOWED_LF_PREFIXES = (
     "lf_clipping_plane_id",
     "lf_view_name",
     "lf_view_transform",
+    "lf_frame_offset",
     "lf_drawing_id",
     "lf_provenance_state",
     "lf_catalog_id",

@@ -646,6 +646,47 @@ class LiveSession:
         self._redraw_views()
         return True
 
+    def has_object(self, object_id: str) -> bool:
+        return self._rhino_object(object_id) is not None
+
+    def capture_active_view(self):
+        view = self._sc.doc.Views.ActiveView
+        return view, getattr(view, "ActiveDetailId", None)
+
+    def restore_active_view(self, token) -> None:
+        view, detail_id = token
+        if view is None:
+            return
+        try:
+            self._sc.doc.Views.ActiveView = view
+            if detail_id is not None and int(detail_id.CompareTo(type(detail_id).Empty)):
+                view.SetActiveDetail(detail_id)
+        except Exception:
+            pass
+        self._redraw_views()
+
+    def activate_model_view(self) -> bool:
+        """切到模型空間，優先用上視圖。"""
+        views = list(self._sc.doc.Views.GetViewList(True, False) or ())
+        if not views:
+            return False
+        top = [view for view in views if view.ActiveViewport.Name in ("Top", "上")]
+        self._sc.doc.Views.ActiveView = (top or views)[0]
+        self._redraw_views()
+        return True
+
+    def page_point_to_model(self, page_name: str, x: float, y: float):
+        page = self._page_view(page_name)
+        if page is None:
+            return None
+        for detail in page.GetDetailViews() or ():
+            box = detail.Geometry.GetBoundingBox(True)
+            if box.Min.X <= x <= box.Max.X and box.Min.Y <= y <= box.Max.Y:
+                point = self._rhino.Geometry.Point3d(x, y, 0.0)
+                point.Transform(detail.PageToWorldTransform)
+                return (float(point.X), float(point.Y), float(point.Z))
+        return None
+
     def zoom_to_layout_object(self, page_name: str, object_id: str) -> None:
         """切到該 Layout 並拉近 Tag，但留出圖框周圍，不放到滿畫面。"""
         if not self.activate_layout_page(page_name):
@@ -1114,6 +1155,38 @@ class LiveSession:
         ys = [float(pt.Y) for pt in box]
         zs = [float(pt.Z) for pt in box]
         return (min(xs), min(ys), min(zs), max(xs), max(ys), max(zs))
+
+    def object_outline(self, object_id: str):
+        """實體與網格取頂點，曲面另取網格，曲線取等分點；圖塊逐層展開。"""
+        rhino = self._rhino
+        obj = self._rhino_object(object_id)
+        if rhino is None or obj is None:
+            return None
+        points = []
+        try:
+            for brep in self._breps_from_obj(obj):
+                if all(face.IsPlanar() for face in brep.Faces) and all(
+                    edge.IsLinear() for edge in brep.Edges
+                ):
+                    points.extend((v.Location.X, v.Location.Y) for v in brep.Vertices)
+                    continue
+                meshes = rhino.Geometry.Mesh.CreateFromBrep(
+                    brep, rhino.Geometry.MeshingParameters.FastRenderMesh
+                )
+                for mesh in meshes or ():
+                    points.extend((float(v.X), float(v.Y)) for v in mesh.Vertices.ToPoint3dArray())
+            for mesh in self._meshes_from_obj(obj):
+                points.extend((float(v.X), float(v.Y)) for v in mesh.Vertices.ToPoint3dArray())
+            geom = obj.Geometry
+            if isinstance(geom, rhino.Geometry.Curve):
+                points.append((geom.PointAtStart.X, geom.PointAtStart.Y))
+                points.extend(
+                    (geom.PointAt(value).X, geom.PointAt(value).Y)
+                    for value in geom.DivideByCount(32, True) or ()
+                )
+        except Exception:
+            return None
+        return tuple((float(x), float(y)) for x, y in points) or None
 
     def is_local_object(self, object_id: str) -> bool:
         try:

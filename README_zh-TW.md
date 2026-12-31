@@ -33,15 +33,15 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 
 ### 安裝
 
-1. 開啟 Rhino 8 或 Rhino 9，命令列執行 `PackageManager`，搜尋 `LoopFlow`，安裝 2.5.1
+1. 開啟 Rhino 8 或 Rhino 9，命令列執行 `PackageManager`，搜尋 `LoopFlow`，安裝 2.6.0
 2. **完全關掉 Rhino 再開**
 
-也可從 [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) 下載 `loopflow-2.5.1-rh8_0-win.yak`，在 Package Manager 選擇從檔案安裝。
+也可從 [Releases](https://github.com/ChihyuTsai-Oli/LoopFlow/releases/latest) 下載 `loopflow-2.6.0-rh8_0-win.yak`，在 Package Manager 選擇從檔案安裝。
 
 裝完後：
 
 - 第一次執行任一 LoopFlow 指令時，若這台電腦還沒選過語系，會問 English／正體中文
-- 官方 `Tag_Blocks.3dm` 與兩本 Dictionary 會拷到「文件\LoopFlow」。這個預設資料夾不見時（例如被移走），跑任一正式指令會再拷一份。裝了新版本後，下一次執行指令會換成與套件相同的官方檔；該資料夾裡多出來的檔不會刪。請把需要的檔再複製到你的 `.3dm` 同一層
+- 官方 `Tag_Blocks.3dm`、兩本 Dictionary 與 AI 操作說明會拷到「文件\LoopFlow」。這個預設資料夾不見時（例如被移走），跑任一正式指令會再拷一份。裝了新版本後，下一次執行指令會換成與套件相同的官方檔；該資料夾裡多出來的檔不會刪。請把需要的檔再複製到你的 `.3dm` 同一層
 - 若重開後工具列沒出現：到 **Tools → Options → Plug-ins**（工具 → 選項 → 外掛程式）勾選 **LoopFlow**。仍沒有時，命令列打一次 `LFDocument`
 - 若工具列是空白：工具列視窗最上面改回 Default，再「檔案 → 開啟」套件裡的 `LoopFlow.rui` 並勾選 LoopFlow
 
@@ -57,9 +57,20 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 
 ## 可與 AI 協作
 
-LoopFlow 的主要流程已由 AI 透過 MCP 在 Rhino 9 實際操作測試，從字典同步、模型檢核與發布，到剖面對位、圖號與 Tag 更新。資料都存在 Rhino 物件與開放格式的檔案裡，你可以在任一階段請 AI 協助讀取、檢查或整理，再由自己接手。
+從 2.6.0 起，LoopFlow 隨安裝檔附上給 AI 看的操作說明。AI 可以透過 MCP 在 Rhino 9 執行 LoopFlow 的每個指令，缺少資訊時會先問你，不會跳出視窗。你可以在任一階段請 AI 接手，也可以隨時收回自己做。
 
-需要彈窗或點選的步驟仍以人工操作為主。AI 能修改並儲存檔案，請先用副本嘗試。
+剖面仍用 Rhino 產生，Tag 圖塊也由你擺放。發布、取代線稿與改圖號前，AI 必須先取得你的同意。
+
+1. 在 Rhino 9 的 `PackageManager` 安裝 McNeel 的 `Rhino-MCP-Platform`，依 [官方說明](https://mcneel.github.io/RhinoAI/) 連上你使用的 AI
+2. 執行一次任一 LoopFlow 指令，讓說明檔拷到「文件\LoopFlow」
+3. 複製整個專案資料夾，在 Rhino 開啟副本
+4. 對 AI 說：
+
+> 請先讀「文件\LoopFlow\AI_GUIDE_TW.md」，再依說明操作我開著的 Rhino 檔案。先告訴我目前的專案狀態，不要修改任何東西。
+
+接著可以說「檢核模型資料，沒問題就問我要不要發布」或「把這一頁的 Tag 更新，列出還沒綁定的」。
+
+AI 能修改檔案，而且發布後無法用復原還原，請先用副本嘗試。哪些步驟會先問你，見 [指令逐項說明](./docs/COMMANDS_TW.md#由-ai-操作)。
 
 ## 系統需求
 
