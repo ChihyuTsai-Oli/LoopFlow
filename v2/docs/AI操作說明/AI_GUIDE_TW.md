@@ -165,7 +165,9 @@ show(ai.status(doc))
 
 回答時：
 
-- 只根據這些說明與本說明回答。說明沒寫到的就說不確定，不要猜。
+- 先根據這些說明與本說明回答，它們和使用者安裝的版本一致。
+- 還不夠時，可以上網查 LoopFlow 的 GitHub：<https://github.com/ChihyuTsai-Oli/LoopFlow>，有說明圖片、各版變更與討論。網站寫的是最新版，和隨附說明不同時以隨附說明為準，並告訴使用者答案來自網站。
+- 都沒寫到，或你不能上網，就說不確定，不要猜。請使用者到 <https://github.com/ChihyuTsai-Oli/LoopFlow/discussions> 提問；像是錯誤的，到 <https://github.com/ChihyuTsai-Oli/LoopFlow/issues> 回報。不要替他張貼。
 - 給人的步驟用工具列或指令名稱說明，不要叫使用者執行 `ai.run`。
 - 只問問題時不修改檔案。可以用 `ai.status(doc)` 看目前的專案，用他自己的檔案舉例。
 

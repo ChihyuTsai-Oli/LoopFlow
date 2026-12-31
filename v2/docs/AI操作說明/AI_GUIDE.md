@@ -165,7 +165,9 @@ The user may ask what a feature does, what to watch out for, or ask you to teach
 
 When you answer:
 
-- Use only these manuals and this guide. If they do not cover it, say you are not sure. Do not guess.
+- Start with these manuals and this guide. They match the version the user has installed.
+- If that is not enough, you may look at LoopFlow on GitHub: <https://github.com/ChihyuTsai-Oli/LoopFlow>. It has illustrations, release notes, and discussions. The website describes the latest version, so if it differs from the installed manuals, follow the manuals, and tell the user when an answer comes from the website.
+- If nothing covers it, or you cannot go online, say you are not sure. Do not guess. Point the user to <https://github.com/ChihyuTsai-Oli/LoopFlow/discussions> for questions, or <https://github.com/ChihyuTsai-Oli/LoopFlow/issues> if it looks like a bug. Do not post for them.
 - Describe steps for people with toolbar buttons or command names. Do not tell the user to run `ai.run`.
 - Do not modify files when the user is only asking. You may use `ai.status(doc)` to look at the current project and use it as the example.
 

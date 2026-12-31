@@ -485,6 +485,12 @@ class GuideTests(unittest.TestCase):
                 self.assertIn('`ai.guide("%s")`' % topic, guide)
         self.assertIn("overview", ai.guide("nothing"))
 
+    def test_guides_give_the_website_as_a_supplement(self):
+        for guide in self.guides:
+            last = guide[guide.index("\n## 10."):]
+            for page in ("", "/discussions", "/issues"):
+                self.assertIn("https://github.com/ChihyuTsai-Oli/LoopFlow%s" % page, last)
+
     def test_user_manuals_are_packed(self):
         from loopflow.foundation.templates import HELP_FILES
 
