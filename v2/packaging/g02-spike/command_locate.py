@@ -2,8 +2,8 @@
 """找出 loopflow 套件根（src 或 lib）。
 
 RhinoCode 執行 yak 指令時，會把腳本拷到 `%USERPROFILE%\\.rhinocode\\stage\\`，
-`__file__` 不再位於套件目錄。`PathFromName("LoopFlow")` 更新後也可能仍指向已刪的舊版路徑。
-因此還要搜 Package Manager 安裝位置。指令 `.py` 必須內嵌同一份邏輯，不能在執行期 import 本檔。
+`__file__` 不再位於套件目錄。升級後第一次開 Rhino 時，`PathFromId` 與 `PathFromName` 仍指向已刪的舊版路徑，
+所以先看實際載入的外掛檔，最後才搜目前 Rhino 版本的 Package Manager 安裝位置，不跨版本找。指令 `.py` 必須內嵌同一份邏輯，不能在執行期 import 本檔。
 """
 from __future__ import annotations
 
@@ -74,14 +74,16 @@ def _version_key(name: str):
     return parts
 
 
-def from_yak_install(environ: Optional[Mapping[str, str]] = None) -> Optional[Path]:
+def from_yak_install(
+    environ: Optional[Mapping[str, str]] = None, rhino_version: str = "8.0"
+) -> Optional[Path]:
     env = environ if environ is not None else os.environ
     roots = []
     for key in ("APPDATA", "LOCALAPPDATA"):
         base = str(env.get(key) or "").strip()
         if base:
             roots.append(
-                Path(base) / "McNeel" / "Rhinoceros" / "packages" / "8.0" / "loopflow"
+                Path(base) / "McNeel" / "Rhinoceros" / "packages" / rhino_version / "loopflow"
             )
     found = []
     for root in roots:
@@ -106,6 +108,7 @@ def resolve_loopflow_src(
     script_file: str,
     environ: Optional[Mapping[str, str]] = None,
     plugin_rhps: Iterable[object] = (),
+    rhino_version: str = "8.0",
 ) -> Path:
     hit = from_script(script_file)
     if hit:
@@ -114,7 +117,7 @@ def resolve_loopflow_src(
         hit = from_rhp(rhp)
         if hit:
             return hit
-    hit = from_yak_install(environ)
+    hit = from_yak_install(environ, rhino_version)
     if hit:
         return hit
     raise RuntimeError("找不到 loopflow 套件（src 或 lib）。")
@@ -194,13 +197,22 @@ def _version_key(name):
     return parts
 
 
+def _rhino_version():
+    try:
+        import Rhino
+
+        return "%%d.0" %% int(Rhino.RhinoApp.ExeVersion)
+    except Exception:
+        return "8.0"
+
+
 def _from_yak_install():
     roots = []
     for key in ("APPDATA", "LOCALAPPDATA"):
         base = str(os.environ.get(key) or "").strip()
         if base:
             roots.append(
-                Path(base) / "McNeel" / "Rhinoceros" / "packages" / "8.0" / "loopflow"
+                Path(base) / "McNeel" / "Rhinoceros" / "packages" / _rhino_version() / "loopflow"
             )
     found = []
     for root in roots:
@@ -228,6 +240,14 @@ def _plugin_rhps():
         from System import Guid
     except Exception:
         return paths
+    try:
+        from System import AppDomain
+
+        for assembly in AppDomain.CurrentDomain.GetAssemblies():
+            if str(assembly.GetName().Name) == "LoopFlow":
+                paths.append(assembly.Location)
+    except Exception:
+        pass
     try:
         paths.append(Rhino.PlugIns.PlugIn.PathFromId(Guid(PLUGIN_ID)))
     except Exception:

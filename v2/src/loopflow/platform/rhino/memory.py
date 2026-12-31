@@ -28,6 +28,7 @@ class MemorySession:
         self._blocks: Dict[str, tuple] = {}
         self._block_names: Dict[str, str] = {}
         self._block_members: Dict[str, list] = {}
+        self._empty_blocks = set()
         self._points: Dict[str, tuple] = {}
         self._texts: Dict[str, dict] = {}
         self._text_dots: Dict[str, dict] = {}
@@ -588,6 +589,12 @@ class MemorySession:
 
     def block_definition_name(self, object_id: str) -> Optional[str]:
         return self._block_names.get(object_id)
+
+    def is_empty_block(self, object_id: str) -> bool:
+        return object_id in self._empty_blocks
+
+    def set_block_empty(self, object_id: str, empty: bool = True) -> None:
+        (self._empty_blocks.add if empty else self._empty_blocks.discard)(object_id)
 
     def set_block_members(self, instance_id: str, members) -> None:
         """圖塊定義裡的成員。它們不是文件上的獨立物件。"""

@@ -68,6 +68,57 @@ class CommandLocateTests(unittest.TestCase):
             )
             self.assertEqual(found, newer)
 
+    def test_searches_only_the_running_rhino_version(self):
+        """升級後第一次開 Rhino 9 時，不可退回 Rhino 8 資料夾裡的舊版。"""
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as raw:
+            tmp = Path(raw)
+            packages = tmp / "McNeel" / "Rhinoceros" / "packages"
+            _touch_bootstrap(packages / "8.0" / "loopflow" / "2.5.1" / "lib")
+            current = _touch_bootstrap(packages / "9.0" / "loopflow" / "2.6.0" / "lib")
+            staged = tmp / "stage" / "cmd.py"
+            staged.parent.mkdir()
+            staged.write_text("# staged\n", encoding="utf-8")
+            stale = packages / "9.0" / "loopflow" / "2.5.1" / "LoopFlow.rhp"
+            found = resolve_loopflow_src(
+                str(staged),
+                environ={"APPDATA": str(tmp), "LOCALAPPDATA": ""},
+                plugin_rhps=(str(stale),),
+                rhino_version="9.0",
+            )
+            self.assertEqual(found, current)
+
+    def test_wrapper_prefers_the_loaded_plugin_over_a_stale_path(self):
+        import tempfile
+        import types
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as raw:
+            package = Path(raw) / "9.0" / "loopflow" / "2.6.0"
+            lib = _touch_bootstrap(package / "lib")
+            rhp = package / "LoopFlow.rhp"
+            rhp.write_bytes(b"rhp")
+            stale = str(Path(raw) / "9.0" / "loopflow" / "2.5.1" / "LoopFlow.rhp")
+            loaded = types.SimpleNamespace(
+                GetName=lambda: types.SimpleNamespace(Name="LoopFlow"), Location=str(rhp)
+            )
+            system = types.ModuleType("System")
+            system.Guid = str
+            system.AppDomain = types.SimpleNamespace(
+                CurrentDomain=types.SimpleNamespace(GetAssemblies=lambda: (loaded,))
+            )
+            rhino = types.ModuleType("Rhino")
+            plugin = types.SimpleNamespace(PathFromId=lambda _g: stale, PathFromName=lambda _n: stale)
+            rhino.PlugIns = types.SimpleNamespace(PlugIn=plugin)
+            rhino.RhinoApp = types.SimpleNamespace(ExeVersion=9)
+            text = wrapper_source("LFNexus", "LF_Nexus")
+            scope = {"__name__": "probe", "__file__": str(Path(raw) / "stage" / "cmd.py")}
+            with mock.patch.dict(sys.modules, {"System": system, "Rhino": rhino}):
+                exec(compile(text[: text.index("_SRC = str(")], "probe", "exec"), scope)
+                self.assertEqual(scope["_loopflow_src"](), lib.resolve())
+                self.assertEqual(scope["_rhino_version"](), "9.0")
+
     def test_plugin_rhp_next_to_lib(self):
         import tempfile
 

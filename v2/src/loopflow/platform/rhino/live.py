@@ -1206,6 +1206,14 @@ class LiveSession:
             return None
         return str(value)
 
+    def is_empty_block(self, object_id: str) -> bool:
+        rhino = self._rhino
+        obj = self._rhino_object(object_id) if rhino is not None else None
+        if obj is None or not isinstance(obj, rhino.DocObjects.InstanceObject):
+            return False
+        definition = obj.InstanceDefinition
+        return definition is not None and int(definition.ObjectCount) == 0
+
     def block_members(self, object_id: str):
         """圖塊定義的一層成員。含 Text Dot。不含文字、標註，以及再包的圖塊。"""
         rhino = self._rhino

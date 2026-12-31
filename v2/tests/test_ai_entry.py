@@ -351,6 +351,15 @@ class OverviewTests(AiEntryCase):
         self.assertFalse(session.document_modified())
         json.dumps(report, ensure_ascii=False)
 
+    def test_overview_counts_empty_sections(self):
+        session = laser._session()
+        session.add_object("section", name="A-A", layer="A-A")
+        session.set_block("section", (0.0, 0.0, 0.0), name="A-A")
+        session.add_clipping_plane("cp-empty", name="A-A", section_bbox_local=(0.0, 0.0, 1.0, 1.0))
+        self.assertEqual(overview(session)["counts"]["empty_sections"], 0)
+        session.set_block_empty("section")
+        self.assertEqual(overview(session)["counts"]["empty_sections"], 1)
+
     def test_long_messages_are_shortened(self):
         self.assertLess(len(ai._shorten("字" * 9000)), 3010)
 
@@ -376,6 +385,12 @@ class GuideTests(unittest.TestCase):
     def test_guides_have_the_same_shape(self):
         shape = lambda text: [line.split()[0] for line in text.splitlines() if line.startswith(("#", "|", "- ", "```"))]
         self.assertEqual(shape(self.guides[0]), shape(self.guides[1]))
+
+    def test_guides_do_not_trust_the_registered_plugin_path(self):
+        for guide in self.guides:
+            self.assertNotIn("PathFromId", guide)
+            self.assertIn("GetAssemblies", guide)
+            self.assertIn("empty_sections", guide)
 
     def test_guide_is_part_of_the_package(self):
         self.assertIn("LFNexus", ai.guide())

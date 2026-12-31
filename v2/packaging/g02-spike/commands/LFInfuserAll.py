@@ -70,13 +70,22 @@ def _version_key(name):
     return parts
 
 
+def _rhino_version():
+    try:
+        import Rhino
+
+        return "%d.0" % int(Rhino.RhinoApp.ExeVersion)
+    except Exception:
+        return "8.0"
+
+
 def _from_yak_install():
     roots = []
     for key in ("APPDATA", "LOCALAPPDATA"):
         base = str(os.environ.get(key) or "").strip()
         if base:
             roots.append(
-                Path(base) / "McNeel" / "Rhinoceros" / "packages" / "8.0" / "loopflow"
+                Path(base) / "McNeel" / "Rhinoceros" / "packages" / _rhino_version() / "loopflow"
             )
     found = []
     for root in roots:
@@ -104,6 +113,14 @@ def _plugin_rhps():
         from System import Guid
     except Exception:
         return paths
+    try:
+        from System import AppDomain
+
+        for assembly in AppDomain.CurrentDomain.GetAssemblies():
+            if str(assembly.GetName().Name) == "LoopFlow":
+                paths.append(assembly.Location)
+    except Exception:
+        pass
     try:
         paths.append(Rhino.PlugIns.PlugIn.PathFromId(Guid(PLUGIN_ID)))
     except Exception:

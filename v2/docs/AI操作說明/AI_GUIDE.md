@@ -20,7 +20,8 @@ Run this in Rhino's Python 3:
 import json, os, sys
 import Rhino, System
 doc = globals().get("__rhino_doc__") or Rhino.RhinoDoc.ActiveDoc
-rhp = Rhino.PlugIns.PlugIn.PathFromId(System.Guid("e6822bb2-91ef-4bee-9564-45de3508ccfb"))
+Rhino.PlugIns.PlugIn.LoadPlugIn(System.Guid("e6822bb2-91ef-4bee-9564-45de3508ccfb"))
+rhp = [a.Location for a in System.AppDomain.CurrentDomain.GetAssemblies() if a.GetName().Name == "LoopFlow"][0]
 lib = os.path.join(os.path.dirname(rhp), "lib")
 if lib not in sys.path:
     sys.path.insert(0, lib)
@@ -140,6 +141,8 @@ Do not move the model into a new file by copy and paste or import and then publi
 
 ## 8. When using MCP
 
+- **Do not detach the 3D reference in the 2D file.** As soon as it is detached, Rhino empties the section linework on its own, without a message. To refresh references after the 3D file is saved, use `LFSyncWorksession`.
+- Before saving the 2D file, check `empty_sections` in `ai.status(doc)`. If it is not 0, do not save. Tell the user which section is empty (`ai.status(doc, "sections")`), and ask them to attach the 3D file, select the Clipping Plane, and run `UpdateClippingDrawings`.
 - If two Rhino windows are open, name the one you mean in every call, and check `document` in `ai.status` first.
 - Do not create a new file, clear the document, or import in place of opening while the user's file is loaded.
 - Let the user open the `.rws` and any second file.

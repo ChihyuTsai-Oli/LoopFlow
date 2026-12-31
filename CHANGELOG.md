@@ -13,6 +13,8 @@ This version lets an AI operate LoopFlow through MCP. It also fixes the frame ma
 - Adds a guide for AI assistants, `AI_GUIDE.md`, copied to `Documents\LoopFlow` the first time you run a command. See the README for how to connect and what to say
 - An AI can run every LoopFlow command. When information is missing, no window opens; it returns the question and the options, and nothing is written
 - `LFAnchorUpdate`: keeps the frame margin set at registration. Previously, when the 3D model changed in two or more directions, it switched to 50 without telling you. Now, if the margin of an older frame cannot be worked out, the frame is listed
+- `LFAnchorFrame` and `LFAnchorUpdate`: a section with no linework is no longer updated, and the message tells you how to restore it. Previously it was reported as updated
+- Fixes toolbar buttons possibly running the older LoopFlow installed in Rhino 8 the first time Rhino 9 opens after an upgrade
 - `LFNexus`: the space of slanted or rotated objects is decided from their actual outline, so you are no longer asked just because the bounding box touches the next room
 - Quit Rhino completely after install, then reopen it
 

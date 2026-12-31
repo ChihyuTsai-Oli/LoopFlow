@@ -126,7 +126,11 @@ def _sections(session):
         "clipping_planes": tuple({"id": oid, "name": name} for name, oid in planes.items()),
         "section_layers": listed_section_roots(session),
         "section_blocks": tuple(
-            {"id": str(oid), "name": section_block_name(session, oid)}
+            {
+                "id": str(oid),
+                "name": section_block_name(session, oid),
+                "empty": session.is_empty_block(oid),
+            }
             for oid in session.iter_object_ids(include_hidden=True, include_locked=True)
             if session.is_block_instance(oid)
             and (section_block_name(session, oid) or "").casefold() in names
@@ -226,6 +230,7 @@ def overview(session, part: Optional[str] = None) -> dict:
             "levels": len(spaces["levels"]),
             "spaces": len(spaces["spaces"]),
             "clipping_planes": len(sections["clipping_planes"]),
+            "empty_sections": sum(1 for row in sections["section_blocks"] if row["empty"]),
             "frames": len(sections["frames"]),
             "pages": len(session.listed_layout_pages()),
             "tags": len(tags),

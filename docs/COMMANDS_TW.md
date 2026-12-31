@@ -63,6 +63,8 @@
 
 3D 尺寸改變時，先重出 2D 剖面，再執行 Anchor Update。外框沿用登記時設定的距離；舊框推算不出距離時改用 50，並列出框名。無法分辨原圖或擷取稿時會列出框名並略過，請在目標圖重跑 Anchor Frame。
 
+2D 檔請保持附加 3D 檔。卸下 3D 時，Rhino 會自動清空剖面線稿；Anchor Update 遇到空剖面會停止並列出名稱。重新附加 3D，選取剖切面執行 `UpdateClippingDrawings` 即可恢復。
+
 ### `LFExtractCP`　擷取線稿
 
 把 Rhino 剖面複製成可獨立編輯的線稿，方便製作另一份圖面，並保留原始剖面。剖面裡的文字點（Text Dot）會放在 `LoopFlow_Extract::Text` 圖層。

@@ -242,6 +242,13 @@ def register_view(
             ("missing_geometry",),
             command_id=COMMAND_ID,
         )
+    if any(session.is_empty_block(object_id) for object_id in source_ids):
+        return results.blocked(
+            "register_view",
+            t("anchor_update.012") % hint,
+            ("empty_section",),
+            command_id=COMMAND_ID,
+        )
     box = session.objects_bbox(source_ids)
     if not box:
         return results.blocked(

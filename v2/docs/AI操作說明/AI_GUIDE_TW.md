@@ -20,7 +20,8 @@ LoopFlow 把 3D 模型的資料寫在物件上，檢核後發布成一份紀錄�
 import json, os, sys
 import Rhino, System
 doc = globals().get("__rhino_doc__") or Rhino.RhinoDoc.ActiveDoc
-rhp = Rhino.PlugIns.PlugIn.PathFromId(System.Guid("e6822bb2-91ef-4bee-9564-45de3508ccfb"))
+Rhino.PlugIns.PlugIn.LoadPlugIn(System.Guid("e6822bb2-91ef-4bee-9564-45de3508ccfb"))
+rhp = [a.Location for a in System.AppDomain.CurrentDomain.GetAssemblies() if a.GetName().Name == "LoopFlow"][0]
 lib = os.path.join(os.path.dirname(rhp), "lib")
 if lib not in sys.path:
     sys.path.insert(0, lib)
@@ -140,6 +141,8 @@ show(ai.status(doc))
 
 ## 8. 使用 MCP 時
 
+- **不要在 2D 檔卸下 3D 參照。** 一卸下，Rhino 會自動把剖面線稿清空，而且沒有訊息。3D 存檔後要更新參照，用 `LFSyncWorksession`。
+- 2D 檔存檔前先看 `ai.status(doc)` 的 `empty_sections`。不是 0 就不要存檔，告訴使用者哪張剖面是空的（`ai.status(doc, "sections")`），請使用者附加 3D 檔、選取剖切面執行 `UpdateClippingDrawings`。
 - 兩個 Rhino 同時開著時，每次呼叫都指明是哪一個，並先看 `ai.status` 的 `document` 是否正確。
 - 不要在使用者的檔案上開新檔、清空文件，或用匯入代替開啟。
 - `.rws` 與第二份檔案請使用者自己開。

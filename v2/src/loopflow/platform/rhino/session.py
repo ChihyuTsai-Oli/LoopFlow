@@ -165,6 +165,10 @@ class RhinoSession(Protocol):
     def block_definition_name(self, object_id: str) -> Optional[str]:
         ...
 
+    def is_empty_block(self, object_id: str) -> bool:
+        """圖塊定義裡沒有任何物件。3D 參照卸下後，Rhino 會把剖面清成這樣。"""
+        ...
+
     def insertion_point(self, object_id: str) -> Optional[Sequence[float]]:
         ...
 

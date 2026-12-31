@@ -66,6 +66,27 @@ class OffsetTests(unittest.TestCase):
         self.assertIs(recover_offset((-10, -20, 0, 80, 90, 0), (0, 5, 0, 40, 30, 0)), None)
 
 
+class EmptySectionTests(unittest.TestCase):
+    """3D 參照卸下後，Rhino 會把剖面圖塊清空，但範圍仍是舊的。"""
+
+    def test_empty_section_is_not_reported_as_updated(self):
+        session, frame = _block_session()
+        before = (session.object_bbox(frame), _payload(session, frame))
+        session.set_block_empty("section")
+        result = run_anchor_update(session)
+        self.assertFalse(result.ok)
+        self.assertIn("UpdateClippingDrawings", result.message)
+        self.assertEqual((session.object_bbox(frame), _payload(session, frame)), before)
+
+    def test_empty_section_cannot_be_registered(self):
+        session, frame = _block_session()
+        session.set_block_empty("section")
+        result = register_view(session, ("section",), 50, scale_x=1.0)
+        self.assertFalse(result.ok)
+        self.assertIn("empty_section", result.blocking)
+        self.assertIn("UpdateClippingDrawings", result.message)
+
+
 class UpdateTests(unittest.TestCase):
     def test_frame_moved_with_drawing_b_never_returns_to_a(self):
         from loopflow.features.drawing import keys

@@ -2455,6 +2455,10 @@
     "zh-TW": "「%s」是舊框，無法得知原本的外擴，已改用 %s。要換距離請重跑 Anchor Frame。",
     "en": "\"%s\" is an older frame with no recorded margin, so %s was used. Rerun Anchor Frame to change it."
   },
+  "anchor_update.012": {
+    "zh-TW": "「%s」的剖面沒有線稿。請附加 3D 檔，再選取剖切面執行 UpdateClippingDrawings。",
+    "en": "The section \"%s\" has no linework. Attach the 3D file, select the Clipping Plane, and run UpdateClippingDrawings."
+  },
   "data_viewer.001": {
     "zh-TW": "找不到物件。請重新選取物件。",
     "en": "Object not found. Select the object again."

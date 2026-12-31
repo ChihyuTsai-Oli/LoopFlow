@@ -63,6 +63,8 @@ Link a 2D section to the 3D model so Laser Tags can find model sources from draw
 
 When 3D dimensions change, rebuild the 2D section first, then run Anchor Update. The frame keeps the margin set at registration; if the margin of an older frame cannot be worked out, 50 is used and the frame is listed. If it cannot tell whether a frame belongs to the original or the extracted drawing, it lists the frame and leaves it unchanged. Run Anchor Frame on the intended drawing.
 
+Keep the 3D file attached to the 2D file. When it is detached, Rhino empties the section linework on its own. Anchor Update skips empty sections and lists their names. To restore them, attach the 3D file again, select the Clipping Plane, and run `UpdateClippingDrawings`.
+
 ### `LFExtractCP` — Extract linework
 
 Copy a Rhino section into independently editable linework for another drawing while keeping the original section. Text Dots in the section are placed on the `LoopFlow_Extract::Text` layer.

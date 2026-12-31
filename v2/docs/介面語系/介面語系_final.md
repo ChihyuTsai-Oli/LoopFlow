@@ -728,6 +728,7 @@ English 欄是定稿，可直接改這份檔。`%s` 是程式填入的數字或�
 | `anchor_update.009` | 沒有可更新的框。請依下列提示處理。 | No frames could be updated. Follow the steps below. |
 | `anchor_update.010` | 「%s」無法確認是圖 A 或圖 B，已略過。請在目標圖重跑 Anchor Frame。 | Skipped "%s" because the frame could belong to drawing A or B. Run Anchor Frame on the intended drawing. |
 | `anchor_update.011` | 「%s」是舊框，無法得知原本的外擴，已改用 %s。要換距離請重跑 Anchor Frame。 | "%s" is an older frame with no recorded margin, so %s was used. Rerun Anchor Frame to change it. |
+| `anchor_update.012` | 「%s」的剖面沒有線稿。請附加 3D 檔，再選取剖切面執行 UpdateClippingDrawings。 | The section "%s" has no linework. Attach the 3D file, select the Clipping Plane, and run UpdateClippingDrawings. |
 
 ## Data Viewer
 

@@ -164,6 +164,7 @@ def _skip_message(name: str, reason: str) -> str:
         "uncertain_drawing": "anchor_update.010",
         "ambiguous_section": "anchor_update.004",
         "missing_section": "anchor_update.004",
+        "empty_section": "anchor_update.012",
         "missing_section_intersection": "anchor_update.005",
         "invalid_transform": "anchor_update.006",
     }.get(reason, "anchor_update.006")
@@ -193,6 +194,8 @@ def update_frame(session: RhinoSession, frame_id: str):
     geometry, reason = _section_geometry(session, frame_id, view_name)
     if geometry is None:
         return False, reason or "missing_section"
+    if any(session.is_empty_block(object_id) for object_id in geometry):
+        return False, "empty_section"  # 清空後範圍仍是舊的，不可當成更新成功
     geom_box = session.objects_bbox(geometry)
     frame_box = session.object_bbox(frame_id)
     if not geom_box or not frame_box:
