@@ -3039,6 +3039,14 @@
     "zh-TW": "要查看的物件編號，可給多個。",
     "en": "Object IDs to inspect; more than one is allowed."
   },
+  "ai.031": {
+    "zh-TW": "這是 AI 透過 MCP 執行的指令，已停止，什麼都沒改。AI 請不要用命令列執行 LF 指令；改用 Rhino 的 Python 3 執行下面這段，讀完說明再繼續。",
+    "en": "This command was run by an AI through MCP. It stopped and nothing was changed. AI: do not run LF commands on the command line. Run the code below in Rhino's Python 3 and read the guide before you continue."
+  },
+  "ai.032": {
+    "zh-TW": "沒有「%s」這份說明。可用：%s。",
+    "en": "There is no guide named \"%s\". Available: %s."
+  },
   "runners.001": {
     "zh-TW": "這是 2.0 測試入口「%s」，功能尚未實作（%s）。請回報。",
     "en": "This is the 2.0 test entry point \"%s\"; the feature is not implemented yet (%s). Report this issue."

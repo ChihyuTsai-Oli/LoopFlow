@@ -916,6 +916,8 @@ AI 透過 `loopflow.ai` 執行指令時回傳的句子，不出現在視窗。
 | `ai.028` | 定位點的物件編號，須是獨立的 Point。 | Object IDs of the anchors. They must be standalone Points. |
 | `ai.030` | 要執行哪一步？ | Which step should run? |
 | `ai.029` | 要查看的物件編號，可給多個。 | Object IDs to inspect; more than one is allowed. |
+| `ai.031` | 這是 AI 透過 MCP 執行的指令，已停止，什麼都沒改。AI 請不要用命令列執行 LF 指令；改用 Rhino 的 Python 3 執行下面這段，讀完說明再繼續。 | This command was run by an AI through MCP. It stopped and nothing was changed. AI: do not run LF commands on the command line. Run the code below in Rhino's Python 3 and read the guide before you continue. |
+| `ai.032` | 沒有「%s」這份說明。可用：%s。 | There is no guide named "%s". Available: %s. |
 
 ## 尚未實作
 

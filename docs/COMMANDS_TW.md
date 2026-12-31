@@ -142,11 +142,11 @@ Laser、Grab、Index 是不同的綁定方式，依 Tag 與來源選用。
 
 ## 由 AI 操作
 
-AI 不會按這些按鈕，而是依「文件\LoopFlow\AI_GUIDE_TW.md」執行同樣的指令。連線方式見 [可與 AI 協作](../README_zh-TW.md#可與-ai-協作)。
+AI 不會按這些按鈕，而是依隨附的 AI 操作說明執行同樣的功能。AI 用 MCP 的命令列執行任一 `LF` 指令時，不會開視窗，只會取得這份說明；你自己執行時不受影響。也可以直接問 AI 這頁的指令怎麼用。連線方式與提示句見 [可與 AI 協作](../README_zh-TW.md#可與-ai-協作)。
 
 | 分類 | 指令 |
 |---|---|
-| AI 可直接執行，不改檔案 | `LFNexus` 的開案檢查與檢核、`LFDataViewer` |
+| AI 可直接執行，不改檔案 | 回答問題與教學、`LFNexus` 的開案檢查與檢核、`LFDataViewer` |
 | AI 要先說明並取得你的同意 | 其餘指令。`LFPublishExchange`、`LFNexus` 的寫入、`LFTaggerLayoutID`、`LFExtractCP` 的取代、`LFCatalog` 的生成與清除，執行前還會列出內容再確認一次 |
 | 由你自己做 | 用 Rhino 產生剖面、建立 Layout、擺放 Tag 圖塊、修改 Excel 字典 |
 

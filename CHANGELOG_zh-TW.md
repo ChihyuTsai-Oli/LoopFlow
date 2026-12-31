@@ -10,7 +10,8 @@ LoopFlow 已發布版本的變更記在這裡。
 
 這一版讓 AI 可以透過 MCP 操作 LoopFlow，並修正 Anchor Update 的外框距離與斜放物件的空間判定。指令、視窗與工具列不變，舊檔可直接使用。
 
-- 新增給 AI 看的操作說明 `AI_GUIDE_TW.md`，第一次執行指令時會拷到「文件\LoopFlow」。連線方式與提示句見 README
+- 新增給 AI 看的操作說明。請 AI 用 MCP 執行 `LFDocument` 就能取得，不必自己找檔案；「文件\LoopFlow」也有一份 `AI_GUIDE_TW.md`。連線方式與提示句見 README
+- 使用說明隨安裝檔提供給 AI 查詢，可以直接問 AI 功能怎麼用，或請它一步一步教
 - AI 可執行每個 LoopFlow 指令；缺少資訊時不開視窗，改為回傳問題與選項，這時不會寫入
 - `LFAnchorUpdate`：沿用登記時設定的外框距離。以前 3D 有兩個方向以上同時改變時，會改用 50 而沒有提示；現在舊框推算不出距離時會列出框名
 - `LFAnchorFrame` 與 `LFAnchorUpdate`：剖面線稿是空的就不更新，並告訴你怎麼恢復；以前會顯示更新成功

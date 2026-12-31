@@ -57,18 +57,29 @@ Each step can pause, rerun, or continue later. You do not have to finish the cha
 
 ## Working with AI
 
-Starting with 2.6.0, LoopFlow installs with a guide written for AI assistants. Through MCP, an AI can run every LoopFlow command in Rhino 9. When information is missing, it asks you first instead of opening a window. You can hand over at any stage and take back control at any time.
+Starting with 2.6.0, an AI can run every LoopFlow command in Rhino 9 through MCP, and explain how the features work. You can hand over at any stage and take back control at any time.
 
-You still create sections with Rhino and place the Tag Blocks yourself. The AI must get your consent before publishing, replacing linework, or renumbering sheets.
+- **Operating**: when information is missing, the AI asks you first instead of opening a window. It must get your consent before publishing, replacing linework, or renumbering sheets
+- **Questions and lessons**: ask how a feature works or what to watch out for, or have the AI teach you step by step with your own file
+- **Your part**: create sections with Rhino, create Layouts, and place the Tag Blocks. When binding a Tag with Laser, the AI may ask you to click the position on the drawing
+
+To get started:
 
 1. In Rhino 9, install McNeel's `Rhino-MCP-Platform` from `PackageManager`, then follow the [official instructions](https://mcneel.github.io/RhinoAI/) to connect your AI.
-2. Run any LoopFlow command once so the guide is copied to `Documents\LoopFlow`.
-3. Copy the whole project folder. In Rhino, open the copied `.3dm` files directly, then attach the copied 3D file to the 2D file. Do not open the `.rws` and swap the 3D file; that empties the section linework.
+2. Copy the whole project folder. In Rhino, open the copied `.3dm` files directly, then attach the copied 3D file to the 2D file. Do not open the `.rws` and swap the 3D file; that empties the section linework.
+3. Run `MCPStart` in every open Rhino.
 4. Tell the AI:
 
-> Read `Documents\LoopFlow\AI_GUIDE.md` first, then follow it to work on the Rhino file I have open. Start by telling me the current project status. Do not change anything.
+> Use MCP to run `LFDocument` in the Rhino I have open, get the LoopFlow guide for AI, and follow it. Start by telling me the current project status. Do not change anything.
 
-You can then say "Validate the model data, and if it passes, ask me whether to publish" or "Update the Tags on this page and list the ones that are not bound."
+The AI gets the guide directly, so you do not need to find any file. If that does not work, ask it to read `Documents\LoopFlow\AI_GUIDE.md`.
+
+You can then say:
+
+- "Validate the model data, and if it passes, ask me whether to publish."
+- "Update the Tags on this page and list the ones that are not bound."
+- "What is the difference between Laser and Grab? Which one fits the floor on this plan?"
+- "I am new to LoopFlow. Teach me, starting with the Dictionary."
 
 An AI can modify files, and publishing cannot be undone, so try it on a copy first. For the steps that ask you first, see [Commands](./docs/COMMANDS.md#using-an-ai).
 

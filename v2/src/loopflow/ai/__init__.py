@@ -174,14 +174,19 @@ def commands() -> dict:
     return {spec.name: list(spec.answers) for spec in COMMANDS}
 
 
-def guide() -> str:
-    """操作說明全文，依介面語言取中文或英文。"""
-    from loopflow.foundation.i18n import is_english
-    from loopflow.foundation.templates import find_template_source
+def guide(topic: Optional[str] = None) -> str:
+    """說明全文，依介面語言取中文或英文。不給 topic 是 AI 操作說明；給 topic 是使用說明。"""
+    from loopflow.foundation import i18n, templates
 
-    names = ("AI_GUIDE.md", "AI_GUIDE_TW.md")
-    for name in names if is_english() else reversed(names):
-        path = find_template_source(name)
+    if topic is None:
+        names, find_source = ("AI_GUIDE_TW.md", "AI_GUIDE.md"), templates.find_template_source
+    elif topic in templates.HELP_TOPICS:
+        stem = templates.HELP_TOPICS[topic]
+        names, find_source = (stem + "_TW.md", stem + ".md"), templates.find_help_source
+    else:
+        return t("ai.032") % (topic, ", ".join(templates.HELP_TOPICS))
+    for name in reversed(names) if i18n.is_english() else names:
+        path = find_source(name)
         if path is not None:
             return path.read_text(encoding="utf-8")
     return t("ai.005")

@@ -1,6 +1,6 @@
 # v2/docs 文件地圖
 
-LoopFlow 2 的實作文件。公開使用說明在 repo 根目錄 `README*.md` 與 `docs/`，不在這裡。
+LoopFlow 2 的實作文件。公開使用說明在 repo 根目錄 `README*.md` 與 `docs/`，不在這裡；`docs/` 的 4 組說明會隨安裝檔提供給 AI 查，建置與測試會讀，不可改名。
 
 ## 開工必讀（依序）
 

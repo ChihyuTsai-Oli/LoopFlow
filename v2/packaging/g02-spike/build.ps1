@@ -65,6 +65,19 @@ $TagTemplates = Join-Path $RepoWip "fixtures\schema\tag_templates.json"
 if (-not (Test-Path -LiteralPath $TagTemplates)) { throw "missing tag_templates.json" }
 Copy-Item -LiteralPath $TagTemplates (Join-Path $TemplatesDir "tag_templates.json")
 
+# Public user manuals, read by ai.guide(topic). Not copied to Documents\LoopFlow.
+$HelpFiles = @(
+    "USER_GUIDE_TW.md", "USER_GUIDE.md", "COMMANDS_TW.md", "COMMANDS.md",
+    "Dictionary_GUIDE_TW.md", "Dictionary_GUIDE.md", "TAG_BLOCKS_TW.md", "TAG_BLOCKS.md"
+)
+$HelpDir = Join-Path $StageDir "help"
+New-Item -ItemType Directory -Force -Path $HelpDir | Out-Null
+foreach ($Help in $HelpFiles) {
+    $HelpPath = Join-Path (Split-Path -Parent $RepoWip) "docs\$Help"
+    if (-not (Test-Path -LiteralPath $HelpPath)) { throw "missing $Help" }
+    Copy-Item -LiteralPath $HelpPath (Join-Path $HelpDir $Help)
+}
+
 $IconSrc = Join-Path $Spike "icon.png"
 if (-not (Test-Path -LiteralPath $IconSrc)) { throw "missing packaging icon.png" }
 Copy-Item -LiteralPath $IconSrc (Join-Path $StageDir "icon.png")
@@ -107,6 +120,9 @@ try {
         $Names = @($Zip.Entries | ForEach-Object { $_.FullName -replace '\\','/' })
         foreach ($Required in $RequiredTemplates) {
             if ($Names -notcontains $Required) { throw "yak missing $Required" }
+        }
+        foreach ($Help in $HelpFiles) {
+            if ($Names -notcontains "help/$Help") { throw "yak missing help/$Help" }
         }
         if ($Names -notcontains "icon.png") { throw "yak missing icon.png" }
     }

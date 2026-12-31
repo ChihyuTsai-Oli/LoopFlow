@@ -24,6 +24,15 @@ TEMPLATE_FILES = (
     "AI_GUIDE_TW.md",
 )
 
+# 公開使用說明（repo 根目錄 docs/）。隨套件附一份給 AI 查，不拷到「文件\LoopFlow」。
+HELP_TOPICS = {
+    "overview": "USER_GUIDE",
+    "commands": "COMMANDS",
+    "dictionary": "Dictionary_GUIDE",
+    "tags": "TAG_BLOCKS",
+}
+HELP_FILES = tuple(name + tail for name in HELP_TOPICS.values() for tail in ("_TW.md", ".md"))
+
 
 def _in_unittest() -> bool:
     return "unittest.case" in sys.modules or "unittest.loader" in sys.modules
@@ -68,6 +77,20 @@ def find_template_source(name: str) -> Optional[Path]:
         candidate = root / name
         if candidate.is_file():
             return candidate
+    return None
+
+
+def find_help_source(name: str) -> Optional[Path]:
+    """套件 help\\；開發期讀 repo 根目錄 docs/。"""
+    if name not in HELP_FILES:
+        return None
+    src_or_lib, package_dir = _package_and_src_roots()
+    roots = [package_dir / "help"]
+    if src_or_lib.name == "src":
+        roots.append(package_dir.parent / "docs")
+    for root in roots:
+        if (root / name).is_file():
+            return root / name
     return None
 
 

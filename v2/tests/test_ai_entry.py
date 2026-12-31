@@ -399,6 +399,50 @@ class OverviewTests(AiEntryCase):
         self.assertEqual(ai._plain(list(range(500)))[-1], "... 500 total")
 
 
+class CommandLineTests(unittest.TestCase):
+    """AI 經 MCP 的命令列執行 LF 指令時，不開視窗，改回傳怎麼取得說明。"""
+
+    def _run(self, capturing):
+        import io
+        from contextlib import redirect_stdout
+
+        import loopflow.runners  # noqa: F401  先載入，免得還原 sys.modules 時被移除
+        from loopflow.bootstrap import run_command
+
+        rhino = types.SimpleNamespace(RhinoApp=types.SimpleNamespace(CommandWindowCaptureEnabled=capturing))
+        printed = io.StringIO()
+        with mock.patch.dict(sys.modules, {"Rhino": rhino}), mock.patch(
+            "loopflow.foundation.templates.seed_official_templates"
+        ), mock.patch("loopflow.features.document.language.ensure_locale", return_value=None), mock.patch(
+            "loopflow.runners.dispatch", return_value=results.ok("x", "ran")
+        ) as dispatch, redirect_stdout(printed):
+            result = run_command("LF_Data_Viewer")
+        return result, dispatch, printed.getvalue()
+
+    def test_command_run_by_ai_returns_how_to_read_the_guide(self):
+        result, dispatch, printed = self._run(True)
+        dispatch.assert_not_called()
+        self.assertEqual(result.status, "blocked")
+        self.assertIn("ai.guide()", printed)
+        self.assertIn(repr(str(SRC)), printed)
+
+    def test_the_printed_code_really_prints_the_guide(self):
+        import subprocess
+
+        from loopflow.ai.entry import guide_code
+
+        done = subprocess.run(
+            [sys.executable, "-I", "-B", "-X", "utf8", "-c", guide_code(SRC)], capture_output=True, timeout=60
+        )
+        self.assertIn("LFNexus", done.stdout.decode("utf-8"), done.stderr)
+
+    def test_command_run_by_a_person_is_unchanged(self):
+        for capturing in (False, None):
+            result, dispatch, printed = self._run(capturing)
+            dispatch.assert_called_once_with("LF_Data_Viewer")
+            self.assertNotIn("ai.guide()", printed)
+
+
 class GuideTests(unittest.TestCase):
     """說明與程式必須一致：AI 只靠說明操作。"""
 
@@ -426,6 +470,27 @@ class GuideTests(unittest.TestCase):
 
     def test_guide_is_part_of_the_package(self):
         self.assertIn("LFNexus", ai.guide())
+
+    def test_user_manuals_can_be_read_by_topic(self):
+        from loopflow.foundation.templates import HELP_TOPICS
+
+        words = {"overview": "LFTagO", "commands": "LFAnchorFrame", "dictionary": "Q_05", "tags": "TAG_ELEV_0"}
+        self.assertEqual(set(HELP_TOPICS), set(words))
+        for english in (False, True):
+            with mock.patch("loopflow.foundation.i18n.is_english", return_value=english):
+                for topic, word in words.items():
+                    self.assertIn(word, ai.guide(topic))
+        for guide in self.guides:
+            for topic in words:
+                self.assertIn('`ai.guide("%s")`' % topic, guide)
+        self.assertIn("overview", ai.guide("nothing"))
+
+    def test_user_manuals_are_packed(self):
+        from loopflow.foundation.templates import HELP_FILES
+
+        script = (WIP / "packaging" / "g02-spike" / "build.ps1").read_text(encoding="utf-8")
+        for name in HELP_FILES:
+            self.assertIn('"%s"' % name, script)
 
 
 if __name__ == "__main__":

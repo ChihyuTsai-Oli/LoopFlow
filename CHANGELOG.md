@@ -10,7 +10,8 @@ All notable changes to LoopFlow will be documented here.
 
 This version lets an AI operate LoopFlow through MCP. It also fixes the frame margin in Anchor Update and space detection for slanted objects. Commands, windows, and the toolbar are unchanged. Existing files open directly.
 
-- Adds a guide for AI assistants, `AI_GUIDE.md`, copied to `Documents\LoopFlow` the first time you run a command. See the README for how to connect and what to say
+- Adds a guide for AI assistants. Ask the AI to run `LFDocument` through MCP to get it; you do not need to find any file. A copy, `AI_GUIDE.md`, is also in `Documents\LoopFlow`. See the README for how to connect and what to say
+- The user manuals are installed for the AI to read, so you can ask it how a feature works or have it teach you step by step
 - An AI can run every LoopFlow command. When information is missing, no window opens; it returns the question and the options, and nothing is written
 - `LFAnchorUpdate`: keeps the frame margin set at registration. Previously, when the 3D model changed in two or more directions, it switched to 50 without telling you. Now, if the margin of an older frame cannot be worked out, the frame is listed
 - `LFAnchorFrame` and `LFAnchorUpdate`: a section with no linework is no longer updated, and the message tells you how to restore it. Previously it was reported as updated

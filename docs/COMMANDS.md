@@ -142,11 +142,11 @@ Switch the LoopFlow command interface between English and Traditional Chinese. L
 
 ## Using an AI
 
-An AI does not press these buttons. It runs the same commands by following `Documents\LoopFlow\AI_GUIDE.md`. To connect one, see [Working with AI](../README.md#working-with-ai).
+An AI does not press these buttons. It runs the same features by following the guide installed with LoopFlow. When an AI runs any `LF` command on the MCP command line, no window opens; it only receives that guide. Commands you run yourself are not affected. You can also ask the AI how the commands on this page work. For connecting and what to say, see [Working with AI](../README.md#working-with-ai).
 
 | Category | Commands |
 |---|---|
-| The AI may run these directly; files do not change | `LFNexus` project check and validation, `LFDataViewer` |
+| The AI may run these directly; files do not change | Answering questions and teaching, `LFNexus` project check and validation, `LFDataViewer` |
 | The AI must explain and get your consent first | All other commands. `LFPublishExchange`, writing in `LFNexus`, `LFTaggerLayoutID`, replacing in `LFExtractCP`, and building or resetting in `LFCatalog` also list the details and ask again before running |
 | You do these yourself | Create sections with Rhino, create Layouts, place Tag Blocks, and edit the Excel Dictionary |
 

@@ -41,7 +41,7 @@ Start every script with this block. To operate LoopFlow you need three functions
   - `tags` lists each Tag's page, paper extents, whether it is bound or locked, which command binds it (`bind`), and its current source (`source`). If `bind` is empty, the Tag needs no binding. Match `source` with `uuid` under `objects` in the 3D file to see which object it is bound to
 - `ai.run("CommandName", doc, answer_name=value, ...)`: run a command.
 
-**Do not run `LF...` commands through the Rhino command line** (such as `RunScript` or `run_command`). Those are for people. They open windows and wait for clicks, and MCP will hang.
+**Do not run `LF...` commands through the Rhino command line** (such as `RunScript` or `run_command`). Those are for people. `run_command` only returns how to get this guide; `RunScript` opens windows that wait for clicks, and MCP will hang.
 
 ## 3. Read the result
 
@@ -153,3 +153,20 @@ Do not move the model into a new file by copy and paste or import and then publi
 ## 9. When you finish
 
 Tell the user which steps ran, the published revision, which Tags are still outdated or unbound, whether the file was saved, and what is left for them to do.
+
+## 10. When the user asks how something works
+
+The user may ask what a feature does, what to watch out for, or ask you to teach them. Read the matching manual before you answer:
+
+- `ai.guide("overview")`: workflow overview and project files
+- `ai.guide("commands")`: what each command is for
+- `ai.guide("dictionary")`: how to fill in the Excel Dictionary
+- `ai.guide("tags")`: Tag Blocks and the status shown on drawings
+
+When you answer:
+
+- Use only these manuals and this guide. If they do not cover it, say you are not sure. Do not guess.
+- Describe steps for people with toolbar buttons or command names. Do not tell the user to run `ai.run`.
+- Do not modify files when the user is only asking. You may use `ai.status(doc)` to look at the current project and use it as the example.
+
+If the user wants to learn the whole workflow, first ask what they want to do and how far they have got. Then teach one step at a time: why it is needed and what they will see afterward. Ask one short question to check each step before moving on. For hands-on practice, confirm it is a copy as in section 1, and let the user choose whether to do it themselves or have you do it.

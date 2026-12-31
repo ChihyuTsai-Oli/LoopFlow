@@ -40,6 +40,10 @@ def _emit_result(result: Result) -> Result:
 def run_command(command_id: str) -> Result:
     """轉交已登錄指令。尚未實作時回報 not_implemented。"""
     ensure_src_on_path()
+    from loopflow.ai.entry import called_by_ai, show_guide
+
+    if called_by_ai():
+        return _emit_result(show_guide(SRC_ROOT))
     try:
         from loopflow.foundation.templates import seed_official_templates
 
