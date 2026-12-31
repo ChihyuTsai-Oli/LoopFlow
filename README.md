@@ -68,11 +68,13 @@ To get started:
 1. In Rhino 9, install McNeel's `Rhino-MCP-Platform` from `PackageManager`, then follow the [official instructions](https://mcneel.github.io/RhinoAI/) to connect your AI.
 2. Copy the whole project folder. In Rhino, open the copied `.3dm` files directly, then attach the copied 3D file to the 2D file. Do not open the `.rws` and swap the 3D file; that empties the section linework.
 3. Run `MCPStart` in every open Rhino.
-4. Tell the AI:
+4. Give the AI the prompt below.
+
+**In every new AI conversation, first have the AI run any `LF` command.** Connecting through MCP does not give the AI the guide. Running one does. The feature itself does not run and your files are not touched. Once the AI has the guide, ask your questions or have it work for you. Your own work is not affected.
 
 > Use MCP to run `LFDocument` in the Rhino I have open, get the LoopFlow guide for AI, and follow it. Start by telling me the current project status. Do not change anything.
 
-The AI gets the guide directly, so you do not need to find any file. If that does not work, ask it to read `Documents\LoopFlow\AI_GUIDE.md`.
+You do not need to find the guide file yourself. If that does not work, ask it to read `Documents\LoopFlow\AI_GUIDE.md`.
 
 You can then say:
 

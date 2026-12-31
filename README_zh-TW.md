@@ -68,11 +68,13 @@ LoopFlow 2 是一套支援 Rhino 8／9、貫穿 SD（Schematic Design）、DD（
 1. 在 Rhino 9 的 `PackageManager` 安裝 McNeel 的 `Rhino-MCP-Platform`，依 [官方說明](https://mcneel.github.io/RhinoAI/) 連上你使用的 AI
 2. 複製整個專案資料夾，在 Rhino 直接開啟副本的 `.3dm`，再於 2D 檔附加副本的 3D 檔。不要開 `.rws` 再換 3D，剖面線稿會變空
 3. 在每個開著的 Rhino 執行 `MCPStart`
-4. 對 AI 說：
+4. 對 AI 說下面這句
+
+**每次開新的 AI 對話，都要先請 AI 執行任何一個 `LF` 指令。** AI 連上 MCP 時不會自動讀到說明，執行後才會拿到。這時不會真的執行功能，也不會動到檔案。拿到說明後，就可以直接問問題，或請 AI 操作。你自己操作時不受影響。
 
 > 請用 MCP 在我開著的 Rhino 執行 `LFDocument`，取得 LoopFlow 的 AI 操作說明並照著做。先告訴我目前的專案狀態，不要修改任何東西。
 
-AI 會直接取得說明，你不必找檔案。如果沒有成功，請它讀「文件\LoopFlow\AI_GUIDE_TW.md」。
+你不必找說明檔。如果沒有成功，請它讀「文件\LoopFlow\AI_GUIDE_TW.md」。
 
 接著可以說：
 
