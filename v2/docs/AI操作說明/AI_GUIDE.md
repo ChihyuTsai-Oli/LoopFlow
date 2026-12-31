@@ -33,12 +33,12 @@ def show(value):
 show(ai.status(doc))
 ```
 
-Start every script with this block. After that you need three functions:
+Start every script with this block. To operate LoopFlow you need three functions. To switch pages, select objects, or save, use Rhino itself:
 
 - `ai.status(doc)`: read-only. Project name, Dictionary, published revision, and counts.
 - `ai.status(doc, "tags")`: read-only details. Use `objects`, `spaces`, `sections`, `pages`, `tags`, or `catalogs`. Get all IDs from here.
   - `pages` lists which section each Detail shows (`section`) and its paper extents (`box`: left, bottom, right, top)
-  - `tags` lists each Tag's page, paper extents, whether it is bound or locked, and which command binds it (`bind`). If `bind` is empty, the Tag needs no binding
+  - `tags` lists each Tag's page, paper extents, whether it is bound or locked, which command binds it (`bind`), and its current source (`source`). If `bind` is empty, the Tag needs no binding. Match `source` with `uuid` under `objects` in the 3D file to see which object it is bound to
 - `ai.run("CommandName", doc, answer_name=value, ...)`: run a command.
 
 **Do not run `LF...` commands through the Rhino command line** (such as `RunScript` or `run_command`). Those are for people. They open windows and wait for clicks, and MCP will hang.
@@ -89,9 +89,9 @@ In the 2D drawing file:
 8. The user creates sections with Rhino
 9. `LFAnchorFrame`: link each section to the 3D model. After 3D dimensions change and the sections are regenerated, run `LFAnchorUpdate` instead
 10. `LFTaggerLayoutID`: number the sheets. It returns a table of the changes first
-11. Bind Tags: `LFTaggerLaser` (by drawing position), `LFTaggerGrab` (by source object), `LFTaggerIndex` (section and elevation index). The Laser point must be inside a Detail and on the object to tag. Tags often sit outside the Detail, so do not use the Tag's own position. If you are not sure which object to tag, ask the user
+11. Bind Tags: `LFTaggerLaser` (by drawing position), `LFTaggerGrab` (by source object), `LFTaggerIndex` (section and elevation index). How to choose: use Laser for objects that are not cut and whose surface is visible, such as floors; use Grab for objects that are cut, such as wall finish lines; always use Grab for furniture. If you are not sure which object to tag, ask the user. The Laser point must be inside a Detail and on the object to tag. Tags often sit outside the Detail, so do not use the Tag's own position. If you do not know the coordinates, switch to the page, select the Tag, and ask the user to run `LFTaggerLaser` and click; then check `source`
 12. `LFInfuserPart` or `LFInfuserAll`: fill Tags with the published data
-13. `LFTagO`: find outdated or disconnected Tags. It marks the drawing: outdated Tags show `!` in orange, disconnected Tags show `?` in red. In `details`, `unbound` means the Tag was never bound, not that it is broken
+13. `LFTagO`: find outdated or disconnected Tags. It marks the drawing: outdated Tags show `!` in orange, disconnected Tags show `?` in red. `unbound` means the Tag has no source now, not that its binding is broken; it also shows `?` on the drawing
 14. Use `LFCatalog` for a drawing index when needed
 
 After the model changes, repeat from step 5, then run steps 12 and 13 again.
@@ -106,7 +106,7 @@ Unknown answer names are rejected. `ai.commands()` prints the full list.
 | `LFPublishExchange` | `confirm`; asks `accept_changes` or `release_lock` when something needs a decision |
 | `LFExportTypeLayers` | None. Exports the current layers to Excel |
 | `LFOpenDictionary`, `LFOpenDictExport` | None. Opens Excel on the user's computer |
-| `LFDataViewer` | `objects` |
+| `LFDataViewer` | `objects`. For 3D objects. A Tag shows many missing values here, which is normal; for Tags, use `ai.status(doc, "tags")` |
 | `LFAnchorFrame` | `objects`: the Block ID of one section. `offset`: frame margin, 50 by default. `ceiling`: asked for ceiling plans only; `reflected` for Rhino's reflected ceiling, `manual` if it was mirrored by hand |
 | `LFAnchorUpdate` | None |
 | `LFExtractCP` | `sections`, `mode` (`add`, `replace`, `skip`); replacing also asks for `drawing` and `confirm` |

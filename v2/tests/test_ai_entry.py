@@ -24,7 +24,7 @@ from loopflow.ai.overview import PARTS, bind_command, overview
 from loopflow.command_catalog import CORE_COMMANDS as OFFICIAL
 from loopflow.features.catalog.keys import CATALOG_ID_KEY
 from loopflow.features.model_data.space import LEVEL_FFL_LAYER
-from loopflow.features.tagger.keys import SOURCE_OBJECT_ID_KEY, TAG_ID_KEY
+from loopflow.features.tagger.keys import HEALTH_STATE_KEY, SOURCE_OBJECT_ID_KEY, TAG_ID_KEY
 from loopflow.features.view.keys import VIEW_ID_KEY, VIEW_NAME_KEY
 from loopflow.foundation import locale as locale_store
 from loopflow.foundation import results
@@ -229,6 +229,16 @@ class LayoutTests(AiEntryCase):
         row = overview(session, "tags")["tags"][0]
         self.assertTrue(row["bound"])
         self.assertEqual(row["bind"], "LFTaggerLaser")
+        self.assertEqual(row["source"], laser.OBJECT_ID)
+
+    def test_tag_without_a_source_is_called_unbound(self):
+        """TAG-O 會把沒綁定的 Tag 也記成 broken，直接轉述會讓人以為綁定壞了。"""
+        session = laser._session()
+        session.set_layout_pages(["P1"])
+        session.add_object_to_layout_page("P1", "tag")
+        session.set_object_user_text("tag", HEALTH_STATE_KEY, "broken")
+        row = overview(session, "tags")["tags"][0]
+        self.assertEqual((row["bound"], row["health"], row["source"]), (False, "unbound", ""))
 
     def test_every_tag_template_says_which_command_binds_it(self):
         expected = {

@@ -58,10 +58,17 @@ def list_tags(session):
             template = templates.by_block_name(block)
             if template is None or template.role == "title_frame":
                 continue
-            bound = any(
-                session.get_object_user_text(object_id, key)
-                for key in (SOURCE_OBJECT_ID_KEY, SOURCE_BLOCK_NAME_KEY, TARGET_VIEW_ID_KEY)
+            source = next(
+                filter(
+                    None,
+                    (
+                        session.get_object_user_text(object_id, key)
+                        for key in (SOURCE_OBJECT_ID_KEY, SOURCE_BLOCK_NAME_KEY, TARGET_VIEW_ID_KEY)
+                    ),
+                ),
+                "",
             )
+            health = session.get_object_user_text(object_id, HEALTH_STATE_KEY) or ""
             rows.append(
                 {
                     "id": str(object_id),
@@ -70,9 +77,10 @@ def list_tags(session):
                     "box": _flat_box(session, object_id),
                     "template": template.template_id,
                     "bind": bind_command(template.template_id),
-                    "bound": bound,
+                    "bound": bool(source),
+                    "source": source,
                     "locked": is_tag_locked(session, object_id),
-                    "health": session.get_object_user_text(object_id, HEALTH_STATE_KEY) or "",
+                    "health": health if source or not health else "unbound",
                 }
             )
     return tuple(rows)

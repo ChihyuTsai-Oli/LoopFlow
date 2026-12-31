@@ -33,12 +33,12 @@ def show(value):
 show(ai.status(doc))
 ```
 
-每次執行都帶上前面這段。之後只用三個函式：
+每次執行都帶上前面這段。操作 LoopFlow 只用三個函式；切換頁面、選取物件、存檔用 Rhino 本身的功能：
 
 - `ai.status(doc)`：唯讀。專案名稱、字典、已發布版次與各項數量。
 - `ai.status(doc, "tags")`：唯讀明細。可用 `objects`、`spaces`、`sections`、`pages`、`tags`、`catalogs`。編號都從這裡取得。
   - `pages` 列出每個 Detail 顯示哪張剖面（`section`）與紙面範圍（`box`：左、下、右、上）
-  - `tags` 列出每個 Tag 的頁面、紙面範圍、是否已綁定與鎖定，以及該用哪個指令綁定（`bind`）。`bind` 是空的就不用綁
+  - `tags` 列出每個 Tag 的頁面、紙面範圍、是否已綁定與鎖定、該用哪個指令綁定（`bind`），以及目前的來源（`source`）。`bind` 是空的就不用綁。`source` 可和 3D 檔 `objects` 的 `uuid` 對照，查出綁到哪個物件
 - `ai.run("指令名稱", doc, 答案名稱=值, ...)`：執行指令。
 
 **不要用 Rhino 命令列執行 `LF...` 指令**（例如 `RunScript`、`run_command`）。那是給人用的，會開視窗等人點選，MCP 會停住。
@@ -89,9 +89,9 @@ show(ai.status(doc))
 8. 使用者用 Rhino 產生剖面
 9. `LFAnchorFrame`：讓每張剖面對應 3D。3D 尺寸改變並重出剖面後，改跑 `LFAnchorUpdate`
 10. `LFTaggerLayoutID`：編排圖號。會先回傳改名對照表
-11. 綁定 Tag：`LFTaggerLaser`（圖面位置）、`LFTaggerGrab`（直接指定來源）、`LFTaggerIndex`（剖立面索引）。Laser 的位置要在 Detail 範圍內，並落在要標註的物件上；Tag 常擺在 Detail 外，不能拿 Tag 的位置當點。不確定要標哪個物件就問使用者
+11. 綁定 Tag：`LFTaggerLaser`（圖面位置）、`LFTaggerGrab`（直接指定來源）、`LFTaggerIndex`（剖立面索引）。選來源的原則：Laser 標沒被剖切、看得到表面的物件，例如地坪；Grab 標被剖切到的物件，例如牆面完成面線；家具一律用 Grab。不確定要標哪個物件就問使用者。Laser 的位置要在 Detail 範圍內，並落在要標註的物件上；Tag 常擺在 Detail 外，不能拿 Tag 的位置當點。不知道座標時，切到該頁並選取那個 Tag，請使用者自己執行 `LFTaggerLaser` 點選，完成後用 `source` 核對
 12. `LFInfuserPart` 或 `LFInfuserAll`：把已發布的資料填入 Tag
-13. `LFTagO`：檢查 Tag 是否過期或斷連。會在圖面上標示：過期顯示 `!` 並塗橙，斷連顯示 `?` 並塗紅。`details` 裡的 `unbound` 是從來沒綁過，不是壞掉
+13. `LFTagO`：檢查 Tag 是否過期或斷連。會在圖面上標示：過期顯示 `!` 並塗橙，斷連顯示 `?` 並塗紅。`unbound` 是目前沒有綁定來源，不是綁定壞掉；圖面上同樣顯示 `?`
 14. 需要時用 `LFCatalog` 做圖目錄
 
 模型改過之後，從第 5 步重跑，再跑第 12、13 步。
@@ -106,7 +106,7 @@ show(ai.status(doc))
 | `LFPublishExchange` | `confirm`；有疑問時再問 `accept_changes`、`release_lock` |
 | `LFExportTypeLayers` | 無。把目前圖層匯出成 Excel |
 | `LFOpenDictionary`、`LFOpenDictExport` | 無。在使用者的電腦開啟 Excel |
-| `LFDataViewer` | `objects` |
+| `LFDataViewer` | `objects`。用來看 3D 物件；看 Tag 會有許多缺值，屬正常，Tag 的狀態請看 `ai.status(doc, "tags")` |
 | `LFAnchorFrame` | `objects`：一張剖面的圖塊編號。`offset`：框距，預設 50。`ceiling`：只有天花圖會問，`reflected` 是 Rhino 產生的反射天花，`manual` 是人工鏡射過 |
 | `LFAnchorUpdate` | 無 |
 | `LFExtractCP` | `sections`、`mode`（`add`、`replace`、`skip`）；取代時再問 `drawing`、`confirm` |
