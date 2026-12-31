@@ -6,7 +6,7 @@ LoopFlow 把 3D 模型的資料寫在物件上，檢核後發布成一份紀錄�
 
 ## 1. 開始前先問使用者
 
-1. 現在開著的是正本還是副本？**第一次請用副本。** 整個專案資料夾要一起複製：`.3dm`、Excel 字典、`_LoopFlow_Config`。
+1. 現在開著的是正本還是副本？**第一次請用副本。** 整個專案資料夾要一起複製：`.3dm`、Excel 字典、`_LoopFlow_Config`。副本的 2D 檔要直接開 `.3dm`，再附加副本的 3D 檔；不要開 `.rws` 再換掉 3D，剖面會變空。
 2. 哪一份 `.3dm` 是 3D 主模型，哪一份是 2D 出圖檔？開著多個 Rhino 時，確認各在哪一個。
 3. 這次要做到哪一步？做完要不要存檔？
 
@@ -38,7 +38,7 @@ show(ai.status(doc))
 - `ai.status(doc)`：唯讀。專案名稱、字典、已發布版次與各項數量。
 - `ai.status(doc, "tags")`：唯讀明細。可用 `objects`、`spaces`、`sections`、`pages`、`tags`、`catalogs`。編號都從這裡取得。
   - `pages` 列出每個 Detail 顯示哪張剖面（`section`）與紙面範圍（`box`：左、下、右、上）
-  - `tags` 列出每個 Tag 的頁面、紙面範圍、是否已綁定與鎖定
+  - `tags` 列出每個 Tag 的頁面、紙面範圍、是否已綁定與鎖定，以及該用哪個指令綁定（`bind`）。`bind` 是空的就不用綁
 - `ai.run("指令名稱", doc, 答案名稱=值, ...)`：執行指令。
 
 **不要用 Rhino 命令列執行 `LF...` 指令**（例如 `RunScript`、`run_command`）。那是給人用的，會開視窗等人點選，MCP 會停住。
@@ -59,6 +59,7 @@ show(ai.status(doc))
 - 問題是**選擇或確認**：把問題與選項原樣轉述給使用者，得到答案再執行一次，並帶上原本的答案。
 - 問題是**物件編號**，而使用者已說明要哪一個：可以自己從 `options` 或 `ai.status` 找出來。
 - `confirm`、`accept_changes`、`release_lock`、`new_identity` 只能在使用者看過該次的問題並同意後填 `True`。不要先填好。
+- 會問 `confirm` 的指令，先不帶 `confirm` 執行一次，直接拿回傳的問題去問。問這一次就夠，不要事先再問一次。
 - `answer` 以 `unsupported:` 開頭：請使用者自己在 Rhino 執行該指令。
 
 `ok` 也可能帶 `questions`：其他部分已完成，剩下的等答案。
@@ -88,9 +89,9 @@ show(ai.status(doc))
 8. 使用者用 Rhino 產生剖面
 9. `LFAnchorFrame`：讓每張剖面對應 3D。3D 尺寸改變並重出剖面後，改跑 `LFAnchorUpdate`
 10. `LFTaggerLayoutID`：編排圖號。會先回傳改名對照表
-11. 綁定 Tag：`LFTaggerLaser`（圖面位置）、`LFTaggerGrab`（直接指定來源）、`LFTaggerIndex`（剖立面索引）
+11. 綁定 Tag：`LFTaggerLaser`（圖面位置）、`LFTaggerGrab`（直接指定來源）、`LFTaggerIndex`（剖立面索引）。Laser 的位置要在 Detail 範圍內，並落在要標註的物件上；Tag 常擺在 Detail 外，不能拿 Tag 的位置當點。不確定要標哪個物件就問使用者
 12. `LFInfuserPart` 或 `LFInfuserAll`：把已發布的資料填入 Tag
-13. `LFTagO`：檢查 Tag 是否過期或斷連。會在圖面上標示：過期顯示 `!` 並塗橙，斷連顯示 `?` 並塗紅
+13. `LFTagO`：檢查 Tag 是否過期或斷連。會在圖面上標示：過期顯示 `!` 並塗橙，斷連顯示 `?` 並塗紅。`details` 裡的 `unbound` 是從來沒綁過，不是壞掉
 14. 需要時用 `LFCatalog` 做圖目錄
 
 模型改過之後，從第 5 步重跑，再跑第 12、13 步。
@@ -117,7 +118,7 @@ show(ai.status(doc))
 | `LFInfuserPart` | `page`；不給就用目前的 Layout 頁 |
 | `LFInfuserAll`、`LFTagO` | 無 |
 | `LFCatalog` | `action`：`number_points`、`name_points`（給 `points`）、`build`（給 `sheets`、`confirm`）、`reset`（`confirm`）、`export`（`path` 可省略）。有多份目錄時給 `catalog` |
-| `LFSyncWorksession` | `watch`：`True` 開始監看，`False` 停止 |
+| `LFSyncWorksession` | `watch`：`True` 開始監看，`False` 停止。監看中再給一次 `True`，`details` 的 `last` 是最近一次更新結果 |
 | `LFLanguage` | `language`：`zh-TW` 或 `en`。會改寫目前檔案的物件欄位名稱 |
 | `LFDocument` | 無。開啟說明網頁與範本資料夾 |
 
@@ -141,7 +142,7 @@ show(ai.status(doc))
 
 ## 8. 使用 MCP 時
 
-- **不要在 2D 檔卸下 3D 參照。** 一卸下，Rhino 會自動把剖面線稿清空，而且沒有訊息。3D 存檔後要更新參照，用 `LFSyncWorksession`。
+- **不要在 2D 檔卸下 3D 參照。** 一卸下，Rhino 會自動把剖面線稿清空，而且沒有訊息。要更新參照：3D 存檔**前**先用 `LFSyncWorksession` 開始監看，存檔後過幾秒再查 `last`。
 - 2D 檔存檔前先看 `ai.status(doc)` 的 `empty_sections`。不是 0 就不要存檔，告訴使用者哪張剖面是空的（`ai.status(doc, "sections")`），請使用者附加 3D 檔、選取剖切面執行 `UpdateClippingDrawings`。
 - 兩個 Rhino 同時開著時，每次呼叫都指明是哪一個，並先看 `ai.status` 的 `document` 是否正確。
 - 不要在使用者的檔案上開新檔、清空文件，或用匯入代替開啟。

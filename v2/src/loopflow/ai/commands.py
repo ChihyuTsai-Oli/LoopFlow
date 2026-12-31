@@ -542,7 +542,10 @@ def _sync_worksession(_session, answers: Answers) -> results.Result:
         return _waiting("LF_Sync_Worksession")
     if wanted == running:
         return results.ok(
-            sync.STAGE, t("ai.025" if running else "ai.026"), command_id="LF_Sync_Worksession"
+            sync.STAGE,
+            t("ai.025" if running else "ai.026"),
+            command_id="LF_Sync_Worksession",
+            details={"last": getattr(store.get(sync.STICKY_KEY), "last_note", "")} if running else {},
         )
     return sync.run_sync_worksession(
         LiveWorksessionHost(), store, delay_seconds=DEFAULT_CONFIG.worksession_refresh_delay
@@ -619,7 +622,7 @@ COMMANDS = (
     Spec("LFInfuserPart", _infuser_part, ("page",), ("counts", "page_name")),
     Spec("LFInfuserAll", _infuser_all, keep=("counts",)),
     Spec("LFTagO", _tag_o, keep=("counts", "issues", "space_missing", "registry_revision")),
-    Spec("LFSyncWorksession", _sync_worksession, ("watch",), ("action", "directory")),
+    Spec("LFSyncWorksession", _sync_worksession, ("watch",), ("action", "directory", "last")),
     Spec("LFDocument", _document, keep=("url", "folder")),
     Spec("LFLanguage", _language, ("language",), ("locale", "conflicts", "failed")),
 )

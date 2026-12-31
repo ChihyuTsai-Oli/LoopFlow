@@ -22,6 +22,20 @@ def _flat_box(session, object_id):
     return [round(value, 2) for value in (box[0], box[1], box[3], box[4])] if box else None
 
 
+def bind_command(template_id: str) -> str:
+    """這種 Tag 用哪個指令綁定。空字串表示不綁來源，由人填寫或自動帶圖號。"""
+    from loopflow.features.tagger import keys
+
+    for command, template_ids in (
+        ("LFTaggerLaser", keys.LASER_OBJECT_TEMPLATE_IDS),
+        ("LFTaggerGrab", keys.GRAB_TEMPLATE_IDS),
+        ("LFTaggerIndex", keys.INDEX_TEMPLATE_IDS),
+    ):
+        if template_id in template_ids:
+            return command
+    return ""
+
+
 def list_tags(session):
     """Layout 頁上的官方 Tag 圖塊。不含圖框。"""
     from loopflow.features.tagger.keys import (
@@ -55,6 +69,7 @@ def list_tags(session):
                     "block": block,
                     "box": _flat_box(session, object_id),
                     "template": template.template_id,
+                    "bind": bind_command(template.template_id),
                     "bound": bound,
                     "locked": is_tag_locked(session, object_id),
                     "health": session.get_object_user_text(object_id, HEALTH_STATE_KEY) or "",

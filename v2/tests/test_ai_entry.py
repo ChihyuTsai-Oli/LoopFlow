@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -19,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from loopflow import ai
 from loopflow.ai.commands import COMMANDS, Spec, find
-from loopflow.ai.overview import PARTS, overview
+from loopflow.ai.overview import PARTS, bind_command, overview
 from loopflow.command_catalog import CORE_COMMANDS as OFFICIAL
 from loopflow.features.catalog.keys import CATALOG_ID_KEY
 from loopflow.features.model_data.space import LEVEL_FFL_LAYER
@@ -225,7 +226,28 @@ class LayoutTests(AiEntryCase):
         self.assertEqual(
             session.get_object_user_text("tag", SOURCE_OBJECT_ID_KEY), laser.OBJECT_ID
         )
-        self.assertTrue(overview(session, "tags")["tags"][0]["bound"])
+        row = overview(session, "tags")["tags"][0]
+        self.assertTrue(row["bound"])
+        self.assertEqual(row["bind"], "LFTaggerLaser")
+
+    def test_every_tag_template_says_which_command_binds_it(self):
+        expected = {
+            "TAG_HEIGHT_LASER": "LFTaggerLaser", "TAG_FINISH_LASER": "LFTaggerLaser",
+            "TAG_HEIGHT_GRAB": "LFTaggerGrab", "TAG_FINISH_GRAB": "LFTaggerGrab", "TAG_ITEM": "LFTaggerGrab",
+            "TAG_SECTION_DETAIL": "LFTaggerIndex", "TAG_ELEV": "LFTaggerIndex",
+            "TAG_DW": "", "TAG_ELEV_0": "",
+        }
+        self.assertEqual({name: bind_command(name) for name in expected}, expected)
+
+    def test_running_watch_reports_the_latest_refresh(self):
+        from loopflow.features.worksession.sync import STICKY_KEY
+        from loopflow.platform.rhino import worksession
+
+        monitor = types.SimpleNamespace(active=True, last_note="已更新 Worksession 參照。", directory="x", stop=lambda: None)
+        with mock.patch.object(worksession, "sticky_store", lambda: {STICKY_KEY: monitor}):
+            report = self.run_ai("LFSyncWorksession", laser._session(), watch=True)
+        self.assertTrue(report["ok"], report)
+        self.assertEqual(report["details"]["last"], "已更新 Worksession 參照。")
 
     def test_missing_objects_are_asked_again(self):
         session = laser._session()

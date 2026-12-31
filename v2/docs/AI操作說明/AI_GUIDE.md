@@ -6,7 +6,7 @@ LoopFlow writes data onto 3D model objects, checks it, and publishes it as a rec
 
 ## 1. Ask the user first
 
-1. Is the open file the original or a copy? **Use a copy the first time.** Copy the whole project folder: the `.3dm` files, the Excel Dictionary, and `_LoopFlow_Config`.
+1. Is the open file the original or a copy? **Use a copy the first time.** Copy the whole project folder: the `.3dm` files, the Excel Dictionary, and `_LoopFlow_Config`. In the copy, open the 2D `.3dm` directly and attach the copied 3D file. Do not open the `.rws` and swap the 3D file; that empties the sections.
 2. Which `.3dm` is the 3D main model, and which is the 2D drawing file? If several Rhino windows are open, confirm which file is in which.
 3. How far should this session go? Should the file be saved at the end?
 
@@ -38,7 +38,7 @@ Start every script with this block. After that you need three functions:
 - `ai.status(doc)`: read-only. Project name, Dictionary, published revision, and counts.
 - `ai.status(doc, "tags")`: read-only details. Use `objects`, `spaces`, `sections`, `pages`, `tags`, or `catalogs`. Get all IDs from here.
   - `pages` lists which section each Detail shows (`section`) and its paper extents (`box`: left, bottom, right, top)
-  - `tags` lists each Tag's page, paper extents, and whether it is bound or locked
+  - `tags` lists each Tag's page, paper extents, whether it is bound or locked, and which command binds it (`bind`). If `bind` is empty, the Tag needs no binding
 - `ai.run("CommandName", doc, answer_name=value, ...)`: run a command.
 
 **Do not run `LF...` commands through the Rhino command line** (such as `RunScript` or `run_command`). Those are for people. They open windows and wait for clicks, and MCP will hang.
@@ -59,6 +59,7 @@ Each question in `needs_input` has `answer` (the answer name), `message` (the qu
 - If it is a **choice or a confirmation**, relay the question and options to the user as they are. Then run again with the new answer plus the earlier ones.
 - If it asks for **object IDs** and the user has already said which object, you may find it yourself in `options` or `ai.status`.
 - Set `confirm`, `accept_changes`, `release_lock`, or `new_identity` to `True` only after the user has seen that question and agreed. Never fill them in ahead of time.
+- For commands that ask for `confirm`, run once without `confirm` and relay the question you get back. Asking that once is enough; do not ask beforehand as well.
 - If `answer` starts with `unsupported:`, ask the user to run that command in Rhino.
 
 A result with `ok` can also carry `questions`: the rest is done, and those items still need an answer.
@@ -88,9 +89,9 @@ In the 2D drawing file:
 8. The user creates sections with Rhino
 9. `LFAnchorFrame`: link each section to the 3D model. After 3D dimensions change and the sections are regenerated, run `LFAnchorUpdate` instead
 10. `LFTaggerLayoutID`: number the sheets. It returns a table of the changes first
-11. Bind Tags: `LFTaggerLaser` (by drawing position), `LFTaggerGrab` (by source object), `LFTaggerIndex` (section and elevation index)
+11. Bind Tags: `LFTaggerLaser` (by drawing position), `LFTaggerGrab` (by source object), `LFTaggerIndex` (section and elevation index). The Laser point must be inside a Detail and on the object to tag. Tags often sit outside the Detail, so do not use the Tag's own position. If you are not sure which object to tag, ask the user
 12. `LFInfuserPart` or `LFInfuserAll`: fill Tags with the published data
-13. `LFTagO`: find outdated or disconnected Tags. It marks the drawing: outdated Tags show `!` in orange, disconnected Tags show `?` in red
+13. `LFTagO`: find outdated or disconnected Tags. It marks the drawing: outdated Tags show `!` in orange, disconnected Tags show `?` in red. In `details`, `unbound` means the Tag was never bound, not that it is broken
 14. Use `LFCatalog` for a drawing index when needed
 
 After the model changes, repeat from step 5, then run steps 12 and 13 again.
@@ -117,7 +118,7 @@ Unknown answer names are rejected. `ai.commands()` prints the full list.
 | `LFInfuserPart` | `page`; uses the current Layout page if omitted |
 | `LFInfuserAll`, `LFTagO` | None |
 | `LFCatalog` | `action`: `number_points`, `name_points` (with `points`), `build` (with `sheets`, `confirm`), `reset` (`confirm`), `export` (`path` is optional). Give `catalog` when there are several |
-| `LFSyncWorksession` | `watch`: `True` to start watching, `False` to stop |
+| `LFSyncWorksession` | `watch`: `True` to start watching, `False` to stop. Give `True` again while watching, and `last` in `details` shows the latest refresh result |
 | `LFLanguage` | `language`: `zh-TW` or `en`. Renames the object fields in the current file |
 | `LFDocument` | None. Opens the documentation page and the templates folder |
 
@@ -141,7 +142,7 @@ Do not move the model into a new file by copy and paste or import and then publi
 
 ## 8. When using MCP
 
-- **Do not detach the 3D reference in the 2D file.** As soon as it is detached, Rhino empties the section linework on its own, without a message. To refresh references after the 3D file is saved, use `LFSyncWorksession`.
+- **Do not detach the 3D reference in the 2D file.** As soon as it is detached, Rhino empties the section linework on its own, without a message. To refresh references, start watching with `LFSyncWorksession` **before** the 3D file is saved, then check `last` a few seconds after the save.
 - Before saving the 2D file, check `empty_sections` in `ai.status(doc)`. If it is not 0, do not save. Tell the user which section is empty (`ai.status(doc, "sections")`), and ask them to attach the 3D file, select the Clipping Plane, and run `UpdateClippingDrawings`.
 - If two Rhino windows are open, name the one you mean in every call, and check `document` in `ai.status` first.
 - Do not create a new file, clear the document, or import in place of opening while the user's file is loaded.

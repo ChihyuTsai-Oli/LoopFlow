@@ -63,7 +63,7 @@ You still create sections with Rhino and place the Tag Blocks yourself. The AI m
 
 1. In Rhino 9, install McNeel's `Rhino-MCP-Platform` from `PackageManager`, then follow the [official instructions](https://mcneel.github.io/RhinoAI/) to connect your AI.
 2. Run any LoopFlow command once so the guide is copied to `Documents\LoopFlow`.
-3. Copy the whole project folder and open the copy in Rhino.
+3. Copy the whole project folder. In Rhino, open the copied `.3dm` files directly, then attach the copied 3D file to the 2D file. Do not open the `.rws` and swap the 3D file; that empties the section linework.
 4. Tell the AI:
 
 > Read `Documents\LoopFlow\AI_GUIDE.md` first, then follow it to work on the Rhino file I have open. Start by telling me the current project status. Do not change anything.

@@ -285,6 +285,14 @@ class WorksessionCommandTests(unittest.TestCase):
         host.watch_cb("House.3dmbak")
         self.assertFalse(any("3dmbak" in note for note in host.notes))
 
+    def test_monitor_remembers_its_latest_message(self):
+        host = FakeHost(HOUSE)
+        store = {}
+        run_sync_worksession(host, store, delay_seconds=0.5)
+        self.assertEqual(store[STICKY_KEY].last_note, "")
+        store[STICKY_KEY].on_file_changed("House.3dm")
+        self.assertEqual(store[STICKY_KEY].last_note, host.notes[-1])
+
     def test_idle_after_stop_does_not_refresh(self):
         host = FakeHost(path=r"E:\proj\sheet.3dm")
         store = {}

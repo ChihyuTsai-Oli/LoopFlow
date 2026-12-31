@@ -100,7 +100,8 @@ class WorksessionMonitor:
         self._file_state = file_state
         self._file_readable = file_readable
         self._now = now
-        self._note = note
+        self.last_note = ""
+        self._print = note
         self._start_watch = start_watch
         self._start_idle = start_idle
         self.needs_refresh = False
@@ -111,6 +112,11 @@ class WorksessionMonitor:
         self._noted_waiting = False
         self._stop_watch: Optional[StopFn] = None
         self._stop_idle: Optional[StopFn] = None
+
+    def _note(self, message: str) -> None:
+        """印到命令列，並記住最近一則，讓 AI 之後能查到更新結果。"""
+        self.last_note = message
+        self._print(message)
 
     def start(self) -> None:
         if self.active:
