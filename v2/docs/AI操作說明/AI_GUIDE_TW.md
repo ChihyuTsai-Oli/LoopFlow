@@ -66,7 +66,7 @@ show(ai.status(doc))
 
 ## 4. 哪些可以自己做
 
-**可直接執行**（不改檔案內容）：`ai.status`、`LFNexus` 的 `check` 與 `verify`、`LFDataViewer`。
+**可直接執行**：`ai.status`、`LFNexus` 的 `check` 與 `verify`、`LFDataViewer`。它們不改模型、圖面與已發布的紀錄；`verify` 會選取有問題的物件。只有全新專案第一次執行 `check` 或 `verify` 時，會建立設定檔 `_LoopFlow_Config\loopflow\LoopFlow_Project.json`。
 
 **先說明會改什麼，得到同意再執行**：其餘全部。發布、取代線稿、改圖號、清除圖目錄還會再問一次 `confirm`。
 

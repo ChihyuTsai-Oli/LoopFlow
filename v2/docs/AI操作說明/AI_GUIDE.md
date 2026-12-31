@@ -66,7 +66,7 @@ A result with `ok` can also carry `questions`: the rest is done, and those items
 
 ## 4. What you may do on your own
 
-**Run directly** (file content does not change): `ai.status`, `LFNexus` with `check` or `verify`, `LFDataViewer`.
+**Run directly**: `ai.status`, `LFNexus` with `check` or `verify`, `LFDataViewer`. They do not change the model, the drawings, or the published record; `verify` selects objects that have problems. Only in a brand-new project, the first `check` or `verify` creates the settings file `_LoopFlow_Config\loopflow\LoopFlow_Project.json`.
 
 **Explain what will change and get consent first**: everything else. Publishing, replacing linework, renumbering sheets, and clearing a drawing index also ask for `confirm`.
 

@@ -157,6 +157,27 @@ class NexusTests(AiEntryCase):
         self.assertTrue(official.exists())
         self.assertEqual(ai._plain(overview(session))["registry_revision"], 1)
 
+    def _files(self):
+        found = (path for path in self.root.rglob("*") if path.is_file() and path.name != "preferences.json")
+        return {path.relative_to(self.root).as_posix(): path.read_bytes() for path in found}
+
+    def test_steps_ai_may_run_alone_write_nothing(self):
+        session = self.model_session()
+        self.run_ai("LFNexus", session, step="write", confirm=True)
+        self.run_ai("LFPublishExchange", session, confirm=True)
+        files, texts = self._files(), repr(session._object_meta)
+        overview(session)
+        self.assertTrue(self.run_ai("LFNexus", session, step="check")["ok"])
+        self.assertTrue(self.run_ai("LFNexus", session, step="verify")["ok"])
+        self.assertTrue(self.run_ai("LFDataViewer", session, objects=["wall"])["ok"])
+        self.assertEqual((self._files(), repr(session._object_meta)), (files, texts))
+
+    def test_first_check_only_creates_the_project_settings(self):
+        path = self.root / "new.3dm"
+        path.write_bytes(b"")
+        self.run_ai("LFNexus", MemorySession(document_path=str(path)), step="check")
+        self.assertEqual(set(self._files()), {"new.3dm", "_LoopFlow_Config/loopflow/LoopFlow_Project.json"})
+
     def test_old_project_record_asks_reuse_or_new(self):
         from loopflow.features.model_data import identity
 

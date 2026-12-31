@@ -146,7 +146,7 @@ An AI does not press these buttons. It runs the same features by following the g
 
 | Category | Commands |
 |---|---|
-| The AI may run these directly; files do not change | Answering questions and teaching, `LFNexus` project check and validation, `LFDataViewer` |
+| The AI may run these directly; the model and drawings do not change | Answering questions and teaching, `LFNexus` project check and validation, `LFDataViewer` |
 | The AI must explain and get your consent first | All other commands. `LFPublishExchange`, writing in `LFNexus`, `LFTaggerLayoutID`, replacing in `LFExtractCP`, and building or resetting in `LFCatalog` also list the details and ask again before running |
 | You do these yourself | Create sections with Rhino, create Layouts, place Tag Blocks, and edit the Excel Dictionary |
 

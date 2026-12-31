@@ -146,7 +146,7 @@ AI 不會按這些按鈕，而是依隨附的 AI 操作說明執行同樣的功�
 
 | 分類 | 指令 |
 |---|---|
-| AI 可直接執行，不改檔案 | 回答問題與教學、`LFNexus` 的開案檢查與檢核、`LFDataViewer` |
+| AI 可直接執行，不改模型與圖面 | 回答問題與教學、`LFNexus` 的開案檢查與檢核、`LFDataViewer` |
 | AI 要先說明並取得你的同意 | 其餘指令。`LFPublishExchange`、`LFNexus` 的寫入、`LFTaggerLayoutID`、`LFExtractCP` 的取代、`LFCatalog` 的生成與清除，執行前還會列出內容再確認一次 |
 | 由你自己做 | 用 Rhino 產生剖面、建立 Layout、擺放 Tag 圖塊、修改 Excel 字典 |
 
