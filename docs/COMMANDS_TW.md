@@ -142,7 +142,7 @@ Laser、Grab、Index 是不同的綁定方式，依 Tag 與來源選用。
 
 ## 由 AI 操作
 
-AI 不會按這些按鈕，而是依隨附的 AI 操作說明執行同樣的功能。AI 用 MCP 的命令列執行任一 `LF` 指令時，不會開視窗，只會取得這份說明；你自己執行時不受影響。也可以直接問 AI 這頁的指令怎麼用。連線方式與提示句見 [可與 AI 協作](../README_zh-TW.md#可與-ai-協作)。
+AI 不會按這些按鈕，而是依隨附的 AI 操作說明執行同樣的功能。AI 用 MCP 的命令列執行任一 `LF` 指令時，不會開視窗，只會取得這份說明；你自己執行時不受影響。也可以直接問 AI 這頁的指令怎麼用。連線方式與提示句見 [與 AI 協作](../README_zh-TW.md#可與-ai-協作)。
 
 | 分類 | 指令 |
 |---|---|
@@ -152,4 +152,4 @@ AI 不會按這些按鈕，而是依隨附的 AI 操作說明執行同樣的功�
 
 ---
 
-[LoopFlow 導覽](./README.md) · [使用說明總覽](./USER_GUIDE_TW.md) · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · 指令逐項說明 · [Tag Block 說明](./TAG_BLOCKS_TW.md)
+[LoopFlow 導覽](./README.md) · [使用說明總覽](./USER_GUIDE_TW.md) · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · 指令逐項說明 · [Tag Block 說明](./TAG_BLOCKS_TW.md) · [與 AI 協作](../README_zh-TW.md#可與-ai-協作) · [教學影片](https://www.youtube.com/@Chihyu-Oli/playlists)

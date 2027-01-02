@@ -45,4 +45,4 @@ After duplicating a Layout, the copy's Tag source bindings and manual fields are
 
 ---
 
-[LoopFlow Navigation](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · Tag Block Reference
+[LoopFlow Navigation](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · Tag Block Reference · [Working with AI](../README.md#working-with-ai) · [Tutorials](https://www.youtube.com/@Chihyu-Oli/playlists)

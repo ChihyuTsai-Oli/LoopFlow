@@ -67,4 +67,4 @@ Run `LFExportTypeLayers` to export the model's current layers, then open the rev
 
 ---
 
-[LoopFlow Navigation](./README.md) · [Overview](./USER_GUIDE.md) · Excel Dictionary Guide · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md)
+[LoopFlow Navigation](./README.md) · [Overview](./USER_GUIDE.md) · Excel Dictionary Guide · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md) · [Working with AI](../README.md#working-with-ai) · [Tutorials](https://www.youtube.com/@Chihyu-Oli/playlists)

@@ -25,13 +25,13 @@ Videos are not all updated for LoopFlow 2 yet. Install 2.6.0 from Package Manage
 | [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) | 填寫與核對 Excel 字典 |
 | [指令逐項說明](./COMMANDS_TW.md) | 各 Rhino 指令的用途 |
 | [Tag Block 說明](./TAG_BLOCKS_TW.md) | 選擇 Tag 圖塊、辨識欄位與狀態 |
-| [可與 AI 協作](../README_zh-TW.md#可與-ai-協作) | 讓 AI 操作 LoopFlow，或用問答了解功能 |
+| [與 AI 協作](../README_zh-TW.md#可與-ai-協作) | 讓 AI 操作 LoopFlow，或用問答了解功能 |
 | [教學影片](https://www.youtube.com/@Chihyu-Oli/playlists) | 工作流程影片 |
 
 教學影片尚未全部更新為 LoopFlow 2。請用 Package Manager 安裝 2.6.0。
 
 ---
 
-English: LoopFlow Navigation · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md)
+English: LoopFlow Navigation · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · [Commands](./COMMANDS.md) · [Tag Block Reference](./TAG_BLOCKS.md) · [Working with AI](../README.md#working-with-ai) · [Tutorials](https://www.youtube.com/@Chihyu-Oli/playlists)
 
-繁體中文：LoopFlow 導覽 · [使用說明總覽](./USER_GUIDE_TW.md) · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · [指令逐項說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md)
+繁體中文：LoopFlow 導覽 · [使用說明總覽](./USER_GUIDE_TW.md) · [Excel 字典使用說明](./Dictionary_GUIDE_TW.md) · [指令逐項說明](./COMMANDS_TW.md) · [Tag Block 說明](./TAG_BLOCKS_TW.md) · [與 AI 協作](../README_zh-TW.md#可與-ai-協作) · [教學影片](https://www.youtube.com/@Chihyu-Oli/playlists)

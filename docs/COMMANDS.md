@@ -152,4 +152,4 @@ An AI does not press these buttons. It runs the same features by following the g
 
 ---
 
-[LoopFlow Navigation](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · Commands · [Tag Block Reference](./TAG_BLOCKS.md)
+[LoopFlow Navigation](./README.md) · [Overview](./USER_GUIDE.md) · [Excel Dictionary Guide](./Dictionary_GUIDE.md) · Commands · [Tag Block Reference](./TAG_BLOCKS.md) · [Working with AI](../README.md#working-with-ai) · [Tutorials](https://www.youtube.com/@Chihyu-Oli/playlists)
